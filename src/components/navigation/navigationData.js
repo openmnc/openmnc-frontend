@@ -1,17 +1,40 @@
-// Primary B2B Growth & Solution Systems
-export const CORE_SOLUTIONS = [
+// Primary Software & Automation Services (ARIA Disclosure Menu)
+export const PRIMARY_SERVICES = [
   {
-    label: 'Web & App Growth Systems',
-    desc: 'Direct ordering websites & D2C apps to stop paying 30% commissions',
+    label: 'Custom Web & App Engineering',
+    desc: 'Scalable web platforms, native mobile apps & 100% IP handover',
+    to: '/services/custom-web-app-engineering',
+    badge: 'Core Engineering',
+  },
+  {
+    label: 'Restaurant Automation',
+    desc: 'Direct ordering websites & automated workflows without 30% commissions',
     to: '/solutions/custom-web-app-development',
-    badge: '30% Savings',
+    badge: 'Direct Orders',
+  },
+  {
+    label: 'Social Media Growth',
+    desc: 'H-E-R-R content strategy, Reels & DM-to-WhatsApp lead funnels',
+    to: '/services/social-media-growth-systems',
+    badge: 'Organic Reach',
+  },
+]
+
+// Primary B2B Solution Systems
+export const CORE_SOLUTIONS = [
+  { label: 'Restaurant Automation & Direct-Pay', desc: 'QR ordering, verified payments and kitchen workflows', to: '/services/restaurant-automation' },
+  {
+    label: 'Custom Web & App Engineering',
+    desc: 'Scalable web platforms, native mobile apps & 100% IP ownership',
+    to: '/services/custom-web-app-engineering',
+    badge: 'Software Engineering',
     color: 'text-brand-primary',
     badgeColor: 'bg-brand-primary/10 text-brand-primary border-brand-primary/20',
   },
   {
     label: 'Social Media Management',
-    desc: 'Hook-Retention-CTA reels, audio denoising & 24/7 footfall engine',
-    to: '/services/social-media-management',
+    desc: 'Short-form content, lead funnels & clear reporting',
+    to: '/services/social-media-growth-systems',
     badge: 'Organic Footfall',
     color: 'text-status-success',
     badgeColor: 'bg-emerald-500/10 text-status-success border-emerald-500/20',
@@ -85,4 +108,3 @@ export const CAREER_GUIDANCE_SERVICES = [
     badge: 'Tracker',
   },
 ]
-

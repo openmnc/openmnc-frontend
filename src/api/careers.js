@@ -18,9 +18,10 @@ export const careersApi = {
     })
   },
   apply: (data) => apiClient.post('/careers/apply', data),
-  trackApplications: (email, oauthSub = '') =>
+  trackApplications: (email, trackingCode) =>
     apiClient.get('/careers/track/my-applications', {
-      params: { email, oauth_sub: oauthSub },
+      params: { email },
+      headers: { 'X-Tracking-Code': trackingCode },
     }),
 
   // HR applicant management

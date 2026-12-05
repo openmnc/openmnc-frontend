@@ -3,8 +3,8 @@ import { ArrowUpRight, Code2, GraduationCap, Radio, Smartphone, Database, Globe 
 import ScrollReveal from '../ScrollReveal.jsx'
 
 const solutions = [
-  { id: '01', kind: 'software', eyebrow: 'DIGITAL PRODUCTS', title: 'Custom web & app systems.', copy: 'Direct ordering, D2C apps and scalable software. Own your platform, your customer relationships and your source code.', to: '/solutions/custom-web-app-development', action: 'Explore development', tags: ['Web & mobile', 'Full ownership'] },
-  { id: '02', kind: 'growth', eyebrow: 'BRAND & GROWTH', title: 'Social that moves your business.', copy: 'Hook. Retention. Action. Reels, professional audio and WhatsApp workflows that connect your brand to its next customer.', to: '/services/social-media-management', action: 'Explore social growth', tags: ['Content systems', 'Organic reach'] },
+  { id: '01', kind: 'software', eyebrow: 'DIGITAL PRODUCTS', title: 'Custom Web & App Engineering.', copy: 'Scalable web platforms, native mobile apps and full IP handover. Built from discovery through automated CI/CD launch.', to: '/services/custom-web-app-engineering', action: 'Explore engineering', tags: ['Web & mobile', '100% Ownership'] },
+  { id: '02', kind: 'growth', eyebrow: 'BRAND & GROWTH', title: 'Social that moves your business.', copy: 'Hook. Retention. Action. Reels, professional audio and WhatsApp workflows that connect your brand to its next customer.', to: '/services/social-media-growth-systems', action: 'Explore social growth', tags: ['Content systems', 'Organic reach'] },
   { id: '03', kind: 'career', eyebrow: 'YOUR NEXT CHAPTER', title: 'A clearer path to your future.', copy: 'Free career counseling, college guidance and partner fee subsidies for students. Practical direction, without the brokerage.', to: '/career-guidance', action: 'Find your direction', tags: ['Free guidance', 'Student first'] },
 ]
 function ServiceVisual({ kind }) {

@@ -37,6 +37,9 @@ rawClient.interceptors.request.use(
 rawClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (Array.isArray(error.response?.data?.detail)) {
+      error.response.data.detail = error.response.data.detail.map(item => `${(item.loc || []).slice(1).join('.')}: ${item.msg}`).join('; ')
+    }
     if (error.response?.status === 401) {
       localStorage.removeItem('openmnc_admin_token')
       if (window.location.pathname.startsWith('/admin') && window.location.pathname !== '/admin/login') {
@@ -88,7 +91,7 @@ export const prefetchApi = (url, config = {}) => {
 
 const cachedGet = async (url, config = {}) => {
   // Never cache authenticated admin list mutations
-  const isAdminReq = config.headers?.Authorization || url.includes('/admin')
+  const isAdminReq = config.headers?.Authorization || localStorage.getItem('openmnc_admin_token') || url.includes('/admin') || url.startsWith('/careers') || url.startsWith('/blogs')
   if (isAdminReq) {
     return rawClient.get(url, config)
   }

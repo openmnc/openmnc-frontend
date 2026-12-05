@@ -6,6 +6,7 @@ const STATUS_OPTIONS = [
   'Applied',
   'Under Review',
   'Shortlisted',
+  'Called',
   'Interview Scheduled',
   'Offer',
   'Rejected',
@@ -21,6 +22,7 @@ const STATUS_COLORS = {
 }
 
 export default function ApplicationsAdmin() {
+  const [loadError, setLoadError] = useState('')
   const [applications, setApplications] = useState([])
   const [loading, setLoading] = useState(true)
   const [statusFilter, setStatusFilter] = useState('All')
@@ -35,12 +37,13 @@ export default function ApplicationsAdmin() {
   }, [])
 
   async function fetchApplications() {
+    setLoadError('')
     setLoading(true)
     try {
       const res = await careersApi.getApplications()
       setApplications(res.data || [])
     } catch {
-      setApplications([])
+      setLoadError('Could not load applications. Please retry using Refresh.')
     } finally {
       setLoading(false)
     }
@@ -110,6 +113,7 @@ export default function ApplicationsAdmin() {
         </button>
       </div>
 
+      {loadError && <p role="alert" className="text-red-300 mb-4">{loadError}</p>}
       {/* Filter Tabs */}
       <div className="flex flex-wrap gap-2 mb-6">
         {['All', ...STATUS_OPTIONS].map((opt) => (
@@ -131,7 +135,7 @@ export default function ApplicationsAdmin() {
         <div className="flex justify-center py-20">
           <div className="w-8 h-8 border-2 border-[#2997ff]/30 border-t-[#2997ff] rounded-full animate-spin" />
         </div>
-      ) : applications.length === 0 ? (
+      ) : applications.length === 0 && !loadError ? (
         <div className="rounded-2xl bg-[#161618] border border-white/8 p-12 text-center">
           <span className="text-4xl block mb-3">👥</span>
           <h3 className="font-display text-lg font-semibold text-[#f5f5f7] mb-2">No Applications Yet</h3>
@@ -286,6 +290,7 @@ export default function ApplicationsAdmin() {
                   )}
                 </div>
 
+                <section className="space-y-3 border-t border-white/10 pt-4"><h3 className="font-semibold">HR activity history</h3>{!(selectedApp.activity_log || []).length && <p className="text-xs text-slate-400">No activity recorded yet.</p>}{(selectedApp.activity_log || []).slice().reverse().map((entry, index) => <article key={index} className="rounded-xl bg-white/5 p-3 text-xs"><p className="font-semibold text-violet-200">{entry.status}</p><p className="text-slate-400 mt-1">{entry.by} · {new Date(entry.at).toLocaleString()}</p>{entry.note && <p className="mt-2 whitespace-pre-wrap">{entry.note}</p>}</article>)}</section>
                 {/* Status Update Form */}
                 <div className="pt-4 border-t border-white/8 space-y-3">
                   <h3 className="text-xs font-semibold text-[#f5f5f7]">Update Hiring Progression</h3>

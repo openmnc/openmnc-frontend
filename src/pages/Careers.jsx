@@ -18,89 +18,6 @@ const TYPE_COLORS = {
   remote: 'bg-blue-50 text-blue-800 border-blue-200',
 }
 
-const DEFAULT_CAREERS = [
-  {
-    id: 'ai-workflow-developer-intern',
-    title: 'AI Workflow Developer (Internship)',
-    department: 'Engineering',
-    location: 'Remote, India',
-    type: 'internship',
-    experience_level: 'Fresher / Student',
-    internship_duration: '3 Months (Standard)',
-    stipend_range: '₹5,000 - ₹10,000 / month',
-    working_days: '5 Days / Week (Mon - Fri)',
-    description: 'Hands-on live project training on building autonomous AI agents, LLM tool pipelines, and FastAPI integrations with senior engineering mentorship.',
-    responsibilities: [
-      'Build API workflows using Python, FastAPI, and MongoDB',
-      'Integrate OpenAI, Claude, and Gemini model tool functions',
-      'Deploy and test responsive React frontend widgets',
-    ],
-    requirements: [
-      'Basic knowledge of Python or JavaScript',
-      'Curiosity for AI prompting and automation workflows',
-      'Eager to work on production software with real users',
-    ],
-    benefits: [
-      'Certificate of Internship & Completion',
-      'Letter of Recommendation (LOR)',
-      'Pre-Placement Offer (PPO) Opportunity',
-      '100% Remote Flexibility',
-    ],
-  },
-  {
-    id: 'full-stack-ai-engineer',
-    title: 'Full-Stack Software Engineer',
-    department: 'Engineering',
-    location: 'Remote, India',
-    type: 'full-time',
-    experience_level: 'Mid-Level',
-    salary_range: '₹6,00,000 - ₹12,00,000 / year',
-    working_days: '5 Days / Week',
-    description: 'Architect client web applications, database migrations, and production-grade software for international clients.',
-    responsibilities: [
-      'Architect and build client web applications using React, Vite, and FastAPI',
-      'Integrate OpenAI, Claude, and Gemini APIs into production pipelines',
-      'Maintain MongoDB & PostgreSQL database models and optimize query speeds',
-    ],
-    requirements: [
-      '2+ years experience with React and Python (FastAPI/Django)',
-      'Hands-on experience with RESTful APIs, Git, and Docker',
-      'Understanding of AI prompting, embeddings, and vector stores',
-    ],
-    benefits: [
-      '100% remote flexibility',
-      'Annual learning allowance for engineering certifications',
-      'Direct collaboration with founder Amit Barai',
-    ],
-  },
-  {
-    id: 'iot-robotics-trainer',
-    title: 'IoT & Robotics Trainer (EdTech)',
-    department: 'EdTech & Training',
-    location: 'Hybrid / Remote, India',
-    type: 'full-time',
-    experience_level: 'Mid-Senior',
-    salary_range: '₹5,00,000 - ₹9,00,000 / year',
-    working_days: '5 Days / Week',
-    description: 'Lead our flagship 3-month industrial training program covering Drones, Robotics, and AI-enabled Smart Home systems.',
-    responsibilities: [
-      'Mentor college students and trainees on real-world IoT hardware and microcontrollers',
-      'Guide trainees through drone assembly, sensor fusion, and robotics programming',
-      'Review student project deliverables and certify industry readiness',
-    ],
-    requirements: [
-      'Demonstrated experience in embedded systems, Arduino/ESP32/Raspberry Pi, and robotics',
-      'Passion for practical, project-based teaching',
-      'Strong communication skills in Hindi and English',
-    ],
-    benefits: [
-      'Hardware lab stipend',
-      'Performance bonuses on cohort success',
-      'Flexible schedule',
-    ],
-  },
-]
-
 function ApplicationModal({ job, onClose, onSuccess }) {
   const savedEmail = localStorage.getItem('openmnc_candidate_email') || ''
   const savedName = localStorage.getItem('openmnc_candidate_name') || ''
@@ -181,7 +98,8 @@ function ApplicationModal({ job, onClose, onSuccess }) {
         cover_note: data.cover_note,
       }
 
-      await careersApi.apply(payload)
+      const receipt = await careersApi.apply(payload)
+      localStorage.setItem('openmnc_tracking_code', receipt.data.tracking_code)
 
       localStorage.setItem('openmnc_candidate_email', data.candidate_email)
       localStorage.setItem('openmnc_candidate_name', data.candidate_name)
@@ -213,7 +131,7 @@ function ApplicationModal({ job, onClose, onSuccess }) {
             </span>
             <h3 className="type-h3 text-ink-primary mt-0.5">{job.title}</h3>
             <p className="type-caption text-ink-secondary mt-0.5">
-              {job.department} • {job.location} • <span className="tabular-nums font-semibold text-brand-primary">{job.stipend_range || job.salary_range || 'Competitive'}</span>
+              {job.department} • {job.location} • <span className="tabular-nums font-semibold text-brand-primary">{job.is_paid === false ? 'Unpaid' : (job.type === 'internship' ? job.stipend_range : job.salary_range) || 'Not specified'}</span>
             </p>
           </div>
           <button
@@ -353,7 +271,7 @@ function ApplicationModal({ job, onClose, onSuccess }) {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || uploadingFile}
               className="w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand-primary hover:bg-brand-primary-hover text-white transition-all disabled:opacity-50 shadow-md cursor-pointer"
             >
               {submitting ? 'Submitting Application...' : 'Submit Application →'}
@@ -366,19 +284,22 @@ function ApplicationModal({ job, onClose, onSuccess }) {
 }
 
 export default function Careers() {
-  const [careers, setCareers] = useState(DEFAULT_CAREERS)
+  const [careers, setCareers] = useState([])
   const [selectedJob, setSelectedJob] = useState(null)
   const [filterType, setFilterType] = useState('All')
   const [successEmail, setSuccessEmail] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     careersApi.getAll()
       .then((res) => {
-        if (Array.isArray(res.data) && res.data.length > 0) {
+        if (Array.isArray(res.data)) {
           setCareers(res.data)
         }
       })
-      .catch(() => {})
+      .catch(() => setLoadError('Openings could not be loaded. Please refresh to retry.'))
+      .finally(() => setLoading(false))
   }, [])
 
   const filteredJobs = filterType === 'All'
@@ -448,6 +369,9 @@ export default function Careers() {
             </div>
           </div>
 
+          {loading && <p role="status" className="text-center py-8">Loading current openings...</p>}
+          {loadError && <p role="alert" className="text-center py-8 text-red-700">{loadError}</p>}
+          {!loading && !loadError && filteredJobs.length === 0 && <p className="text-center py-8">No open roles at the moment. Please check back soon.</p>}
           {/* Success Notification */}
           {successEmail && (
             <div className="mb-8 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
@@ -457,7 +381,8 @@ export default function Careers() {
               <h3 className="type-h3 text-emerald-950">Application Received!</h3>
               <p className="type-body text-ink-secondary text-xs sm:text-sm mt-1">
                 We have registered your application for <strong className="text-ink-primary">{successEmail}</strong>.
-                You can track your real-time review status anytime in our candidate tracker.
+                Keep this private tracking code to check this application from any device:
+                <code className="block break-all mt-3 select-all">{localStorage.getItem('openmnc_tracking_code')}</code>
               </p>
               <Link
                 to="/careers/track"
@@ -498,7 +423,7 @@ export default function Careers() {
 
                     <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-brand-primary pt-1">
                       <span className="tabular-nums font-bold">
-                        {job.stipend_range || job.salary_range || 'Competitive'}
+                        {job.is_paid === false ? 'Unpaid' : (job.type === 'internship' ? job.stipend_range : job.salary_range) || 'Not specified'}
                       </span>
                       {job.working_days && (
                         <span className="text-ink-muted font-sans">• {job.working_days}</span>
@@ -506,6 +431,14 @@ export default function Careers() {
                     </div>
                   </div>
 
+                  <div className="text-sm text-ink-secondary space-y-2">
+                    {job.work_timings && <p>Hours: {job.work_timings}</p>}
+                    {job.leave_policy && <p>Leave: {job.leave_policy}</p>}
+                    {job.internship_duration && job.type === 'internship' && <p>Duration: {job.internship_duration}</p>}
+                    <details><summary className="cursor-pointer text-brand-primary">Role details & benefits</summary>
+                      {['responsibilities', 'requirements', 'benefits'].map(field => job[field]?.length > 0 && <div key={field} className="mt-3"><h3 className="capitalize font-semibold">{field}</h3><ul className="list-disc pl-5">{job[field].map((item, i) => <li key={i}>{item}</li>)}</ul></div>)}
+                    </details>
+                  </div>
                   <div className="shrink-0">
                     <button
                       onClick={() => setSelectedJob(job)}

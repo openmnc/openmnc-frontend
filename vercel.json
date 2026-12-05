@@ -29,16 +29,44 @@
       "source": "/custom-development",
       "destination": "/services/custom-software-and-scalable-app-development",
       "permanent": true
+    },
+    {
+      "source": "/services/social-media-management",
+      "destination": "/services/social-media-growth-systems",
+      "permanent": true
+    },
+    {
+      "source": "/social-media-management",
+      "destination": "/services/social-media-growth-systems",
+      "permanent": true
     }
   ],
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    {
+      "source": "/services/social-media-growth-systems",
+      "destination": "/services/social-media-growth-systems/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "X-XSS-Protection", "value": "1; mode=block" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
       ]
     }
   ]

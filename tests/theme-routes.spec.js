@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-const publicRoutes = ['/services', '/solutions/custom-web-app-development', '/about', '/blog', '/careers', '/career-guidance', '/contact', '/careers/track']
+const publicRoutes = ['/services', '/services/custom-web-app-engineering', '/solutions/custom-web-app-development', '/about', '/blog', '/careers', '/career-guidance', '/contact', '/careers/track']
 const adminRoutes = ['/admin/dashboard', '/admin/services', '/admin/blogs', '/admin/careers', '/admin/applications', '/admin/contacts', '/admin/team', '/admin/settings']
 for (const route of [...publicRoutes, ...adminRoutes]) {
   test(`shared theme ${route}`, async ({ page }) => {

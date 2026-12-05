@@ -309,3 +309,25 @@
     scrollbar-width: none;
   }
 }
+
+
+/* CMS form surfaces: opaque controls remain legible inside translucent panels. */
+.premium-admin {
+  --input-bg: #211e33;
+  --input-border: rgba(180, 167, 255, .35);
+  --input-text: #f5f3ff;
+  --input-placeholder: #b6b0cd;
+  background: radial-gradient(ellipse at 80% 0%, #201346 0, transparent 55%), #0b0913;
+}
+.premium-admin input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.premium-admin textarea, .premium-admin select {
+  background: var(--input-bg); color: var(--input-text);
+  border-color: var(--input-border); color-scheme: dark;
+}
+.premium-admin option { background: #211e33; color: #f5f3ff; }
+.premium-admin input::placeholder, .premium-admin textarea::placeholder { color: var(--input-placeholder); opacity: 1; }
+.premium-admin :is(input, textarea, select, button, a):focus-visible { outline: 2px solid #b5a4ff; outline-offset: 3px; }
+.premium-admin .text-\[\#86868b\] { color: #b5afc6; }
+.premium-admin button:disabled { cursor: wait; opacity: .55; }
+.premium-admin main { min-width: 0; }
+.premium-admin .admin-editor { box-shadow: -15px 0 80px #05030b99; }

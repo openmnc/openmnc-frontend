@@ -24,6 +24,7 @@ const STATUS_COLORS = {
 }
 
 export default function ApplicationTracker() {
+  const [trackingCode, setTrackingCode] = useState(localStorage.getItem('openmnc_tracking_code') || '')
   const [candidateEmail, setCandidateEmail] = useState('')
   const [candidateName, setCandidateName] = useState('')
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -35,10 +36,9 @@ export default function ApplicationTracker() {
   useEffect(() => {
     const saved = localStorage.getItem('openmnc_candidate_email')
     const savedName = localStorage.getItem('openmnc_candidate_name')
-    if (saved) {
+    if (saved && trackingCode) {
       setCandidateEmail(saved)
       if (savedName) setCandidateName(savedName)
-      setIsAuthenticated(true)
       fetchStatus(saved)
     }
   }, [])
@@ -47,10 +47,13 @@ export default function ApplicationTracker() {
     setLoading(true)
     setError('')
     try {
-      const res = await careersApi.trackApplications(email)
-      setApplications(res.data || [])
+      const res = await careersApi.trackApplications(email, trackingCode)
+      if (!res.data?.length) throw new Error('No matching application')
+      setApplications(res.data)
+      setIsAuthenticated(true)
     } catch {
-      setError('Could not retrieve applications. Please check your email and try again.')
+      setIsAuthenticated(false)
+      setError('No matching application found. Check your email and private tracking code.')
     } finally {
       setLoading(false)
     }
@@ -64,11 +67,10 @@ export default function ApplicationTracker() {
     }
     const derivedName = candidateName || candidateEmail.split('@')[0].replace(/[._]/g, ' ')
     setCandidateName(derivedName)
-    setIsAuthenticated(true)
-
     if (rememberMe) {
       localStorage.setItem('openmnc_candidate_email', candidateEmail)
       localStorage.setItem('openmnc_candidate_name', derivedName)
+      localStorage.setItem('openmnc_tracking_code', trackingCode)
     }
     fetchStatus(candidateEmail)
   }
@@ -79,6 +81,8 @@ export default function ApplicationTracker() {
     localStorage.removeItem('openmnc_candidate_email')
     localStorage.removeItem('openmnc_candidate_name')
     localStorage.removeItem('openmnc_candidate_phone')
+    localStorage.removeItem('openmnc_tracking_code')
+    setTrackingCode('')
   }
 
   return (
@@ -142,6 +146,11 @@ export default function ApplicationTracker() {
                   />
                 </div>
 
+                <div className="text-left">
+                  <label htmlFor="trackingCode" className="block text-sm font-semibold mb-1">Private tracking code</label>
+                  <input id="trackingCode" required minLength={32} value={trackingCode} onChange={e => setTrackingCode(e.target.value.trim())} className="w-full px-4 py-2.5 rounded-xl bg-white border border-hairline text-ink-primary" />
+                  <p className="text-xs mt-2 text-ink-secondary">Use the code shown after submission. For older applications or a lost code, contact HR.</p>
+                </div>
                 <div className="flex items-center gap-2 pt-1">
                   <input
                     type="checkbox"

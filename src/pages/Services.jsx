@@ -1120,7 +1120,7 @@ export default function Services({ initialSlug }) {
                 </Link>
               ))}
               <Link
-                to="/services/social-media-management"
+                to="/services/social-media-growth-systems"
                 className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 shadow-sm transition-all"
               >
                 Social Media Growth
@@ -1666,7 +1666,7 @@ export default function Services({ initialSlug }) {
                 </p>
               </div>
               <Link
-                to="/services/social-media-management"
+                to="/services/social-media-growth-systems"
                 className="px-7 py-4 rounded-xl bg-status-success hover:bg-emerald-600 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md whitespace-nowrap flex items-center gap-2 group shrink-0"
               >
                 <span>Explore Social Media Growth</span>

@@ -1,3 +1,6 @@
+import { HeroArchitectureVisual } from '../components/engineering/EngineeringScenes3D.jsx'
+import '../styles/custom-engineering.css'
+import '../styles/direct-platform.css'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link } from 'react-router-dom'
@@ -66,7 +69,7 @@ const customWebAppServiceSchema = {
   ],
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: 'Custom Web & App Growth Systems',
+    name: 'Restaurant Automation & Direct Ordering Systems',
     itemListElement: [
       {
         '@type': 'Offer',
@@ -132,7 +135,7 @@ export default function CustomWebAppDevelopment() {
     '₹' + Number(val).toLocaleString('en-IN')
 
   return (
-    <>
+    <div className="direct-platform-page">
       <SEO
         title="Custom Web & App Development for Cloud Kitchens & D2C Brands | Stop Paying 30% Commissions"
         description="Turn aggregator customers into loyal direct buyers. We build custom ordering websites, D2C mobile apps, and analytics systems that save 20–30% in commissions and give you 100% customer data ownership."
@@ -144,94 +147,33 @@ export default function CustomWebAppDevelopment() {
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* SECTION A: HERO SECTION (LIGHT-FIRST EDITORIAL)                     */}
       {/* ══════════════════════════════════════════════════════════════════ */}
-      <section
-        className="relative min-h-[85vh] flex items-center justify-center overflow-x-clip bg-canvas pt-32 pb-20"
-        aria-label="Custom Web & App Solutions Hero"
-      >
-        <div className="absolute inset-0 bg-ambient-mesh pointer-events-none" />
-
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Eyebrow Pill */}
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-brand-primary/20 bg-brand-primary/10 text-brand-primary text-xs font-bold tracking-wider uppercase mb-7 shadow-sm font-mono"
-          >
-            <Percent className="w-3.5 h-3.5 text-brand-primary" aria-hidden="true" />
-            <span>Zero Commission Leaks · 100% Customer Data Ownership</span>
-          </motion.div>
-
-          {/* H1 Headline */}
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
-            className="type-h1 text-ink-primary max-w-4xl mx-auto mb-6"
-          >
-            Stop Paying <span className="text-amber-600">30% Rent</span> on Your Own Customers.
-          </motion.h1>
-
-          {/* Subheadline */}
-          <motion.p
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.22 }}
-            className="type-body text-ink-secondary text-base sm:text-xl leading-relaxed max-w-3xl mx-auto mb-10"
-          >
-            Marketplaces like Swiggy, Zomato, Amazon, and Flipkart are great for finding new buyers—but
-            terrible for keeping them. We engineer custom ordering websites and mobile apps that turn
-            marketplace shoppers into your direct, repeat customers with zero commission leaks.
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            <Link
-              to="/contact?intent=b2b&service=custom-web-app-development"
-              className="px-7 py-4 rounded-xl bg-brand-primary hover:bg-brand-primary-hover text-white text-xs sm:text-sm font-bold uppercase tracking-wider shadow-md transition-all text-center"
-            >
-              Calculate Your Commission Savings (Book a Free Strategy Call) →
-            </Link>
-            <a
-              href="#cloud-kitchen-math"
-              className="px-6 py-3.5 rounded-xl text-xs sm:text-sm font-semibold text-ink-primary bg-surface hover:bg-subtle border border-hairline shadow-sm transition-all flex items-center gap-2"
-            >
-              <span>See the Cloud Kitchen Math</span>
-              <span className="text-brand-primary">↓</span>
-            </a>
-          </motion.div>
-
-          {/* Trust Highlights */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.55 }}
-            className="mt-12 pt-8 border-t border-hairline grid grid-cols-2 md:grid-cols-4 gap-4 text-left max-w-4xl mx-auto"
-          >
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span className="type-caption text-ink-secondary font-medium">Save 20%–30% Commissions</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Database className="w-4 h-4 text-brand-primary shrink-0" />
-              <span className="type-caption text-ink-secondary font-medium">100% Direct Customer Data</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <MessageSquare className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span className="type-caption text-ink-secondary font-medium">Zero-Cost WhatsApp Retargeting</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-              <span className="type-caption text-ink-secondary font-medium">Full Code &amp; IP Ownership</span>
-            </div>
-          </motion.div>
+      <section className="eng-hero direct-platform-hero" aria-labelledby="direct-platform-title">
+        <div className="eng-container eng-hero-grid">
+          <div className="eng-hero-copy">
+            <p className="premium-eyebrow">CUSTOM WEB / MOBILE / DIRECT COMMERCE</p>
+            <h1 id="direct-platform-title">Your business.<br />Your platform.<br /><span>Your next chapter.</span></h1>
+            <p>Custom ordering websites, mobile apps and business software for restaurants, D2C brands and growing enterprises. Bring your orders, operations and customer relationships into a platform you control.</p>
+            <div className="premium-actions"><Link className="premium-button" to="/contact?service=custom-web-app-development">Plan my platform <ArrowRight size={17}/></Link><a className="premium-text-link" href="#platform-capabilities">Explore the system ?</a></div>
+            <div className="hero-assurances"><span>Source-code ownership</span><span>Web + mobile</span><span>Integration-ready architecture</span></div>
+          </div>
+          <div className="direct-platform-art"><HeroArchitectureVisual /><p className="direct-art-hint">Move across the sculpture to disperse it. Move away to reform.</p></div>
         </div>
       </section>
+      <section id="platform-capabilities" className="eng-section" aria-labelledby="platform-capabilities-title">
+        <div className="eng-container">
+          <header className="eng-section-header"><p className="premium-eyebrow">01 / FROM STOREFRONT TO OPERATIONS</p><h2 id="platform-capabilities-title">More than a website.<br />A connected business system.</h2><p>We scope the customer experience and the operational tools together. Your approved requirements determine which modules, platforms and integrations are included; every milestone has reviewable deliverables and acceptance criteria.</p></header>
+          <div className="direct-capability-grid">
+            {[
+              ['Customer experience','Responsive storefronts, searchable catalogs, product options, cart and checkout, customer accounts, order history and clear payment status. Mobile apps are scoped for the platforms you need.'],
+              ['Operations & administration','Role-based dashboards for products, inventory, orders, customers and reporting. Staff permissions, audit trails and exception workflows keep day-to-day operations accountable.'],
+              ['Integrations & reliability','Payment-provider callbacks, logistics and supported business APIs, with retry handling and monitoring. Hosting, backups, security controls and running costs are reviewed during architecture planning.'],
+              ['Launch & ownership','Staging reviews, critical-flow testing, production setup, source repositories and documentation. Training, maintenance, support hours and future feature work are agreed explicitly.'],
+            ].map(([title,description],i)=><article className="direct-capability-card" key={title}><span>0{i+1}</span><h3>{title}</h3><p>{description}</p></article>)}
+          </div>
+          <div className="direct-route-links"><Link to="/services/restaurant-automation">Restaurant ordering & kitchen automation <ArrowRight size={17}/></Link><Link to="/services/custom-web-app-engineering#pipeline">Architecture, delivery & handover process <ArrowRight size={17}/></Link></div>
+        </div>
+      </section>
+
 
       {/* ══════════════════════════════════════════════════════════════════ */}
       {/* SECTION B: THE PROFIT LEAK (WHY AGGREGATORS KEEP YOU STUCK)        */}
@@ -827,6 +769,6 @@ export default function CustomWebAppDevelopment() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   )
 }

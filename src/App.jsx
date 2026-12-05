@@ -1,3 +1,4 @@
+import RestaurantAutomation from './pages/RestaurantAutomation.jsx'
 import React, { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
@@ -7,7 +8,10 @@ import Footer from './components/Footer.jsx'
 
 // Lazy-loaded public views for minimal bundle size & zero initial CLS
 const Home = lazy(() => import('./pages/Home.jsx'))
+const SocialMediaGrowth = lazy(() => import('./pages/SocialMediaGrowth.jsx'))
+const ServicesHub = lazy(() => import('./pages/ServicesHub.jsx'))
 const Services = lazy(() => import('./pages/Services.jsx'))
+const CustomWebAppEngineering = lazy(() => import('./pages/CustomWebAppEngineering.jsx'))
 const CustomWebAppDevelopment = lazy(() => import('./pages/CustomWebAppDevelopment.jsx'))
 const CareerGuidance = lazy(() => import('./pages/CareerGuidance.jsx'))
 const About = lazy(() => import('./pages/About.jsx'))
@@ -64,10 +68,19 @@ export default function App() {
         <AuthProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
+              <Route path="/services/restaurant-automation" element={<PublicLayout><RestaurantAutomation /></PublicLayout>} />
               {/* ══════ PUBLIC ROUTES (ZERO ORPHANED ROUTES) ══════ */}
               <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
               
               {/* ══════ DEDICATED HIGH-AUTHORITY SERVICE SILOS ══════ */}
+              <Route
+                path="/services/custom-web-app-engineering"
+                element={<PublicLayout><CustomWebAppEngineering /></PublicLayout>}
+              />
+              <Route
+                path="/process"
+                element={<Navigate to="/services/custom-web-app-engineering#discovery" replace />}
+              />
               <Route
                 path="/solutions/custom-web-app-development"
                 element={<PublicLayout><CustomWebAppDevelopment /></PublicLayout>}
@@ -85,8 +98,10 @@ export default function App() {
                 element={<Navigate to="/solutions/custom-web-app-development" replace />}
               />
 
+              <Route path="/services/social-media-growth-systems" element={<PublicLayout><SocialMediaGrowth /></PublicLayout>} />
+
               {/* Main Services Hub */}
-              <Route path="/services" element={<PublicLayout><Services /></PublicLayout>} />
+              <Route path="/services" element={<PublicLayout><ServicesHub /></PublicLayout>} />
 
               {/* 5 DEDICATED LASER-FOCUSED SEO PILLAR ROUTES */}
               <Route
@@ -134,11 +149,11 @@ export default function App() {
               {/* Dedicated Pillar & Core Service Routes */}
               <Route
                 path="/services/social-media-management"
-                element={<PublicLayout><Services initialSlug="social-media-management" /></PublicLayout>}
+                element={<Navigate to="/services/social-media-growth-systems" replace />}
               />
               <Route
                 path="/social-media-management"
-                element={<PublicLayout><Services initialSlug="social-media-management" /></PublicLayout>}
+                element={<Navigate to="/services/social-media-growth-systems" replace />}
               />
 
               {/* ══════ BANK-STYLE DEDICATED CAREER GUIDANCE & ACADEMY PORTAL ══════ */}

@@ -142,7 +142,7 @@ export default function BlogPost() {
             <div className="rounded-3xl overflow-hidden mb-10 border border-hairline aspect-video max-h-[460px] w-full bg-surface shadow-sm">
               <img
                 src={post.cover_image}
-                alt={post.title}
+                alt={post.cover_alt || post.title}
                 className="w-full h-full object-cover"
               />
             </div>

@@ -1,6 +1,6 @@
 import { LayoutDashboard, FileText, Layers3, Briefcase, Users, Inbox, Settings, Globe, LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
-import { Navigate, Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { Navigate, Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthContext } from '../../context/AuthContext.jsx'
 
 // All available sidebar links with their role requirements
@@ -16,9 +16,12 @@ const ALL_SIDEBAR_LINKS = [
 ]
 
 export default function AdminLayout() {
-  const { isAuthenticated, user, role, logout } = useAuthContext()
+  const { isAuthenticated, user, role, logout, loadingUser } = useAuthContext()
   const navigate = useNavigate()
+  const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  if (loadingUser) return <p className="p-8" role="status">Checking access...</p>
 
   if (!isAuthenticated) {
     return <Navigate to="/admin/login" replace />
@@ -32,6 +35,9 @@ export default function AdminLayout() {
   const allowedLinks = ALL_SIDEBAR_LINKS.filter((item) =>
     role === 'admin' ? true : item.roles.includes(role)
   )
+
+  const requestedLink = ALL_SIDEBAR_LINKS.find(item => item.to === location.pathname)
+  if (requestedLink && !allowedLinks.includes(requestedLink)) return <Navigate to={allowedLinks[0]?.to || '/admin/login'} replace />
 
   const roleBadgeStyle = {
     admin: 'bg-[#2997ff]/10 text-[#2997ff] border-[#2997ff]/20',

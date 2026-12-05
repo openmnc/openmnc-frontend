@@ -24,6 +24,8 @@ function StatCard({ icon, label, value, loading, to }) {
 
 export default function Dashboard() {
   const [stats, setStats] = useState({ services: 0, careers: 0, contacts: 0, settings: 0, blogs: 0, applications: 0 })
+  const [connections, setConnections] = useState(null)
+  useEffect(() => { apiClient.get('/media/status').then(r => setConnections(r.data)).catch(() => setConnections({ database: 'Status unavailable', photo_storage: 'Status unavailable' })) }, [])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -48,6 +50,7 @@ export default function Dashboard() {
 
   return (
     <div className="p-6 lg:p-8 max-w-7xl">
+      <div className="mb-5 rounded-2xl border border-violet-300/20 bg-violet-500/5 p-4 text-sm flex flex-wrap gap-6" role="status"><span>Database: <strong>{connections?.database || 'Checking...'}</strong></span><span>Photo storage: <strong>{connections?.photo_storage || 'Checking...'}</strong></span></div>
       <div className="mb-8">
         <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#f5f5f7] tracking-tight mb-1">
           System Overview

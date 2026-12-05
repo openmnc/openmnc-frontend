@@ -26,7 +26,9 @@ function BlogModal({ blog, onClose, onSaved }) {
       target_audience: blog?.target_audience || 'Founders & Solopreneurs',
       excerpt: blog?.excerpt || '',
       content: blog?.content || '',
-      cover_image: blog?.cover_image || 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80',
+      cover_image: blog?.cover_image || '',
+      cover_alt: blog?.cover_alt || '',
+      meta_description: blog?.meta_description || '',
       author_name: blog?.author_name || 'Amit Barai',
       author_role: blog?.author_role || 'Founder & Director, M/S. OPEN MNC LLP',
       tags: Array.isArray(blog?.tags) ? blog.tags.join(', ') : blog?.tags || '',
@@ -42,6 +44,8 @@ function BlogModal({ blog, onClose, onSaved }) {
   })
   const [loading, setLoading] = useState(false)
   const [uploadingImage, setUploadingImage] = useState(false)
+  const articleTitle = watch('title')
+  useEffect(() => { if (!blog) setValue('slug', articleTitle.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) }, [articleTitle, blog, setValue])
   const [err, setErr] = useState('')
 
   async function handleCloudinaryUpload(e) {
@@ -111,7 +115,7 @@ function BlogModal({ blog, onClose, onSaved }) {
       onSaved()
       onClose()
     } catch (e) {
-      setErr(e?.response?.data?.detail || 'Save failed. Please check slug uniqueness.')
+      setErr(typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : 'Save failed. Check required fields, excerpt length (400 maximum), and slug uniqueness.')
     } finally {
       setLoading(false)
     }
@@ -123,7 +127,7 @@ function BlogModal({ blog, onClose, onSaved }) {
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.96, opacity: 0 }}
-        className="liquid-glass w-full max-w-2xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto rounded-3xl"
+        className="liquid-glass w-full max-w-5xl p-6 sm:p-8 max-h-[92vh] overflow-y-auto rounded-3xl"
       >
         <div className="flex items-center justify-between mb-5 border-b border-white/8 pb-4">
           <h2 className="font-display text-lg font-semibold text-white">
@@ -217,6 +221,9 @@ function BlogModal({ blog, onClose, onSaved }) {
             </div>
           </div>
 
+          {watch('cover_image') && <img src={watch('cover_image')} alt={watch('cover_alt') || 'Cover preview'} className="w-full max-h-64 object-cover rounded-2xl" />}
+          <label className="block text-sm">Cover image description<input {...register('cover_alt')} className="w-full p-3 rounded-xl bg-white/5 border border-white/15 mt-2" /></label>
+          <label className="block text-sm">SEO description<textarea {...register('meta_description')} maxLength={200} rows={2} className="w-full p-3 rounded-xl bg-white/5 border border-white/15 mt-2" /></label>
           {/* AEO Fields Surface */}
           <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/8 space-y-3">
             <span className="text-xs font-semibold text-[#2997ff] uppercase tracking-wider block">
@@ -254,7 +261,7 @@ function BlogModal({ blog, onClose, onSaved }) {
           <div>
             <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Full Article Content (Markdown format) *</label>
             <textarea
-              rows={8}
+              rows={18}
               {...register('content', { required: 'Content is required' })}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
             />
@@ -286,7 +293,7 @@ function BlogModal({ blog, onClose, onSaved }) {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || uploadingImage}
               className="w-full py-3 rounded-full text-xs font-semibold bg-[#2997ff] text-white hover:bg-[#0071e3] transition-all disabled:opacity-50"
             >
               {loading ? 'Saving Article...' : 'Save Article & Update Schema →'}
@@ -300,6 +307,7 @@ function BlogModal({ blog, onClose, onSaved }) {
 
 export default function BlogsAdmin() {
   const [blogs, setBlogs] = useState([])
+  const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
   const [editingBlog, setEditingBlog] = useState(null)
   const [modalOpen, setModalOpen] = useState(false)
@@ -309,12 +317,13 @@ export default function BlogsAdmin() {
   }, [])
 
   async function loadBlogs() {
+    setLoadError('')
     setLoading(true)
     try {
       const res = await blogsApi.getAdminAll()
       setBlogs(res.data || [])
     } catch {
-      setBlogs([])
+      setLoadError('Could not load articles from the database. Please retry.')
     } finally {
       setLoading(false)
     }
@@ -349,12 +358,14 @@ export default function BlogsAdmin() {
         </button>
       </div>
 
+      {loadError && <p role="alert" className="text-red-300 mb-4">{loadError} <button onClick={loadBlogs} className="underline">Retry</button></p>}
+      {!loading && !loadError && blogs.length === 0 && <p className="p-6 text-slate-300">No saved articles yet.</p>}
       {loading ? (
         <div className="flex justify-center py-20">
           <div className="w-8 h-8 border-2 border-[#2997ff]/30 border-t-[#2997ff] rounded-full animate-spin" />
         </div>
       ) : (
-        <div className="rounded-2xl bg-[#161618] border border-white/8 overflow-hidden">
+        <div className="rounded-2xl bg-[#161618] border border-white/8 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-white/8 bg-white/[0.02] text-[#86868b] text-xs uppercase tracking-wider">
@@ -368,7 +379,7 @@ export default function BlogsAdmin() {
               {blogs.map((b) => (
                 <tr key={b.slug} className="hover:bg-white/[0.02] transition-colors">
                   <td className="py-3.5 px-4">
-                    <p className="font-medium text-white">{b.title}</p>
+                    <p className="font-medium text-white">{b.title}</p><span className="text-xs text-violet-300">{b.is_published ? 'Published' : 'Draft'}</span>{b.cover_image && <img src={b.cover_image} alt={b.cover_alt || b.title} className="mt-2 w-20 h-12 rounded-lg object-cover" />}
                     <p className="text-xs text-[#86868b] font-mono">/blog/{b.slug}</p>
                   </td>
                   <td className="py-3.5 px-4">

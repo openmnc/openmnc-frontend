@@ -8,12 +8,13 @@ const FOOTER_SECTIONS = [
   {
     title: 'Software Solutions (5 Pillars)',
     links: [
+      { label: 'Custom Web & App Engineering', to: '/services/custom-web-app-engineering' },
       { label: 'Vibe-Coded App Audit & Fixing', to: '/services/vibe-coded-app-audit-and-fixing' },
       { label: 'Play Store & App Store Publishing', to: '/services/app-store-play-store-publishing-and-approval' },
       { label: 'App Transfer & Database Migration', to: '/services/app-transfer-and-database-migration' },
       { label: 'Scalable Custom Software Dev', to: '/services/custom-software-and-scalable-app-development' },
       { label: 'App Maintenance & Support (AMC)', to: '/services/app-maintenance-and-support' },
-      { label: 'Social Media & Reels Growth', to: '/services/social-media-management' },
+      { label: 'Social Media & Reels Growth', to: '/services/social-media-growth-systems' },
       { label: 'All Services Overview Hub', to: '/services' },
     ],
   },

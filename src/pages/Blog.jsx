@@ -6,45 +6,6 @@ import SEO from '../components/SEO.jsx'
 import { blogsApi } from '../api/blogs.js'
 import { formatDate } from '../utils/helpers.js'
 
-const DEFAULT_BLOGS = [
-  {
-    slug: 'turn-app-idea-into-reality',
-    title: 'How Visionary Founders Turn App Ideas into Scalable Realities',
-    category: 'Engineering & Architecture',
-    target_audience: 'Founders & Solopreneurs',
-    excerpt: 'A battle-tested blueprint for visionary solopreneurs: why deep requirement analysis beats jumping straight into code, and how to conquer development, maintenance, and App Store Optimization (ASO).',
-    cover_image: 'https://images.unsplash.com/photo-1551650975-87deedd944c3?auto=format&fit=crop&w=1200&q=80',
-    author_name: 'Amit Barai',
-    author_role: 'Founder & Director',
-    tags: ['App Development', 'ASO', 'Startup Advice'],
-    created_at: new Date().toISOString(),
-  },
-  {
-    slug: 'free-student-career-guidance-college-subsidy',
-    title: '100% Free Career Guidance for 12th-Pass Students: Save ₹3,000–₹10,000 in College Admissions',
-    category: 'Career Guidance',
-    target_audience: '12th-Pass Students & Parents',
-    excerpt: 'Navigating college admissions after 12th standard shouldn’t be stressful or expensive. Discover how OpenMNC provides completely free career consultation and exclusive ₹3,000 to ₹10,000 partner college subsidies.',
-    cover_image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80',
-    author_name: 'Amit Barai',
-    author_role: 'Founder & Director',
-    tags: ['Student Guidance', 'College Subsidy', 'Career Counseling'],
-    created_at: new Date().toISOString(),
-  },
-  {
-    slug: 'business-automation-ai-revenue-multiplier',
-    title: 'Multiply Revenue by Automating Repetitive Tasks with Custom AI Workflows',
-    category: 'Automation & AI',
-    target_audience: 'Business Owners & Founders',
-    excerpt: 'How modern businesses eliminate 20+ hours of weekly manual work and boost profit margins through bespoke AI integrations and automated operational pipelines.',
-    cover_image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=1200&q=80',
-    author_name: 'Amit Barai',
-    author_role: 'Founder & Director',
-    tags: ['AI Automation', 'Revenue Growth', 'Efficiency'],
-    created_at: new Date().toISOString(),
-  },
-]
-
 const CATEGORIES = [
   'All',
   'Engineering & Architecture',
@@ -53,9 +14,10 @@ const CATEGORIES = [
 ]
 
 export default function Blog() {
-  const [blogs, setBlogs] = useState(DEFAULT_BLOGS)
+  const [blogs, setBlogs] = useState([])
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -70,19 +32,11 @@ export default function Blog() {
         params.category = selectedCategory
       }
       const res = await blogsApi.getAll(params)
-      if (Array.isArray(res.data) && res.data.length > 0) {
-        setBlogs(res.data)
-      } else if (selectedCategory === 'All') {
-        setBlogs(DEFAULT_BLOGS)
-      } else {
-        setBlogs(DEFAULT_BLOGS.filter((b) => b.category === selectedCategory))
-      }
+      setBlogs(Array.isArray(res.data) ? res.data : [])
+      setLoadError('')
     } catch {
-      if (selectedCategory === 'All') {
-        setBlogs(DEFAULT_BLOGS)
-      } else {
-        setBlogs(DEFAULT_BLOGS.filter((b) => b.category === selectedCategory))
-      }
+      setBlogs([])
+      setLoadError('Articles could not be loaded. Please refresh to retry.')
     } finally {
       setLoading(false)
     }
@@ -106,6 +60,7 @@ export default function Blog() {
         canonical="/blog"
       />
 
+      {loadError && <p role="alert" className="pt-28 px-6 text-red-700">{loadError}</p>}
       {/* Hero Header (Light-First Editorial) */}
       <section className="relative pt-32 sm:pt-40 pb-16 sm:pb-20 px-4 bg-canvas overflow-x-clip" aria-label="OpenMNC Newsroom">
         <div className="absolute inset-0 bg-ambient-mesh pointer-events-none" />

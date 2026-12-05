@@ -9,6 +9,14 @@
     <priority>1.0</priority>
   </url>
 
+  <!-- DEDICATED HIGH-AUTHORITY SERVICE SILO: CUSTOM WEB & APP ENGINEERING -->
+  <url>
+    <loc>https://openmnc.com/services/custom-web-app-engineering</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
   <!-- DEDICATED HIGH-AUTHORITY SERVICE SILO: CUSTOM WEB & APP SOLUTIONS -->
   <url>
     <loc>https://openmnc.com/solutions/custom-web-app-development</loc>
@@ -55,7 +63,7 @@
 
   <!-- Organic Social Media & Reels Growth Engine -->
   <url>
-    <loc>https://openmnc.com/services/social-media-management</loc>
+    <loc>https://openmnc.com/services/social-media-growth-systems</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

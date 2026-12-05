@@ -69,7 +69,7 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
-  const role = user?.role || 'admin'
+  const role = user?.role || ''
 
   const hasRole = useCallback((allowedRoles) => {
     if (!allowedRoles || allowedRoles.length === 0) return true

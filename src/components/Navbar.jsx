@@ -1,111 +1,337 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, ChevronDown, Menu, MessageSquare, X } from 'lucide-react'
-import GoogleReviewModal from './GoogleReviewModal.jsx'
-import { settingsApi } from '../api/settings.js'
-import { CORE_SOLUTIONS, ENGINEERING_PILLARS, CAREER_GUIDANCE_SERVICES } from './navigation/navigationData.js'
+import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react'
+import { PRIMARY_SERVICES } from './navigation/navigationData.js'
 import '../styles/navigation.css'
 
-const LINKS = [{ to: '/blog', label: 'Insights' }, { to: '/about', label: 'About' }, { to: '/careers', label: 'Careers' }]
-const GROUPS = [
-  { id: 'solutions', label: 'Solutions', sections: [{ title: 'Build & grow', items: CORE_SOLUTIONS }, { title: 'Specialized engineering', items: ENGINEERING_PILLARS }] },
-  { id: 'guidance', label: 'Career guidance', sections: [{ title: 'Learn & progress', items: CAREER_GUIDANCE_SERVICES }] },
+const NAV_LINKS = [
+  { to: '/services/custom-web-app-engineering#discovery', label: 'Process', matchPath: '/process' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/careers', label: 'Careers' },
 ]
-function GroupContent({ group }) {
-  return <>{group.sections.map(section => <section key={section.title} className="nav-section" aria-label={section.title}>
-    <h2 className="nav-section-title">{section.title}</h2>
-    {section.items.map(item => <Link className="nav-service" key={item.to} to={item.to}>
-      <span><strong>{item.label}</strong><span>{item.desc}</span></span><ArrowUpRight size={17} aria-hidden="true" />
-    </Link>)}
-  </section>)}{group.id === 'solutions' && <Link className="nav-all" to="/services">Explore all services <ArrowUpRight size={16} aria-hidden="true" /></Link>}</>
-}
+
 export default function Navbar() {
-  const [open, setOpen] = useState(null)
+  const [servicesOpen, setServicesOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [reviewOpen, setReviewOpen] = useState(false)
-  const [reviewUrl, setReviewUrl] = useState('')
-  const header = useRef(null), menuButton = useRef(null), triggers = useRef({})
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(true)
+
+  const headerRef = useRef(null)
+  const dropdownRef = useRef(null)
+  const servicesTriggerRef = useRef(null)
+  const mobileMenuBtnRef = useRef(null)
+  const scrollStartY = useRef(0)
+
   const location = useLocation()
   const reduceMotion = useReducedMotion()
+
+  // Close menus on route or hash navigation
   useEffect(() => {
-    let active = true
-    settingsApi.getAll().then(res => { if (active) setReviewUrl(res.data?.google_review_url || '') }).catch(() => {})
-    return () => { active = false }
+    setServicesOpen(false)
+    setMobileOpen(false)
+  }, [location.pathname, location.hash])
+
+  // Auto-retract on pointerdown outside trigger + dropdown, Escape key, and page scroll
+  useEffect(() => {
+    if (!servicesOpen) return undefined
+
+    scrollStartY.current = window.scrollY
+
+    const handlePointerDown = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setServicesOpen(false)
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setServicesOpen(false)
+        servicesTriggerRef.current?.focus()
+      }
+    }
+
+    const handleScroll = () => {
+      if (Math.abs(window.scrollY - scrollStartY.current) > 8) {
+        setServicesOpen(false)
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('scroll', handleScroll, { passive: true })
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [servicesOpen])
+
+  // Reset mobile menu when resizing across desktop breakpoint
+  useEffect(() => {
+    const desktopQuery = window.matchMedia('(min-width: 1024px)')
+    const handleViewportChange = () => {
+      setMobileOpen(false)
+      setServicesOpen(false)
+    }
+    desktopQuery.addEventListener('change', handleViewportChange)
+    return () => desktopQuery.removeEventListener('change', handleViewportChange)
   }, [])
-  useEffect(() => { setOpen(null); setMobileOpen(false) }, [location.key])
+
+  // Lock background scroll & trap inertness when mobile drawer is open
   useEffect(() => {
-    const outside = event => { if (!header.current?.contains(event.target)) setOpen(null) }
-    const desktop = window.matchMedia('(min-width: 1024px)')
-    const reset = () => { setMobileOpen(false); setOpen(null) }
-    document.addEventListener('pointerdown', outside)
-    desktop.addEventListener('change', reset)
-    return () => { document.removeEventListener('pointerdown', outside); desktop.removeEventListener('change', reset) }
-  }, [])
-  useEffect(() => {
-    if (!mobileOpen) return
-    const overflow = document.body.style.overflow
-    const background = [...document.querySelectorAll('main, footer, .skip-link')]
-    const previous = background.map(element => element.inert)
-    background.forEach(element => { element.inert = true })
+    if (!mobileOpen) return undefined
+    const previousOverflow = document.body.style.overflow
+    const backgroundNodes = [...document.querySelectorAll('main, footer, .skip-link')]
+    const previousInert = backgroundNodes.map((node) => node.inert)
+    backgroundNodes.forEach((node) => {
+      node.inert = true
+    })
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = overflow; background.forEach((element, i) => { element.inert = previous[i] }) }
+    return () => {
+      document.body.style.overflow = previousOverflow
+      backgroundNodes.forEach((node, index) => {
+        node.inert = previousInert[index]
+      })
+    }
   }, [mobileOpen])
-  function onKeyDown(event) {
-    if (event.key === 'Escape') {
-      if (open) { triggers.current[open]?.focus(); setOpen(null) }
-      else if (mobileOpen) { setMobileOpen(false); menuButton.current?.focus() }
+
+  function handleHeaderKeyDown(event) {
+    if (event.key === 'Escape' && mobileOpen) {
+      setMobileOpen(false)
+      mobileMenuBtnRef.current?.focus()
       event.stopPropagation()
     }
-    if (event.key === 'Tab' && mobileOpen) {
-      const elements = [...header.current.querySelectorAll('a[href], button:not([disabled])')].filter(el => el.getClientRects().length)
-      const first = elements[0], last = elements.at(-1)
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
-      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+    if (event.key === 'Tab' && mobileOpen && headerRef.current) {
+      const focusables = [
+        ...headerRef.current.querySelectorAll('a[href], button:not([disabled])'),
+      ].filter((el) => el.getClientRects().length)
+      const first = focusables[0]
+      const last = focusables.at(-1)
+      if (!first || !last) return
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
   }
-  const toggle = id => setOpen(current => current === id ? null : id)
-  const transition = { duration: reduceMotion ? 0 : 0.18 }
-  const activeGroup = location.pathname.startsWith('/career-guidance') ? 'guidance' : /^\/(services|solutions)/.test(location.pathname) ? 'solutions' : null
-  return <>
-    <header className="site-header" ref={header} onKeyDown={onKeyDown}>
-      <nav className="nav-shell" aria-label="Main navigation">
-        <Link to="/" className="nav-brand" aria-label="OpenMNC home"><img src="/logo.webp" alt="" width="32" height="32" /><span>Open<span>MNC</span></span></Link>
+
+  const isServicesRoute =
+    location.pathname.startsWith('/services') || location.pathname.startsWith('/solutions')
+  const isProcessActive =
+    location.pathname === '/services/custom-web-app-engineering' &&
+    (location.hash === '#discovery' || location.hash === '#pipeline')
+
+  const springTransition = reduceMotion
+    ? { duration: 0 }
+    : { type: 'spring', stiffness: 360, damping: 28, mass: 0.72 }
+
+  return (
+    <header className="site-header" ref={headerRef} onKeyDown={handleHeaderKeyDown}>
+      <nav className="nav-shell" aria-label="Main Navigation">
+        <Link to="/" className="nav-brand" aria-label="OpenMNC home">
+          <img src="/logo.webp" alt="" width="24" height="24" />
+          <span>
+            OPEN <span>MNC</span>
+          </span>
+        </Link>
+
         <div className="nav-desktop">
-          {GROUPS.map(group => <div className="nav-group" key={group.id} onBlur={event => {
-            if (!event.currentTarget.contains(event.relatedTarget)) setOpen(current => current === group.id ? null : current)
-          }}>
-            <button type="button" className={`nav-link ${activeGroup === group.id ? 'is-active' : ''}`} ref={el => { triggers.current[group.id] = el }}
-              aria-expanded={open === group.id} aria-controls={`desktop-${group.id}`} onClick={() => toggle(group.id)}>
-              {group.label}<ChevronDown size={15} className={open === group.id ? 'nav-chevron-open' : ''} aria-hidden="true" />
+          {/* ARIA Disclosure Pattern for Services Dropdown */}
+          <div
+            className="nav-group"
+            ref={dropdownRef}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setServicesOpen(false)
+              }
+            }}
+          >
+            <button
+              ref={servicesTriggerRef}
+              type="button"
+              className={`nav-link ${servicesOpen || (isServicesRoute && !isProcessActive) ? 'is-active' : ''}`}
+              aria-expanded={servicesOpen}
+              aria-controls="services-menu"
+              onClick={() => setServicesOpen((prev) => !prev)}
+            >
+              Services
+              <ChevronDown
+                size={14}
+                className={servicesOpen ? 'nav-chevron-open' : ''}
+                aria-hidden="true"
+              />
             </button>
-            <AnimatePresence>{open === group.id && <motion.div id={`desktop-${group.id}`} className="nav-panel glass-neu-card"
-              initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transition}>
-              <GroupContent group={group} />
-            </motion.div>}</AnimatePresence>
-          </div>)}
-          {LINKS.map(link => <NavLink key={link.to} to={link.to} className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`}>{link.label}</NavLink>)}
+
+            <AnimatePresence>
+              {servicesOpen && (
+                <motion.div
+                  id="services-menu"
+                  className="nav-panel glass-neu-card"
+                  initial={reduceMotion ? false : { height: 0, opacity: 0, y: -6 }}
+                  animate={{ height: 'auto', opacity: 1, y: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0, y: -6 }}
+                  transition={springTransition}
+                >
+                  <ul className="nav-menu-list">
+                    {PRIMARY_SERVICES.map((item) => {
+                      const active = location.pathname === item.to
+                      return (
+                        <li key={item.to}>
+                          <Link
+                            to={item.to}
+                            className={`nav-service-item ${active ? 'is-current' : ''}`}
+                            onClick={() => setServicesOpen(false)}
+                          >
+                            <span className="nav-service-title">{item.label}</span>
+                            <span className="nav-service-desc">{item.desc}</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  <div className="nav-menu-footer">
+                    <Link
+                      to="/services"
+                      className="nav-all-link"
+                      onClick={() => setServicesOpen(false)}
+                    >
+                      Explore all services &amp; pillars
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {NAV_LINKS.map((item) =>
+            item.label === 'Process' ? (
+              <Link
+                key={item.label}
+                to={item.to}
+                className={`nav-link ${isProcessActive ? 'is-active' : ''}`}
+                onClick={() => {
+                  if (location.pathname === '/services/custom-web-app-engineering') {
+                    document.getElementById('discovery')?.scrollIntoView({ behavior: 'smooth' })
+                  }
+                }}
+              >
+                {item.label}
+              </Link>
+            ) : (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) => `nav-link ${isActive ? 'is-active' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ),
+          )}
         </div>
+
         <div className="nav-actions">
-          <button className="nav-review nav-desktop" type="button" onClick={() => setReviewOpen(true)} aria-label="Review OpenMNC on Google"><MessageSquare size={18} aria-hidden="true" /></button>
-          <Link className="nav-cta glass-neu-btn" to="/contact">Book a call <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          <button className="nav-toggle" type="button" ref={menuButton} aria-expanded={mobileOpen} aria-controls="mobile-menu" aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            onClick={() => { setMobileOpen(value => !value); setOpen(null) }}>{mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}</button>
+          <Link className="nav-cta glass-neu-btn" to="/contact">
+            Book Discovery Call
+          </Link>
+          <button
+            ref={mobileMenuBtnRef}
+            type="button"
+            className="nav-toggle"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => {
+              setMobileOpen((prev) => !prev)
+              setServicesOpen(false)
+            }}
+          >
+            {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
         </div>
       </nav>
-      <AnimatePresence>{mobileOpen && <motion.nav id="mobile-menu" aria-label="Mobile navigation" className="nav-mobile"
-        initial={{ opacity: 0, y: reduceMotion ? 0 : -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transition}>
-        <div className="nav-mobile-intro">Explore OpenMNC<span>Technology. Growth. Careers.</span></div>
-        {GROUPS.map(group => <div className="nav-mobile-group" key={group.id}>
-          <button type="button" className="nav-mobile-heading" ref={el => { triggers.current[`mobile-${group.id}`] = el }} aria-expanded={open === `mobile-${group.id}`}
-            aria-controls={`mobile-${group.id}`} onClick={() => toggle(`mobile-${group.id}`)}>{group.label}<ChevronDown size={18} className={open === `mobile-${group.id}` ? 'nav-chevron-open' : ''} aria-hidden="true" /></button>
-          {open === `mobile-${group.id}` && <div id={`mobile-${group.id}`}><GroupContent group={group} /></div>}
-        </div>)}
-        {LINKS.map(link => <NavLink className="nav-mobile-link" key={link.to} to={link.to}>{link.label}<ArrowUpRight size={18} aria-hidden="true" /></NavLink>)}
-        <Link className="nav-mobile-link" to="/contact">Contact & bookings<ArrowUpRight size={18} aria-hidden="true" /></Link>
-        <button className="nav-mobile-review" type="button" onClick={() => { setMobileOpen(false); setReviewOpen(true) }}><MessageSquare size={18} aria-hidden="true" />Review OpenMNC on Google</button>
-      </motion.nav>}</AnimatePresence>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Mobile Navigation"
+            className="nav-mobile"
+            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: reduceMotion ? 0 : 0.18 }}
+          >
+            <div className="nav-mobile-group">
+              <button
+                type="button"
+                className="nav-mobile-heading"
+                aria-expanded={mobileServicesOpen}
+                aria-controls="mobile-services-menu"
+                onClick={() => setMobileServicesOpen((prev) => !prev)}
+              >
+                Services
+                <ChevronDown
+                  size={18}
+                  className={mobileServicesOpen ? 'nav-chevron-open' : ''}
+                  aria-hidden="true"
+                />
+              </button>
+              {mobileServicesOpen && (
+                <ul id="mobile-services-menu" className="nav-mobile-list">
+                  {PRIMARY_SERVICES.map((item) => (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        className={`nav-service-item ${location.pathname === item.to ? 'is-current' : ''}`}
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        <span className="nav-service-title">{item.label}</span>
+                        <span className="nav-service-desc">{item.desc}</span>
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link
+                      to="/services"
+                      className="nav-all-link"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      Explore all services &amp; pillars
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </Link>
+                  </li>
+                </ul>
+              )}
+            </div>
+
+            {NAV_LINKS.map((item) => (
+              <Link
+                key={item.label}
+                to={item.to}
+                className="nav-mobile-link"
+                onClick={() => setMobileOpen(false)}
+              >
+                <span>{item.label}</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            ))}
+
+            <Link
+              to="/contact"
+              className="nav-mobile-cta glass-neu-btn"
+              onClick={() => setMobileOpen(false)}
+            >
+              Book Discovery Call
+            </Link>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
-    <GoogleReviewModal isOpen={reviewOpen} onClose={() => setReviewOpen(false)} reviewUrl={reviewUrl} />
-  </>
+  )
 }
