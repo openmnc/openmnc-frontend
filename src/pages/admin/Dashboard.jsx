@@ -1,3 +1,4 @@
+import { FileText, Users, Inbox, Layers3, Briefcase, Settings } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import apiClient from '../../api/client.js'
@@ -57,12 +58,12 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-        <StatCard icon="📝" label="Blog & Newsroom Articles" value={stats.blogs} loading={loading} to="/admin/blogs" />
-        <StatCard icon="👥" label="Candidate Applications" value={stats.applications} loading={loading} to="/admin/applications" />
-        <StatCard icon="📬" label="Inquiries & Founder Leads" value={stats.contacts} loading={loading} to="/admin/contacts" />
-        <StatCard icon="⚙️" label="Active Engineering Services" value={stats.services} loading={loading} to="/admin/services" />
-        <StatCard icon="💼" label="Active Job Openings" value={stats.careers} loading={loading} to="/admin/careers" />
-        <StatCard icon="🔧" label="System Preferences" value={stats.settings} loading={loading} to="/admin/settings" />
+        <StatCard icon={<FileText size={23} strokeWidth={1.4} />} label="Blog & Newsroom Articles" value={stats.blogs} loading={loading} to="/admin/blogs" />
+        <StatCard icon={<Users size={23} strokeWidth={1.4} />} label="Candidate Applications" value={stats.applications} loading={loading} to="/admin/applications" />
+        <StatCard icon={<Inbox size={23} strokeWidth={1.4} />} label="Inquiries & Founder Leads" value={stats.contacts} loading={loading} to="/admin/contacts" />
+        <StatCard icon={<Layers3 size={23} strokeWidth={1.4} />} label="Active Engineering Services" value={stats.services} loading={loading} to="/admin/services" />
+        <StatCard icon={<Briefcase size={23} strokeWidth={1.4} />} label="Active Job Openings" value={stats.careers} loading={loading} to="/admin/careers" />
+        <StatCard icon={<Settings size={23} strokeWidth={1.4} />} label="System Preferences" value={stats.settings} loading={loading} to="/admin/settings" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">

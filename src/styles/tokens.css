@@ -1,0 +1,50 @@
+/* December 2026 brief. Legacy pages migrate in separately verified tasks. */
+:root {
+  --text: #050315;
+  --bg: #fbfbfe;
+  --primary: #2f27ce;
+  --secondary: #dedcff;
+  --accent: #433bff;
+  --accent-glow: #635bff;
+  --ui-surface: #fbfbfe;
+  --ui-muted: #555365;
+  --ui-link: #2f27ce;
+  --ui-border: #d8d6e6;
+  --ui-on-primary: #fbfbfe;
+  --ui-glass: rgb(251 251 254 / 96%);
+  --ui-shadow: rgb(5 3 21 / 10%);
+  --ui-highlight: rgb(251 251 254 / 85%);
+  --font-ui: 'Inter Variable', Inter, system-ui, sans-serif;
+}
+.dark {
+  --text: #ebe9fc;
+  --bg: #010104;
+  --primary: #3a31d8;
+  --secondary: #020024;
+  --accent: #0600c2;
+  --accent-glow: #635bff;
+  --ui-surface: #101020;
+  --ui-muted: #b5b2cd;
+  /* Dark accent is decorative. This tint keeps small links readable. */
+  --ui-link: #aaa5ff;
+  --ui-border: #47435d;
+  --ui-on-primary: #ebe9fc;
+  --ui-glass: rgb(16 16 32 / 97%);
+  --ui-shadow: rgb(1 1 4 / 45%);
+  --ui-highlight: rgb(235 233 252 / 12%);
+}
+.glass-neu-card {
+  background: var(--ui-glass);
+  border: 1px solid var(--ui-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 16px 40px var(--ui-shadow), -4px -4px 16px var(--ui-highlight), inset 0 1px 0 var(--ui-highlight);
+}
+.glass-neu-btn { box-shadow: 0 4px 12px var(--ui-shadow), inset 0 1px 0 var(--ui-highlight); }
+.skip-link { position: fixed; top: 8px; left: 16px; z-index: 300; padding: 12px 20px; border-radius: 8px; color: var(--ui-on-primary); background: var(--primary); transform: translateY(-150%); }
+.skip-link:focus { transform: translateY(0); }
+#main-content { scroll-margin-top: 80px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

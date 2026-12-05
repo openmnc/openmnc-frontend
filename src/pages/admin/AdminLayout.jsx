@@ -1,17 +1,18 @@
+import { LayoutDashboard, FileText, Layers3, Briefcase, Users, Inbox, Settings, Globe, LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { useAuthContext } from '../../context/AuthContext.jsx'
 
 // All available sidebar links with their role requirements
 const ALL_SIDEBAR_LINKS = [
-  { label: '📊 Dashboard', to: '/admin/dashboard', roles: ['admin', 'editor', 'author'] },
-  { label: '📝 Blog & News CMS', to: '/admin/blogs', roles: ['admin', 'editor', 'author'] },
-  { label: '⚙️ Services CMS', to: '/admin/services', roles: ['admin', 'editor', 'author'] },
-  { label: '💼 Career Openings', to: '/admin/careers', roles: ['admin', 'editor'] },
-  { label: '👥 Job Applicants', to: '/admin/applications', roles: ['admin', 'editor'] },
-  { label: '📬 Inquiries & Leads', to: '/admin/contacts', roles: ['admin', 'editor'] },
-  { label: '👥 Team & Roles', to: '/admin/team', roles: ['admin'] },
-  { label: '⚙️ Site Copy & Settings', to: '/admin/settings', roles: ['admin'] },
+  { icon: LayoutDashboard, label: 'Dashboard', to: '/admin/dashboard', roles: ['admin', 'editor', 'author'] },
+  { icon: FileText, label: 'Blog & News CMS', to: '/admin/blogs', roles: ['admin', 'editor', 'author'] },
+  { icon: Layers3, label: 'Services CMS', to: '/admin/services', roles: ['admin', 'editor', 'author'] },
+  { icon: Briefcase, label: 'Career Openings', to: '/admin/careers', roles: ['admin', 'editor'] },
+  { icon: Users, label: 'Job Applicants', to: '/admin/applications', roles: ['admin', 'editor'] },
+  { icon: Inbox, label: 'Inquiries & Leads', to: '/admin/contacts', roles: ['admin', 'editor'] },
+  { icon: Users, label: 'Team & Roles', to: '/admin/team', roles: ['admin'] },
+  { icon: Settings, label: 'Site Copy & Settings', to: '/admin/settings', roles: ['admin'] },
 ]
 
 export default function AdminLayout() {
@@ -39,7 +40,7 @@ export default function AdminLayout() {
   }[role] || 'bg-white/5 text-[#a1a1a6] border-white/10'
 
   return (
-    <div className="min-h-screen bg-black flex flex-col lg:flex-row text-[#f5f5f7]">
+    <div className="premium-admin dark min-h-screen bg-black flex flex-col lg:flex-row text-[#f5f5f7]">
       {/* Mobile Top Header - Liquid Glass */}
       <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-[#111114]/90 backdrop-blur-xl border-b border-white/8 sticky top-0 z-40">
         <div className="flex items-center gap-2">
@@ -47,6 +48,8 @@ export default function AdminLayout() {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-1.5 rounded-lg bg-white/5 text-[#a1a1a6] hover:text-white"
             aria-label="Toggle Navigation Menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="admin-sidebar"
           >
             {mobileMenuOpen ? '✕' : '☰'}
           </button>
@@ -78,7 +81,7 @@ export default function AdminLayout() {
       )}
 
       {/* Sidebar (macOS Tahoe matte sidebar style) */}
-      <aside
+      <aside id="admin-sidebar"
         className={`
           fixed lg:static top-0 bottom-0 left-0 z-50
           w-64 flex-shrink-0 bg-[#0d0d0f] border-r border-white/8 flex flex-col
@@ -130,14 +133,14 @@ export default function AdminLayout() {
               to={link.to}
               onClick={() => setMobileMenuOpen(false)}
               className={({ isActive }) => `
-                flex items-center px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200
+                flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200
                 ${isActive
                   ? 'bg-white/12 text-white border border-white/12 shadow-sm'
                   : 'text-[#86868b] hover:text-white hover:bg-white/5'
                 }
               `}
             >
-              {link.label}
+              <link.icon size={17} strokeWidth={1.5} aria-hidden="true" /><span>{link.label}</span>
             </NavLink>
           ))}
         </nav>

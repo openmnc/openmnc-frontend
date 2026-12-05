@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion, useInView } from 'framer-motion'
+import { motion, useInView, useReducedMotion } from 'framer-motion'
 
 export default function ScrollReveal({
   children,
@@ -9,6 +9,7 @@ export default function ScrollReveal({
   once = true,
 }) {
   const ref = useRef(null)
+  const reduceMotion = useReducedMotion()
   const isInView = useInView(ref, { once, margin: '-50px' })
 
   const directions = {
@@ -19,8 +20,8 @@ export default function ScrollReveal({
     none: { y: 0, x: 0 },
   }
 
-  const initial = { opacity: 0, ...directions[direction] }
-  const animate = isInView
+  const initial = reduceMotion ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, ...(directions[direction] || directions.up) }
+  const animate = isInView || reduceMotion
     ? { opacity: 1, x: 0, y: 0 }
     : initial
 
@@ -29,7 +30,7 @@ export default function ScrollReveal({
       ref={ref}
       initial={initial}
       animate={animate}
-      transition={{ duration: 0.6, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
+      transition={{ duration: reduceMotion ? 0 : 0.6, delay: reduceMotion ? 0 : delay, ease: [0.25, 0.46, 0.45, 0.94] }}
       className={className}
     >
       {children}
