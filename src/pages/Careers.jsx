@@ -9,6 +9,8 @@ import GlowButton from '../components/GlowButton.jsx'
 import SEO from '../components/SEO.jsx'
 import { careersApi } from '../api/careers.js'
 import { jobPostingSchema } from '../utils/jsonld.js'
+import { jobPath } from '../utils/jobs.js'
+import { JobSummaryCard, JobFullDetails } from '../components/JobCards.jsx'
 
 const TYPE_COLORS = {
   'full-time': 'bg-brand-primary/10 text-brand-primary border-brand-primary/20',
@@ -294,6 +296,17 @@ export default function Careers() {
   const [successEmail, setSuccessEmail] = useState('')
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [shareNotice, setShareNotice] = useState('')
+
+  async function shareJob(job) {
+    const url = new URL(jobPath(job), window.location.origin).href
+    try {
+      if (navigator.share) await navigator.share({ title: job.title, url })
+      else { await navigator.clipboard.writeText(url); setShareNotice('Job link copied') }
+    } catch (error) {
+      if (error.name !== 'AbortError') setShareNotice('Copy the URL from your address bar to share this role')
+    }
+  }
 
   useEffect(() => {
     setLoading(true);setLoadError('')
@@ -317,12 +330,12 @@ export default function Careers() {
       <SEO
         title={jobId&&careers[0]?`${careers[0].title} — OpenMNC Careers`:"Careers & Engineering Internships — OpenMNC"}
         description="Join OpenMNC as a software engineer, AI workflow developer, or IoT robotics mentor. Competitive stipends, remote flexibility, and production-grade engineering."
-        canonical={jobId?`/careers/${jobId}`:"/careers"}
+        canonical={jobId&&careers[0]?jobPath(careers[0]):"/careers"}
         schema={jobId && careers[0] ? jobPostingSchema(careers[0]) : null}
       />
 
       {/* Page Hero (Light-First Editorial) */}
-      <section className="pt-32 sm:pt-40 pb-16 px-4 bg-canvas text-center overflow-x-clip relative" aria-label="OpenMNC Careers">
+      <section className={`pt-32 sm:pt-40 px-4 bg-canvas text-center overflow-x-clip relative ${jobId ? 'pb-8' : 'pb-16'}`} aria-label="OpenMNC Careers">
         <div className="absolute inset-0 bg-ambient-mesh pointer-events-none" />
         <div className="section-container max-w-4xl mx-auto relative z-10">
           <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full type-meta font-bold uppercase tracking-wider bg-brand-primary/10 border border-brand-primary/20 text-brand-primary mb-6 font-mono">
@@ -330,8 +343,7 @@ export default function Careers() {
             Join Our Engineering Team
           </span>
           <h1 className="type-h1 text-ink-primary mb-6">
-            Build Real Software.{' '}
-            <span className="text-brand-primary block mt-1">No Textbook Tasks.</span>
+            Build Real Software. <span className="text-brand-primary block mt-1">No Textbook Tasks.</span>
           </h1>
           <p className="type-body text-ink-secondary text-base sm:text-xl max-w-2xl mx-auto leading-relaxed mb-8">
             Whether you are a senior developer or an ambitious student seeking hands-on production experience,
@@ -352,13 +364,14 @@ export default function Careers() {
               12th-Pass Free Career Portal →
             </Link>
           </div>
+          {jobId && <Link to="/careers" className="inline-block mt-6 text-brand-primary font-semibold text-sm">← All open roles</Link>}
         </div>
       </section>
 
       <main className="bg-subtle pb-24 px-4 overflow-x-clip">
         <div className="section-container max-w-5xl mx-auto">
           {/* Segmented Filter Pills */}
-          <div className="flex justify-center mb-10">
+          {!jobId && <div className="flex justify-center mb-10">
             <div className="inline-flex p-1.5 rounded-full bg-surface border border-hairline shadow-sm gap-1">
               {['All', 'internship', 'full-time'].map((type) => (
                 <button
@@ -374,7 +387,7 @@ export default function Careers() {
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
 
           {loading && <p role="status" className="text-center py-8">Loading current openings...</p>}
           {loadError && <p role="alert" className="text-center py-8 text-red-700">{loadError}</p>}
@@ -400,66 +413,14 @@ export default function Careers() {
             </div>
           )}
 
-          {/* Jobs List - Light Surface */}
-          <div className="space-y-4">
-            {filteredJobs.map((job) => {
-              const badgeClass = TYPE_COLORS[job.type] || 'bg-subtle text-ink-secondary border-hairline'
-
-              return (
-                <article
-                  key={job.id || job._id}
-                  className="rounded-3xl bg-surface border border-hairline p-6 sm:p-8 hover:border-brand-primary/40 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-6"
-                >
-                  <div className="space-y-2 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`px-2.5 py-0.5 rounded-full type-meta font-bold uppercase tracking-wider border ${badgeClass}`}>
-                        {job.type}
-                      </span>
-                      <span className="type-caption text-ink-muted">
-                        {job.department} • {job.location}
-                      </span>
-                    </div>
-
-                    <h2 className="type-h2 text-ink-primary">
-                      <Link to={`/careers/${job.id}`}>{job.title}</Link>
-                    </h2>
-
-                    <p className="type-body text-ink-secondary text-xs sm:text-sm line-clamp-2 leading-relaxed">
-                      {job.description}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-brand-primary pt-1">
-                      <span className="tabular-nums font-bold">
-                        {job.is_paid === false ? 'Unpaid' : (job.type === 'internship' ? job.stipend_range : job.salary_range) || 'Not specified'}
-                      </span>
-                      {job.working_days && (
-                        <span className="text-ink-muted font-sans">• {job.working_days}</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="text-sm text-ink-secondary space-y-2">
-                    {job.work_timings && <p>Hours: {job.work_timings}</p>}
-                    {job.leave_policy && <p>Leave: {job.leave_policy}</p>}
-                    {job.internship_duration && job.type === 'internship' && <p>Duration: {job.internship_duration}</p>}
-                    <details open={!!jobId}><summary className="cursor-pointer text-brand-primary">Role details & benefits</summary>
-                      {['responsibilities', 'requirements', 'benefits', 'unpaid_benefits', 'selection_process', 'tech_stack'].map(field => job[field]?.length > 0 && <div key={field} className="mt-3"><h3 className="capitalize font-semibold">{field}</h3><ul className="list-disc pl-5">{job[field].map((item, i) => <li key={i}>{item}</li>)}</ul></div>)}
-                      {[[job.lor_eligible,'Letter of recommendation',job.lor_terms],[job.ppo_eligible,'Full-time PPO opportunity',job.ppo_terms],[job.certificate,'Completion certificate',''],[job.mentorship,'Mentorship & live projects',''],[job.bonus_eligible,'Bonus eligibility',job.bonus_terms]].filter(([enabled])=>enabled).map(([,label,terms])=><p key={label} className="mt-3"><strong>{label}</strong>{terms&&` — ${terms}`}</p>)}
-                      {job.application_instructions&&<p className="mt-3">Application: {job.application_instructions}</p>}{job.terms&&<p className="mt-3">Terms: {job.terms}</p>}
-                    </details>
-                  </div>
-                  <div className="shrink-0">
-                    <button
-                      onClick={() => setSelectedJob(job)}
-                      className="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand-primary hover:bg-brand-primary-hover text-white transition-all shadow-sm cursor-pointer"
-                    >
-                      Apply Now →
-                    </button>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
+          {jobId ? (
+            careers[0] && <JobFullDetails job={careers[0]} onApply={setSelectedJob} onCopy={shareJob} copied={shareNotice} />
+          ) : (
+            <div className="job-list" aria-label="Open roles">
+              {filteredJobs.map(job => <JobSummaryCard key={job.id || job._id} job={job} onApply={setSelectedJob} onCopy={shareJob} />)}
+              {shareNotice && <p role="status" className="job-copy-status">{shareNotice}</p>}
+            </div>
+          )}
         </div>
       </main>
 

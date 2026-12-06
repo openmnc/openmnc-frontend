@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react'
-import { PRIMARY_SERVICES } from './navigation/navigationData.js'
+import { PRIMARY_SERVICES, ENGINEERING_PILLARS } from './navigation/navigationData.js'
 import '../styles/navigation.css'
 
 const NAV_LINKS = [
@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { to: '/blog', label: 'Blog' },
   { to: '/careers', label: 'Careers' },
 ]
+const SERVICES_MENU = [...PRIMARY_SERVICES, ...ENGINEERING_PILLARS]
 
 export default function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false)
@@ -29,7 +30,24 @@ export default function Navbar() {
   useEffect(() => {
     setServicesOpen(false)
     setMobileOpen(false)
+    setMobileServicesOpen(false)
   }, [location.pathname, location.hash])
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    const closeOutside = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) setMobileOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOutside)
+    }
+  }, [mobileOpen])
 
   // Auto-retract on pointerdown outside trigger + dropdown, Escape key, and page scroll
   useEffect(() => {
@@ -174,11 +192,11 @@ export default function Navbar() {
                   className="nav-panel glass-neu-card"
                   initial={reduceMotion ? false : { height: 0, opacity: 0, y: -6 }}
                   animate={{ height: 'auto', opacity: 1, y: 0 }}
-                  exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0, y: -6 }}
+                  exit={{ height: 0, opacity: 0, transition: { duration: 0 } }}
                   transition={springTransition}
                 >
                   <ul className="nav-menu-list">
-                    {PRIMARY_SERVICES.map((item) => {
+                    {SERVICES_MENU.map((item) => {
                       const active = location.pathname === item.to
                       return (
                         <li key={item.to}>
@@ -188,6 +206,7 @@ export default function Navbar() {
                             onClick={() => setServicesOpen(false)}
                           >
                             <span className="nav-service-title">{item.label}</span>
+                            {item.badge && <span className="nav-service-badge">{item.badge}</span>}
                             <span className="nav-service-desc">{item.desc}</span>
                           </Link>
                         </li>
@@ -247,7 +266,10 @@ export default function Navbar() {
             aria-controls="mobile-menu"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             onClick={() => {
-              setMobileOpen((prev) => !prev)
+              setMobileOpen((prev) => {
+                if (!prev) setMobileServicesOpen(true)
+                return !prev
+              })
               setServicesOpen(false)
             }}
           >
@@ -258,13 +280,18 @@ export default function Navbar() {
 
       <AnimatePresence>
         {mobileOpen && (
+          <motion.div className="nav-mobile-backdrop" aria-hidden="true" onClick={() => setMobileOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: 0 } }} />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {mobileOpen && (
           <motion.nav
             id="mobile-menu"
             aria-label="Mobile Navigation"
             className="nav-mobile"
             initial={reduceMotion ? false : { opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
+            exit={{ opacity: 0, transition: { duration: 0 } }}
             transition={{ duration: reduceMotion ? 0 : 0.18 }}
           >
             <div className="nav-mobile-group">
@@ -284,14 +311,15 @@ export default function Navbar() {
               </button>
               {mobileServicesOpen && (
                 <ul id="mobile-services-menu" className="nav-mobile-list">
-                  {PRIMARY_SERVICES.map((item) => (
+                  {SERVICES_MENU.map((item) => (
                     <li key={item.to}>
                       <Link
                         to={item.to}
                         className={`nav-service-item ${location.pathname === item.to ? 'is-current' : ''}`}
-                        onClick={() => setMobileOpen(false)}
+                        onClick={() => { setMobileOpen(false); setMobileServicesOpen(false) }}
                       >
                         <span className="nav-service-title">{item.label}</span>
+                        {item.badge && <span className="nav-service-badge">{item.badge}</span>}
                         <span className="nav-service-desc">{item.desc}</span>
                       </Link>
                     </li>

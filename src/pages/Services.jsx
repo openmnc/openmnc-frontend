@@ -992,20 +992,8 @@ export default function Services({ initialSlug }) {
     }).catch(() => {})
   }, [])
 
-  // Auto-scroll to selected service slug if present in URL
-  useEffect(() => {
-    if (resolvedSlug) {
-      const timer = setTimeout(() => {
-        const el = document.getElementById(resolvedSlug)
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-      }, 100)
-      return () => clearTimeout(timer)
-    }
-  }, [resolvedSlug, services])
-
   const currentService = resolvedSlug ? services.find((s) => s.slug === resolvedSlug) : null
+  const visibleServices = currentService ? [currentService] : resolvedSlug ? [] : services
 
   // ═══════════════════════════════════════════════════════════════════════════
   // DYNAMIC SEO METADATA
@@ -1051,7 +1039,7 @@ export default function Services({ initialSlug }) {
 
       {/* ══════ HERO SECTION (LIGHT-FIRST EDITORIAL) ══════ */}
       <section
-        className="relative pt-32 sm:pt-40 pb-16 sm:pb-24 px-4 bg-canvas overflow-x-clip"
+        className={`relative pt-32 sm:pt-40 ${currentService ? 'pb-8 sm:pb-10' : 'pb-12 sm:pb-16'} px-4 sm:px-6 lg:px-8 bg-canvas overflow-x-clip`}
         aria-label="Services hero"
       >
         <div className="absolute inset-0 bg-ambient-mesh pointer-events-none" />
@@ -1131,10 +1119,11 @@ export default function Services({ initialSlug }) {
       </section>
 
       {/* ══════ MAIN SERVICES CONTENT (LIGHT-FIRST EDITORIAL) ══════ */}
-      <main className="bg-subtle py-16 sm:py-24 px-4 overflow-x-clip">
+      <main className="bg-subtle py-8 sm:py-12 px-4 sm:px-6 lg:px-8 overflow-x-clip">
         <div className="section-container max-w-7xl mx-auto">
-          <div className="space-y-20 sm:space-y-28">
-            {services.map((service, i) => {
+          <div className="space-y-10 sm:space-y-16">
+            {resolvedSlug && !currentService && <p role="alert" className="type-body text-ink-secondary">This service could not be found. Explore the full services hub for available solutions.</p>}
+            {visibleServices.map((service, i) => {
               const icon = getServiceIcon(service.icon, service.slug)
               const isEven = i % 2 === 0
               const isSocial = service.slug === 'social-media-management'
@@ -1146,7 +1135,7 @@ export default function Services({ initialSlug }) {
                 <article
                   key={service.slug}
                   id={service.slug}
-                  className="scroll-mt-28 p-6 sm:p-10 lg:p-12 rounded-3xl bg-surface border border-hairline shadow-sm hover:shadow-md transition-all duration-300"
+                  className="scroll-mt-28 p-4 sm:p-8 lg:p-10 rounded-3xl bg-surface border border-hairline shadow-sm hover:shadow-md transition-all duration-300"
                   aria-label={service.title}
                 >
                   <div className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start ${isEven ? '' : 'lg:grid-flow-col-dense'}`}>

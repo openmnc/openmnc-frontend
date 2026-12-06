@@ -9,7 +9,7 @@ export const PRIMARY_SERVICES = [
   {
     label: 'Restaurant Automation',
     desc: 'Direct ordering websites & automated workflows without 30% commissions',
-    to: '/solutions/custom-web-app-development',
+    to: '/services/restaurant-automation',
     badge: 'Direct Orders',
   },
   {

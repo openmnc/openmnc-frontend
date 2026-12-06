@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
     return route.fulfill({ json: data })
   })
 })
-for (const width of [390, 768, 1440]) {
+for (const width of [375, 768, 1280]) {
   test(`opening editor fits ${width}px and sends complete fields`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.addInitScript(() => localStorage.setItem('openmnc_admin_token', 'test-only'))

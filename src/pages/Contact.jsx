@@ -422,8 +422,10 @@ function DynamicB2BFields({ register, watch }) {
 
 export default function Contact() {
   const [searchParams] = useSearchParams()
-  const initialIntent = searchParams.get('intent') === 'student' ? 'student' : 'b2b'
   const initialService = searchParams.get('service') || ''
+  const initialIntent = searchParams.get('intent') === 'student' || ['student-guidance', 'industrial-training'].includes(initialService) ? 'student' : ['careers-internship', 'general-inquiry'].includes(initialService) ? 'general' : 'b2b'
+  const topicAliases = { 'custom-web-app-engineering': 'custom-software-and-scalable-app-development', 'custom-web-app-development': 'custom-software-and-scalable-app-development' }
+  const initialTopic = topicAliases[initialService] || initialService || (initialIntent === 'student' ? 'student-guidance' : 'custom-software-and-scalable-app-development')
   const initialPlan = searchParams.get('plan') || ''
   const aiReferral = searchParams.get('ref') || searchParams.get('source') || ''
 
@@ -442,13 +444,15 @@ export default function Contact() {
   const { register, handleSubmit, formState: { errors }, reset, setValue, watch } = useForm({
     defaultValues: {
       lead_type: initialIntent,
-      service_interest: initialService || 'custom-software-and-scalable-app-development',
+      service_interest: initialTopic,
       wants_nda: true,
     },
   })
 
-  useEffect(() => { setValue('lead_type', activeTab) }, [activeTab, setValue])
-  useEffect(() => { if (initialService) setValue('service_interest', initialService) }, [initialService, setValue])
+  useEffect(() => {
+    setValue('lead_type', activeTab)
+  }, [activeTab, setValue])
+  useEffect(() => { setValue('service_interest', initialTopic) }, [initialTopic, setValue])
   useEffect(() => {
     if (initialPlan) {
       const formatted = initialPlan.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
@@ -486,7 +490,7 @@ export default function Contact() {
       />
 
       {/* Page Hero — Warm Creamy Light theme */}
-      <section className="pt-32 pb-14 px-4 bg-canvas" aria-label="Contact OpenMNC">
+      <section className="pt-32 pb-10 px-4 sm:px-6 lg:px-8 bg-canvas" aria-label="Contact OpenMNC">
         <div className="max-w-7xl mx-auto text-center">
           <span className="text-[11px] text-brand-primary font-semibold tracking-widest uppercase mb-4 block font-body">
             Worldwide &amp; Domestic Inquiries · HQ West Bengal, India
@@ -514,11 +518,11 @@ export default function Contact() {
         </div>
       </section>
 
-      <main className="bg-subtle py-0 pb-20 px-4">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-14">
+      <main className="bg-subtle py-0 pb-20 px-4 sm:px-6 lg:px-8 overflow-x-hidden">
+        <div className="contact-layout max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 lg:gap-12 min-w-0">
 
           {/* Left Column — Contact Info */}
-          <aside className="lg:col-span-4 pt-8" aria-label="Contact information">
+          <aside className="contact-direct lg:col-span-4 pt-8 min-w-0" aria-label="Contact information">
             <ScrollReveal>
               <h2 className="font-display text-xl font-bold text-slate-900 mb-5">Direct Channels</h2>
             </ScrollReveal>
@@ -585,32 +589,9 @@ export default function Contact() {
           </aside>
 
           {/* Right Column — Form */}
-          <section className="lg:col-span-8 pt-8" aria-label="Enquiry Form">
+          <section className="contact-form lg:col-span-8 pt-8 min-w-0 w-full scroll-mt-24" aria-label="Enquiry Form">
             <ScrollReveal direction="left">
-              <div className="bg-white border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.08),0_4px_16px_rgba(15,23,42,0.06)] rounded-2xl p-6 sm:p-8">
-
-                {/* Intent Tabs */}
-                <div className="flex border-b border-slate-100 mb-7 pb-4 gap-2 overflow-x-auto">
-                  {[
-                    { key: 'b2b', icon: <Briefcase className="w-3.5 h-3.5" strokeWidth={1.5} />, label: 'B2B & Founders' },
-                    { key: 'student', icon: <GraduationCap className="w-3.5 h-3.5" strokeWidth={1.5} />, label: 'Student Guidance' },
-                    { key: 'general', icon: <Zap className="w-3.5 h-3.5" strokeWidth={1.5} />, label: 'General Inquiry' },
-                  ].map(tab => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setActiveTab(tab.key)}
-                      className={`px-4 py-2.5 rounded-xl text-xs font-body font-semibold uppercase tracking-wide transition-all flex items-center gap-2 whitespace-nowrap ${
-                        activeTab === tab.key
-                          ? tab.key === 'student' ? 'bg-amber-500 text-white shadow-sm' : tab.key === 'general' ? 'bg-slate-800 text-white' : 'bg-blue-600 text-white shadow-sm'
-                          : 'bg-slate-50 text-slate-500 hover:text-slate-800 border border-slate-200'
-                      }`}
-                    >
-                      {tab.icon}
-                      <span>{tab.label}</span>
-                    </button>
-                  ))}
-                </div>
+              <div className="bg-white border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.08),0_4px_16px_rgba(15,23,42,0.06)] rounded-2xl p-4 sm:p-6 lg:p-8 w-full min-w-0 box-border">
 
                 <AnimatePresence mode="wait">
                   {submitState === 'success' ? (
@@ -636,7 +617,7 @@ export default function Contact() {
                     </motion.div>
                   ) : (
                     <motion.form
-                      key={activeTab}
+                      key="inquiry-form"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       onSubmit={handleSubmit(onSubmit)}
@@ -645,17 +626,19 @@ export default function Contact() {
                       {/* Always-visible: Name + Email */}
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label className={labelCls}>Full Name <span className="text-red-500">*</span></label>
+                          <label htmlFor="inquiry-name" className={labelCls}>Full Name <span className="text-red-500">*</span></label>
                           <input
+                            id="inquiry-name"
                             {...register('name', { required: 'Name is required' })}
-                            placeholder="Amit Barai"
+                            placeholder="Your full name"
                             className={inputCls}
                           />
                           {errors.name && <p className="text-red-500 text-[11px] mt-1 font-body">{errors.name.message}</p>}
                         </div>
                         <div>
-                          <label className={labelCls}>Email Address <span className="text-red-500">*</span></label>
+                          <label htmlFor="inquiry-email" className={labelCls}>Email Address <span className="text-red-500">*</span></label>
                           <input
+                            id="inquiry-email"
                             type="email"
                             {...register('email', { required: 'Email is required' })}
                             placeholder="you@example.com"
@@ -665,42 +648,40 @@ export default function Contact() {
                         </div>
                       </div>
 
-                      <div>
-                        <label className={labelCls}>Phone / WhatsApp</label>
-                        <input type="tel" {...register('phone')} placeholder="+91 85096 84056" className={inputCls} />
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div><label htmlFor="inquiry-phone" className={labelCls}>Phone / WhatsApp <span className="text-red-500">*</span></label><input id="inquiry-phone" type="tel" {...register('phone', { required: 'Phone or WhatsApp number is required' })} placeholder="Your phone number with country code" className={inputCls} />{errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}</div>
+                        <div><label htmlFor="inquiry-topic" className={labelCls}>What do you want to discuss? <span className="text-red-500">*</span></label>
+                          <select id="inquiry-topic" {...register('service_interest', { required: 'Choose a topic', onChange: event => setActiveTab(['student-guidance','industrial-training'].includes(event.target.value) ? 'student' : ['careers-internship','general-inquiry'].includes(event.target.value) ? 'general' : 'b2b') })} className={selectCls}>
+                            <option value="custom-software-and-scalable-app-development">Custom Web & App Engineering</option>
+                            <option value="vibe-coded-app-audit-and-fixing">App Audit & Security Fix</option>
+                            <option value="app-transfer-and-database-migration">App Transfer & Migration</option>
+                            <option value="social-media-management">Social Media Growth Systems</option>
+                            <option value="student-guidance">Career Guidance / College Admission</option>
+                            <option value="careers-internship">Careers / Internship</option>
+                            <option value="general-inquiry">General Inquiry</option>
+                            <option value="app-store-play-store-publishing-and-approval">App Store / Play Store Publishing</option>
+                            <option value="business-automation">Business Automation & AI Workflows</option>
+                            <option value="app-maintenance-and-support">App Maintenance & AMC</option>
+                            <option value="inhouse-products">In-House Products Partnership</option>
+                            <option value="industrial-training">Industrial Training</option>
+                            <option value="restaurant-automation">Restaurant Automation</option>
+                            <option value="analytics-tracking">Analytics & Attribution</option>
+                          </select>{errors.service_interest && <p className="text-red-500 text-xs mt-1">{errors.service_interest.message}</p>}
+                        </div>
                       </div>
 
+                      <details className="contact-extra-details rounded-xl border border-slate-200 bg-slate-50 p-4">
+                        <summary className="cursor-pointer font-semibold text-slate-700">Add more context (optional)</summary>
                       {/* ─── B2B TAB ─── */}
                       {activeTab === 'b2b' && (
                         <>
-                          <div className="grid sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                          <div className="pt-4 border-t border-slate-100">
                             <div>
                               <label className={labelCls}>Company / Startup Name</label>
                               <input {...register('company_name')} placeholder="e.g. Acme Tech / Stealth" className={inputCls} />
                             </div>
-                            <div>
-                              <label className={labelCls}>Service Interest <span className="text-red-500">*</span></label>
-                              <select {...register('service_interest', { required: true })} className={selectCls}>
-                                <optgroup label="B2B Growth Systems">
-                                  <option value="custom-software-and-scalable-app-development">Custom Web & App Development</option>
-                                  <option value="social-media-management">Social Media Management</option>
-                                </optgroup>
-                                <optgroup label="Specialized Engineering">
-                                  <option value="vibe-coded-app-audit-and-fixing">Vibe-Coded App Audit & Fixing</option>
-                                  <option value="app-store-play-store-publishing-and-approval">App Store / Play Store Publishing</option>
-                                  <option value="app-transfer-and-database-migration">App Transfer & Database Migration</option>
-                                  <option value="business-automation">Business Automation & AI Workflows</option>
-                                  <option value="app-maintenance-and-support">App Maintenance & AMC</option>
-                                </optgroup>
-                                <optgroup label="Other">
-                                  <option value="inhouse-products">In-House Products Partnership</option>
-                                </optgroup>
-                              </select>
-                            </div>
                           </div>
 
-                          {/* Dynamic fields based on selected service */}
-                          <DynamicB2BFields register={register} watch={watch} />
                         </>
                       )}
 
@@ -766,22 +747,19 @@ export default function Contact() {
                         </div>
                       )}
 
+                      </details>
+
                       {/* Message / Details — always visible */}
                       <div>
-                        <label className={labelCls}>
-                          {activeTab === 'student'
-                            ? 'Your Question or Target Colleges / Goals'
-                            : 'Brief Description of Your Requirements'}
+                        <label htmlFor="inquiry-message" className={labelCls}>
+                          Short Message / Requirements
                           <span className="text-red-500 ml-0.5">*</span>
                         </label>
                         <textarea
+                          id="inquiry-message"
                           rows={4}
                           {...register('message', { required: 'Please provide brief details' })}
-                          placeholder={
-                            activeTab === 'student'
-                              ? 'Tell us which stream you completed in 12th and what college or career you are aiming for...'
-                              : 'Describe your project idea, the problem you want solved, or questions you have...'
-                          }
+                          placeholder="Briefly tell us what you need help with"
                           className={inputCls + ' resize-none'}
                         />
                         {errors.message && <p className="text-red-500 text-[11px] mt-1 font-body">{errors.message.message}</p>}
@@ -807,6 +785,8 @@ export default function Contact() {
                           <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />Submitting...</span>
                         ) : activeTab === 'student' ? (
                           <>Claim Free Consultation & Subsidy <ArrowRight className="w-4 h-4" strokeWidth={1.5} /></>
+                        ) : activeTab === 'general' ? (
+                          <>Send General Inquiry <ArrowRight className="w-4 h-4" strokeWidth={1.5} /></>
                         ) : (
                           <>Submit B2B Project Inquiry <ArrowRight className="w-4 h-4" strokeWidth={1.5} /></>
                         )}

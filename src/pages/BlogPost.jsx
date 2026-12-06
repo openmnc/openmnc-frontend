@@ -13,6 +13,16 @@ export default function BlogPost() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [activeFaq, setActiveFaq] = useState(null)
+  const [copyStatus, setCopyStatus] = useState('')
+
+  async function copyArticleLink() {
+    try {
+      await navigator.clipboard.writeText(new URL(`/blog/${slug}`, window.location.origin).href)
+      setCopyStatus('Article link copied')
+    } catch {
+      setCopyStatus('Copy this page URL from your address bar')
+    }
+  }
 
   useEffect(() => {
     async function loadPost() {
@@ -113,6 +123,7 @@ export default function BlogPost() {
           <h1 className="type-h1 text-ink-primary mb-6">
             {post.title}
           </h1>
+          <div className="flex items-center gap-3 mb-6"><button type="button" onClick={copyArticleLink} className="px-4 py-2.5 rounded-xl border border-hairline bg-surface text-brand-primary font-semibold text-sm">Copy Link</button>{copyStatus && <span role="status" className="text-sm text-ink-secondary">{copyStatus}</span>}</div>
 
           {/* Metadata & Author Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-t border-b border-hairline type-caption text-ink-secondary">

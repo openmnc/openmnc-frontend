@@ -14,3 +14,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 import './styles/premium-home.css'
 
 import './styles/admin-workspace.css'
+import './styles/responsive-fixes.css'

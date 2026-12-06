@@ -335,6 +335,7 @@ export default function BlogsAdmin() {
   const can = action => user?.is_owner || user?.permissions?.blogs?.[action]
 
   const [blogs, setBlogs] = useState([])
+  const [search,setSearch] = useState(''), [status,setStatus] = useState('all')
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
   const [editingBlog, setEditingBlog] = useState(null)
@@ -386,6 +387,7 @@ export default function BlogsAdmin() {
         </button>}
       </div>
 
+      <div className="workspace-toolbar"><input aria-label="Search articles" placeholder="Search title, category or URL" value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Article status" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All articles</option><option value="published">Published</option><option value="draft">Drafts</option></select></div>
       {loadError && <p role="alert" className="text-red-300 mb-4">{loadError} <button onClick={loadBlogs} className="underline">Retry</button></p>}
       {!loading && !loadError && blogs.length === 0 && <p className="p-6 text-slate-300">No saved articles yet.</p>}
       {loading ? (
@@ -393,49 +395,19 @@ export default function BlogsAdmin() {
           <div className="w-8 h-8 border-2 border-[#2997ff]/30 border-t-[#2997ff] rounded-full animate-spin" />
         </div>
       ) : (
-        <div className="rounded-2xl bg-[#161618] border border-white/8 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-white/8 bg-white/[0.02] text-[#86868b] text-xs uppercase tracking-wider">
-                <th className="py-3 px-4">Article</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Date</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/8">
-              {blogs.map((b) => (
-                <tr key={b.slug} className="hover:bg-white/[0.02] transition-colors">
-                  <td className="py-3.5 px-4">
-                    <p className="font-medium text-white">{b.title}</p><span className="text-xs text-violet-300">{b.is_published ? 'Published' : 'Draft'}</span>{b.cover_image && <img src={b.cover_image} alt={b.cover_alt || b.title} className="mt-2 w-20 h-12 rounded-lg object-cover" />}
-                    <p className="text-xs text-[#86868b] font-mono">/blog/{b.slug}</p>
-                  </td>
-                  <td className="py-3.5 px-4">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-[#d2d2d7] border border-white/10">
-                      {b.category}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 font-mono text-xs text-[#86868b] tabular-nums">
-                    {formatDate(b.created_at)}
-                  </td>
-                  <td className="py-3.5 px-4 text-right space-x-2">
-                    {can('edit') && <button
-                      onClick={() => { setEditingBlog(b); setModalOpen(true) }}
-                      className="px-3 py-1 rounded-full text-xs font-medium bg-white/5 hover:bg-white/10 text-white transition-colors"
-                    >
-                      Edit
-                    </button>}
-                    {can('delete') && <button
-                      onClick={() => handleDelete(b.slug)}
-                      className="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
-                    >
-                      Delete
-                    </button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="admin-record-grid">
+          {blogs.filter(b=>(status==='all'||(status==='published')===!!b.is_published)&&`${b.title} ${b.category} ${b.slug}`.toLowerCase().includes(search.toLowerCase())).map(b => <article key={b.slug} className="admin-record-card">
+            <div className="admin-record-main">
+              {b.cover_image && <img src={b.cover_image} alt={b.cover_alt || b.title} className="admin-record-cover" />}
+              <div className="admin-record-copy"><div className="admin-record-meta"><span className="workspace-pill">{b.is_published ? 'Published' : 'Draft'}</span><span className="workspace-pill">{b.category}</span><time>{formatDate(b.created_at)}</time></div><h2>{b.title}</h2><p className="admin-record-url">/blog/{b.slug}</p></div>
+            </div>
+            <div className="admin-record-actions">
+              {b.is_published && <a href={`/blog/${b.slug}`} target="_blank" rel="noreferrer">View Live</a>}
+              <button onClick={() => navigator.clipboard.writeText(`${window.location.origin}/blog/${b.slug}`)}>Copy URL</button>
+              {can('edit') && <button onClick={() => { setEditingBlog(b); setModalOpen(true) }}>Edit</button>}
+              {can('delete') && <button onClick={() => handleDelete(b.slug)} className="danger">Delete</button>}
+            </div>
+          </article>)}
         </div>
       )}
 

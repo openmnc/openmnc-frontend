@@ -332,7 +332,11 @@ export const jobPostingSchema = (job) => {
     Temporary: "TEMPORARY",
   };
 
-  const employmentType = employmentTypeMap[job.type] || "FULL_TIME";
+  const declaredType = String(job.type || '').toLowerCase();
+  const effectiveType = declaredType === 'full-time' && (/intern(ship)?\b/i.test(job.title || '') || job.internship_duration) ? 'internship' : job.type;
+  const employmentType = employmentTypeMap[effectiveType] || "FULL_TIME";
+  const jobSlug = String(job.slug || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
+  const jobUrl = `https://openmnc.com/careers/${jobSlug && job.id ? `${jobSlug}--${job.id}` : job.id || jobSlug}`;
 
   // Determine if remote
   const isRemote =
@@ -347,7 +351,7 @@ export const jobPostingSchema = (job) => {
   return {
     "@context": "https://schema.org",
     "@type": "JobPosting",
-    "@id": `https://openmnc.com/careers/${job.id}#jobposting`,
+    "@id": `${jobUrl}#jobposting`,
     title: job.title,
     description: `${job.description}\n\nRequirements:\n${requirementsText}`,
     datePosted: job.posted_at ? new Date(job.posted_at).toISOString().split("T")[0] : undefined,
@@ -390,7 +394,7 @@ export const jobPostingSchema = (job) => {
       value: job.id,
     },
     department: job.department,
-    url: `https://openmnc.com/careers/${job.id}`,
+    url: jobUrl,
     applicationContact: {
       "@type": "ContactPoint",
       email: "hello@openmnc.com",

@@ -23,7 +23,7 @@ async function setup(page,theme='dark',role='owner'){
   await route.fulfill({json:value})
  })
 }
-for(const width of [390,768,1440])for(const theme of ['dark','light'])test(`workspace screens ${width}px ${theme}`,async({page})=>{
+for(const width of [375,768,1280])for(const theme of ['dark','light'])test(`workspace screens ${width}px ${theme}`,async({page})=>{
  await page.setViewportSize({width,height:1000});await setup(page,theme)
  for(const [path,label] of [['employees','Employees & confidential vault'],['contacts','Leads & conversations'],['applications','Candidates & HR'],['blogs','Story & publishing studio'],['team','Team & Roles'],['settings','System Preferences & Copy']]){
   await page.goto('/admin/'+path)
@@ -49,6 +49,19 @@ test('HR navigation denies leads and vault-owner controls',async({page})=>{
  await expect(page.getByRole('link',{name:'Leads & conversations'})).toHaveCount(0)
  await page.goto('/admin/contacts');await expect(page).toHaveURL(/\/admin\/applications$/)
  await page.goto('/admin/employees');await page.getByRole('button',{name:/Test Employee/}).click();await expect(page.getByRole('button',{name:'vault',exact:true})).toHaveCount(0)
+})
+test('light sidebar and publishing actions fit phone, tablet and desktop',async({page})=>{
+ await setup(page,'light')
+ await page.route('**/api/blogs/admin/all',route=>route.fulfill({json:[{slug:'sample-article',title:'Sample editorial article',category:'Engineering & Architecture',is_published:true,created_at:'2026-12-06T10:00:00Z'}]}))
+ for(const width of [375,768,1280]){
+  await page.setViewportSize({width,height:900});await page.goto('/admin/blogs')
+  await expect(page.getByRole('heading',{name:'Sample editorial article'})).toBeVisible()
+  await expect(page.getByRole('link',{name:'View Live'})).toHaveAttribute('href','/blog/sample-article')
+  await expect(page.getByRole('button',{name:'Copy URL'})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+  const sidebar=page.locator('.workspace-sidebar')
+  expect(await sidebar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(255, 255, 255)')
+ }
 })
 test('employee editor requires identity and employment fields',async({page})=>{
  await setup(page);await page.goto('/admin/employees');await page.getByRole('button',{name:'Add employee'}).click()

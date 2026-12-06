@@ -24,7 +24,7 @@ export default function AdminLayout(){
   const observer=new MutationObserver(sync);observer.observe(document.body,{childList:true,subtree:true});document.addEventListener('keydown',key);return()=>{observer.disconnect();document.removeEventListener('keydown',key);document.body.style.overflow=previousOverflow}
  },[])
  if(loadingUser)return <p className="p-8" role="status">Checking workspace access…</p>
- if(!isAuthenticated||!user)return <Navigate to="/admin/login" replace/>
+ if(!isAuthenticated||!user)return <Navigate to="/admin/login" replace state={{from:location.pathname+location.search+location.hash}}/>
  const can=item=>user.is_owner||item.module==='self'||(item.module==='overview'?false:item.module==='team'?false:!!user.permissions?.[item.module]?.[item.module==='employees'?'view_basic':'view'])
  const visible=links.filter(can);const landing=user.is_owner?'/admin/dashboard':visible.find(l=>l.module==='candidates')?.to||visible.find(l=>l.module==='blogs')?.to||'/admin/profile';const requested=links.find(l=>l.to===location.pathname)
  if(requested&&!can(requested))return <Navigate to={landing} replace/>

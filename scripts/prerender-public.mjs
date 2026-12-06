@@ -1,9 +1,10 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { organizationSchema, localBusinessSchema, websiteSchema, blogPostSchema, jobPostingSchema, serviceSchema } from '../src/utils/jsonld.js'
+import { jobPath } from '../src/utils/jobs.js'
 
 const base = 'https://openmnc.com'
-const configuredApi = (process.env.VITE_API_URL || 'https://openmnc-backend.onrender.com/api').replace(/\/+$/, '')
+const configuredApi = (process.env.VITE_API_URL || process.env.PRERENDER_API_URL || 'https://openmnc-backend.onrender.com/api').replace(/\/+$/, '')
 const api = configuredApi.endsWith('/api') ? configuredApi : `${configuredApi}/api`
 const pages = [
   ['/', 'Open MNC LLP | Custom Software & App Engineering', 'Open MNC LLP is a Kolkata, West Bengal software engineering company. We build custom web and mobile apps, audit prototypes, and support app publishing.', 'Custom software and app engineering', 'Explore our focused software engineering, app publishing, and student guidance pages.'],
@@ -41,7 +42,7 @@ try {
 }
 finally { await vite.close() }
 const controller = new AbortController()
-const timeout = setTimeout(() => controller.abort(), process.env.VERCEL_ENV === 'production' ? 25000 : 6000)
+const timeout = setTimeout(() => controller.abort(), process.env.VERCEL_ENV === 'production' ? 30000 : 15000)
 let blogs = [], jobs = [], cmsServices = []
 const fetchJson = async url => {
   const response = await fetch(url, { signal: controller.signal })
@@ -64,19 +65,23 @@ try {
     fetchJson(`${api}/careers`),
     fetchJson(`${api}/services`),
   ])
-  const failed = [b, j, s].filter(result => result.status === 'rejected')
-  if (failed.length && process.env.VERCEL_ENV === 'production') throw new Error(`Production CMS snapshot failed: ${failed.map(result => result.reason?.message).join('; ')}`)
+  const failed = [['blogs', b], ['careers', j], ['services', s]].filter(([, result]) => result.status === 'rejected')
+  for (const [feed, result] of failed) console.error(`[prerender] ${feed} feed ${api}/${feed} failed: ${result.reason?.stack || result.reason}`)
+  if (failed.length && process.env.VERCEL_ENV === 'production') throw new Error(`Production CMS snapshot failed: ${failed.map(([feed, result]) => `${feed}: ${result.reason?.message}`).join('; ')}`)
   blogs = b.status === 'fulfilled' ? b.value.filter(x => x.is_published && x.slug) : []
-  jobs = j.status === 'fulfilled' ? j.value.filter(x => x.id && x.is_active !== false) : []
+  jobs = j.status === 'fulfilled' ? j.value.filter(x => (x.id || x._id) && x.is_active !== false) : []
   cmsServices = s.status === 'fulfilled' ? s.value.filter(x => x.slug && x.is_active !== false) : []
-  if (failed.length) console.warn('One or more CMS feeds were unavailable during local prerender.')
+  if (failed.length) console.warn(`[prerender] ${failed.length} CMS feed(s) unavailable. Dynamic pages cannot be generated from this snapshot.`)
 } catch (error) {
   if (process.env.VERCEL_ENV === 'production') throw error
   console.warn(`CMS snapshot unavailable: ${error.message}. Static routes remain available.`)
 } finally { clearTimeout(timeout) }
 
-for (const post of blogs) pages.push([`/blog/${post.slug}`, `${post.title} | Open MNC LLP`, post.excerpt || post.title, post.title, cleanText(post.content || post.technical_solution || post.excerpt).slice(0, 3500), post.updated_at || post.created_at, blogPostSchema(post)])
-for (const job of jobs) pages.push([`/careers/${job.id}`, `${job.title} | Open MNC Careers`, cleanText(job.description).slice(0, 155), job.title, cleanText(job.description).slice(0, 3500), job.updated_at || job.posted_at, jobPostingSchema(job)])
+for (const post of blogs) pages.push([`/blog/${post.slug}`, `${post.title} | Open MNC LLP`, cleanText(post.excerpt || post.technical_solution || post.title).slice(0, 155), post.title, cleanText([post.content,post.problem_statement,post.technical_solution,post.expected_outcome].filter(Boolean).join(' ')), post.updated_at || post.created_at, blogPostSchema(post), post.cover_image])
+for (const job of jobs) {
+  const fullText = [job.description, ...['responsibilities','requirements','benefits','unpaid_benefits','stipend_benefits','selection_process','tech_stack'].flatMap(field => job[field] || []),job.lor_terms,job.ppo_terms,job.bonus_terms,job.application_instructions,job.terms].filter(Boolean).join(' ')
+  pages.push([jobPath(job), `${job.title} | Open MNC Careers`, cleanText(job.description).slice(0, 155), job.title, cleanText(fullText), job.updated_at || job.posted_at, jobPostingSchema(job)])
+}
 for (const service of cmsServices) {
   const path = `/services/${service.slug}`
   // These legacy CMS records share intent with dedicated canonical pages.
@@ -98,17 +103,17 @@ for (const page of pages) {
 const template = await readFile('dist/index.html', 'utf8')
 const remove = template.replace(/<title>[\s\S]*?<\/title>/i, '').replace(/<meta\s+(?:name|property)="(?:title|description|keywords|author|robots|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, '').replace(/<link\s+rel="canonical"[^>]*>/gi, '').replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/gi, '')
 const related = path => path === '/services/custom-web-app-engineering' ? ['/services/custom-development/analytics-tracking', '/services', '/contact'] : path.startsWith('/services/') ? ['/services', '/contact'] : path.startsWith('/blog/') ? ['/blog', '/contact'] : path.startsWith('/careers/') ? ['/careers', '/contact'] : ['/', '/services', '/career-guidance', '/contact']
-for (const [path, title, description, heading, copy, modified, schema] of pages) {
+for (const [path, title, description, heading, copy, modified, schema, image] of pages) {
   if (path === '/services/social-media-growth-systems') continue // Dedicated full-page prerender.
   const url = `${base}${path === '/' ? '/' : path}`
   const schemas = path === '/' ? [websiteSchema, organizationSchema, localBusinessSchema] : [schema || organizationSchema]
   const robots = path === '/careers/track' ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
-  const head = `<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${robots}"><link rel="canonical" href="${escape(url)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(url)}">${schemas.map(s => `<script type="application/ld+json">${safeJson(s)}</script>`).join('')}`
+  const head = `<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${robots}"><link rel="canonical" href="${escape(url)}"><meta property="og:type" content="${path.startsWith('/blog/') ? 'article' : 'website'}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${escape(image || `${base}/logo.webp`)}"><meta name="twitter:card" content="summary_large_image">${schemas.map(s => `<script type="application/ld+json">${safeJson(s)}</script>`).join('')}`
   const links = related(path).filter(p => p !== path).map(p => { const page = pages.find(x => x[0] === p); return page ? `<a href="${escape(p)}">${escape(page[3])}</a>` : '' }).join(' ')
   const service = serviceData.find(s => path === `/services/${s.slug}`)
   const extra = service?.faqs?.slice(0, 5).map(f => `<section><h2>${escape(f.question)}</h2><p>${escape(f.answer)}</p></section>`).join('') || ''
   const legal = policies[path]?.sections.map(([q, a]) => `<section><h2>${escape(q)}</h2><p>${escape(a)}</p></section>`).join('') || ''
-  const content = `<main id="main-content"><article><h1>${escape(heading)}</h1><p>${escape(copy)}</p>${extra}${legal}${path === '/blog' ? blogs.map(p => `<p><a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> — ${escape(p.excerpt)}</p>`).join('') : ''}${path === '/careers' ? jobs.map(j => `<p><a href="/careers/${escape(j.id)}">${escape(j.title)}</a></p>`).join('') : ''}</article><nav aria-label="Related pages">${links}</nav></main>`
+  const content = `<main id="main-content"><article><h1>${escape(heading)}</h1><p>${escape(copy)}</p>${extra}${legal}${path === '/blog' ? blogs.map(p => `<p><a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> — ${escape(p.excerpt)}</p>`).join('') : ''}${path === '/careers' ? jobs.map(j => `<p><a href="${escape(jobPath(j))}">${escape(j.title)}</a></p>`).join('') : ''}</article><nav aria-label="Related pages">${links}</nav></main>`
   const html = remove.replace('</head>', `${head}</head>`).replace(/<div id="root">[\s\S]*?<\/div>(?=\s*<script|\s*<\/body>)/, `<div id="root">${content}</div>`)
   const output = `dist${path === '/' ? '' : path}/index.html`
   if (path !== '/') await mkdir(`dist${path}`, { recursive: true })
@@ -117,3 +122,5 @@ for (const [path, title, description, heading, copy, modified, schema] of pages)
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter(([path]) => path !== '/careers/track').map(([path,,,,,modified]) => `  <url><loc>${escape(`${base}${path === '/' ? '/' : path}`)}</loc>${modified ? `<lastmod>${escape(String(modified).slice(0, 10))}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
 await writeFile('dist/sitemap.xml', sitemap)
 console.log(`Prerendered ${pages.length} public routes (${blogs.length} articles, ${jobs.length} jobs).`)
+console.log(`[prerender] Blog routes: ${blogs.length ? blogs.map(post => `/blog/${post.slug}`).join(', ') : '(none)'}`)
+console.log(`[prerender] Job routes: ${jobs.length ? jobs.map(jobPath).join(', ') : '(none)'}`)

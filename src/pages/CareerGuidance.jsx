@@ -183,7 +183,7 @@ export default function CareerGuidance() {
 
       {/* ══════ SECTION 1: HERO (LIGHT-FIRST CANVAS WITH AMBIENT MESH) ══════ */}
       <section
-        className="relative pt-32 pb-20 px-4 bg-canvas bg-ambient-mesh overflow-hidden"
+        className="relative pt-32 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8 bg-canvas bg-ambient-mesh overflow-hidden"
         aria-label="Career Guidance Hero"
       >
         <div className="section-container relative z-10 text-center">
@@ -307,7 +307,7 @@ export default function CareerGuidance() {
       </section>
 
       {/* ══════ SECTION 3: HOW THE SUBSIDY PROCESS WORKS (WARM SUBTLE BG) ══════ */}
-      <section className="py-24 px-4 bg-subtle border-y border-hairline" aria-label="Step-by-step Process">
+      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-subtle border-y border-hairline" aria-label="Step-by-step Process">
         <div className="section-container">
           <div className="text-center max-w-3xl mx-auto mb-14">
             <span className="text-xs font-bold text-amber-700 uppercase tracking-widest block mb-2 font-mono">
@@ -327,7 +327,7 @@ export default function CareerGuidance() {
 
       {/* ══════ SECTION 4: APPLICATION FORM (SUBTLE BG) ══════ */}
       <section id="student-apply" className="section-spacing bg-subtle border-t border-hairline" aria-label="Student Application Form">
-        <div className="max-w-3xl mx-auto px-4">
+        <div className="max-w-3xl mx-auto">
           <div className="p-8 sm:p-10 rounded-card bg-surface border border-amber-200 shadow-xl relative overflow-hidden">
             <div className="text-center mb-8">
               <span className="type-eyebrow text-amber-600 block mb-2">
@@ -498,7 +498,7 @@ export default function CareerGuidance() {
 
       {/* ══════ SECTION 5: STUDENT & PARENT FAQS (CANVAS) ══════ */}
       <section className="section-spacing bg-canvas border-t border-hairline" aria-label="Student FAQs">
-        <div className="max-w-4xl mx-auto px-4">
+        <div className="max-w-4xl mx-auto">
           <SectionHeader
             eyebrow="Common Questions"
             title="Frequently Asked Questions by Students &amp; Parents"

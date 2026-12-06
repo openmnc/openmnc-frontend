@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuthContext } from '../../context/AuthContext.jsx'
@@ -8,6 +8,9 @@ import apiClient from '../../api/client.js'
 export default function AdminLogin() {
   const { isAuthenticated, login, setManualToken } = useAuthContext()
   const navigate = useNavigate()
+  const location = useLocation()
+  const requested = location.state?.from
+  const destination = typeof requested === 'string' && /^\/admin\/(?!login(?:[/?#]|$))[^\s]*$/.test(requested) && !requested.startsWith('//') ? requested : '/admin/dashboard'
   const [showPassword,setShowPassword]=useState(false)
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -36,11 +39,11 @@ export default function AdminLogin() {
   useEffect(() => {
     if (isAuthenticated) {
       const timer = setTimeout(() => {
-        navigate('/admin/dashboard', { replace: true })
+        navigate(destination, { replace: true })
       }, 500)
       return () => clearTimeout(timer)
     }
-  }, [isAuthenticated, navigate])
+  }, [isAuthenticated, navigate, destination])
 
   useEffect(() => {
     if (resendCooldown <= 0) return
@@ -66,7 +69,7 @@ export default function AdminLogin() {
               })
               const { access_token, email, role } = res.data
               setManualToken(access_token, { email, role })
-              navigate('/admin/dashboard')
+              navigate(destination, { replace: true })
             } catch (err) {
               setServerError(err?.response?.data?.detail || 'Google sign-in failed. Please verify authorization.')
             } finally {
@@ -94,14 +97,14 @@ export default function AdminLogin() {
       const timer = setTimeout(initGoogle, 1000)
       return () => clearTimeout(timer)
     }
-  }, [googleClientId, authMode, setManualToken, navigate])
+  }, [googleClientId, authMode, setManualToken, navigate, destination])
 
   async function onLoginSubmit(data) {
     setLoading(true)
     setServerError('')
     try {
       await login(data.email, data.password)
-      navigate('/admin/dashboard')
+      navigate(destination, { replace: true })
     } catch (err) {
       setServerError(err?.response?.data?.detail || 'Invalid credentials. Please verify your email and password.')
     } finally {
@@ -149,7 +152,7 @@ export default function AdminLogin() {
       })
       const { access_token, email, role } = res.data
       setManualToken(access_token, { email, role })
-      navigate('/admin/dashboard')
+      navigate(destination, { replace: true })
     } catch (err) {
       setServerError(err?.response?.data?.detail || 'Invalid or expired OTP code.')
     } finally {

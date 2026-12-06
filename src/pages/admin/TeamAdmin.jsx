@@ -216,7 +216,7 @@ export default function TeamAdmin() {
               onChange={(e) => setInviteRole(e.target.value)}
               className="px-3.5 py-2.5 rounded-xl bg-[#1c1c20] border border-white/10 text-white text-sm focus:outline-none flex-1"
             >
-              <option value="hr_operations">HR Operations</option><option value="employee">Employee portal</option><option value="editor">Editor (Tier 2)</option>
+              <option value="hr_operations">HR Operations</option><option value="sales">Sales</option><option value="counselor">Counseling</option><option value="employee">Employee portal</option><option value="editor">Editor (Tier 2)</option>
               <option value="author">Author (Tier 3)</option>
               <option value="admin">Admin (Tier 1)</option>
             </select>
