@@ -63,6 +63,20 @@ test('light sidebar and publishing actions fit phone, tablet and desktop',async(
   expect(await sidebar.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(255, 255, 255)')
  }
 })
+test('candidate resume opens inline with a separate download action',async({page})=>{
+ await setup(page,'light')
+ await page.route('**/api/careers/admin/applications',route=>route.fulfill({json:[{...candidate,resume_file_url:'https://res.cloudinary.com/example/raw/upload/resume.pdf',resume_google_drive_url:null}]}))
+ await page.route('**/api/careers/admin/applications/*/resume',route=>route.fulfill({status:200,contentType:'application/pdf',body:Buffer.from('%PDF-1.4\n%%EOF')}))
+ for(const width of [375,768,1280]){
+  await page.setViewportSize({width,height:900});await page.goto('/admin/applications')
+  await page.getByRole('button',{name:/Test Candidate/}).click()
+  await page.getByRole('button',{name:'Preview resume'}).click()
+  await expect(page.getByRole('dialog',{name:'Resume preview'})).toBeVisible()
+  await expect(page.getByTitle('Test Candidate resume')).toBeVisible()
+  await expect(page.getByRole('button',{name:'Download a copy'})).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true)
+ }
+})
 test('employee editor requires identity and employment fields',async({page})=>{
  await setup(page);await page.goto('/admin/employees');await page.getByRole('button',{name:'Add employee'}).click()
  await expect(page.getByRole('dialog',{name:'Employee profile editor'})).toBeVisible()
