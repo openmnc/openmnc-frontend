@@ -43,12 +43,96 @@
   ],
   "rewrites": [
     {
-      "source": "/services/social-media-growth-systems",
-      "destination": "/services/social-media-growth-systems/index.html"
+      "destination": "/services/index.html",
+      "source": "/services"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/solutions/custom-web-app-development/index.html",
+      "source": "/solutions/custom-web-app-development"
+    },
+    {
+      "destination": "/career-guidance/index.html",
+      "source": "/career-guidance"
+    },
+    {
+      "destination": "/about/index.html",
+      "source": "/about"
+    },
+    {
+      "destination": "/contact/index.html",
+      "source": "/contact"
+    },
+    {
+      "destination": "/blog/index.html",
+      "source": "/blog"
+    },
+    {
+      "destination": "/careers/index.html",
+      "source": "/careers"
+    },
+    {
+      "destination": "/privacy-policy/index.html",
+      "source": "/privacy-policy"
+    },
+    {
+      "destination": "/terms/index.html",
+      "source": "/terms"
+    },
+    {
+      "destination": "/refund-policy/index.html",
+      "source": "/refund-policy"
+    },
+    {
+      "destination": "/services/custom-web-app-engineering/index.html",
+      "source": "/services/custom-web-app-engineering"
+    },
+    {
+      "destination": "/services/vibe-coded-app-audit-and-fixing/index.html",
+      "source": "/services/vibe-coded-app-audit-and-fixing"
+    },
+    {
+      "destination": "/services/app-store-play-store-publishing-and-approval/index.html",
+      "source": "/services/app-store-play-store-publishing-and-approval"
+    },
+    {
+      "destination": "/services/app-transfer-and-database-migration/index.html",
+      "source": "/services/app-transfer-and-database-migration"
+    },
+    {
+      "destination": "/services/custom-software-and-scalable-app-development/index.html",
+      "source": "/services/custom-software-and-scalable-app-development"
+    },
+    {
+      "destination": "/services/app-maintenance-and-support/index.html",
+      "source": "/services/app-maintenance-and-support"
+    },
+    {
+      "destination": "/services/social-media-growth-systems/index.html",
+      "source": "/services/social-media-growth-systems"
+    },
+    {
+      "destination": "/services/restaurant-automation/index.html",
+      "source": "/services/restaurant-automation"
+    },
+    {
+      "destination": "/services/industrial-training/index.html",
+      "source": "/services/industrial-training"
+    },
+    {
+      "destination": "/services/:slug/index.html",
+      "source": "/services/:slug"
+    },
+    {
+      "destination": "/blog/:slug/index.html",
+      "source": "/blog/:slug"
+    },
+    {
+      "destination": "/careers/:jobId/index.html",
+      "source": "/careers/:jobId"
+    },
+    {
+      "destination": "/index.html",
+      "source": "/(.*)"
     }
   ],
   "headers": [
@@ -66,6 +150,24 @@
         {
           "key": "X-XSS-Protection",
           "value": "1; mode=block"
+        }
+      ]
+    },
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        {
+          "value": "noindex, nofollow",
+          "key": "X-Robots-Tag"
+        }
+      ]
+    },
+    {
+      "source": "/careers/track",
+      "headers": [
+        {
+          "value": "noindex, nofollow",
+          "key": "X-Robots-Tag"
         }
       ]
     }

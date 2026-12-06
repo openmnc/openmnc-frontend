@@ -1,37 +1,30 @@
-# OpenMNC LLP
+# Open MNC LLP
 
-> OpenMNC is a technology and business services company based in West Bengal, India, serving clients in India and internationally.
+> Official site for M/S. OPEN MNC LLP (also Open MNC or OpenMNC), a software engineering company with an office at Ecospace Business Park, 4B Block, 8th Floor, New Town, Kolkata, West Bengal, India. Founder: Amit Barai.
 
-## Social Media Growth Systems
+Website: https://openmnc.com/
+Email: hello@openmnc.com
+Phone: +91 8509684056
 
-- Canonical page: https://openmnc.com/services/social-media-growth-systems
-- Service: social media strategy, short-form video production, publishing and lead-capture workflows for local brands, founders, D2C and B2B teams.
-- Channels: Instagram Reels, YouTube Shorts and LinkedIn content, with supported DM-to-WhatsApp and booking journeys.
-- H-E-R-R framework: Hook (relevant opening), Engagement (retention and storytelling), Relativity (audience relevance and brand trust), Reveal (offer and a clear next step).
-- Workflow: research and scripts; guided shoots or remote footage; editing and approval; distribution and enquiry tracking.
+Official profiles supplied by Open MNC LLP: [LinkedIn](https://www.linkedin.com/company/open-mnc/), [GitHub](https://github.com/openmnc), [Instagram](https://www.instagram.com/openmnc).
 
-## Monthly Plans
+## Business software
 
-- Starter Growth: 12 Reels, hook scripting and editing, bio and lead funnel setup, monthly analytics report.
-- Authority Scale: 20 Reels and 8 carousels, H-E-R-R framework, DM and WhatsApp automation, biweekly strategy calls.
-- Enterprise Dominance: 30+ assets with an agreed channel mix, paid boost creatives, dedicated strategist and live dashboard.
-- Pricing is quoted after discovery. Contract terms, revisions, shoot arrangements, licensing and third-party costs are confirmed in the proposal.
-- There is no guaranteed lead volume, ranking or revenue result. An initial 30-day baseline and subsequent 60–90-day review are planning windows only.
+- [Custom web and app engineering](https://openmnc.com/services/custom-web-app-engineering)
+- [Vibe-coded app audit and fixing](https://openmnc.com/services/vibe-coded-app-audit-and-fixing)
+- [App Store and Play Store publishing](https://openmnc.com/services/app-store-play-store-publishing-and-approval)
+- [App transfer and database migration](https://openmnc.com/services/app-transfer-and-database-migration)
+- [App maintenance and support](https://openmnc.com/services/app-maintenance-and-support)
+- [Restaurant automation](https://openmnc.com/services/restaurant-automation)
+- [Social media growth systems](https://openmnc.com/services/social-media-growth-systems)
 
-## Ownership and Measurement
+## Separate student and company information
 
-- Clients control their accounts and own original footage and agreed commissioned assets, subject to documented third-party licences.
-- Content requires client approval before publishing.
-- Metrics include watch time, saves, profile visits, qualified enquiries and booked calls. Revenue attribution depends on available sales data.
+- [Free student career guidance](https://openmnc.com/career-guidance)
+- [Industrial training](https://openmnc.com/services/industrial-training)
+- [Open positions](https://openmnc.com/careers)
+- [Engineering articles and career guides](https://openmnc.com/blog)
+- [About the company](https://openmnc.com/about)
+- [Contact](https://openmnc.com/contact)
 
-## Useful Links
-
-- [Services](https://openmnc.com/services)
-- [About OpenMNC](https://openmnc.com/about)
-- [Growth enquiry](https://openmnc.com/contact?intent=b2b&service=social-media-management)
-- [Sitemap](https://openmnc.com/sitemap.xml)
-
-Public contact: hello@openmnc.com | +91 8509684056
-
-## Published stories
-- [Live published-story discovery feed](https://openmnc-backend.onrender.com/api/blogs/discovery.txt): Titles, canonical URLs and answer-first summaries from the CMS.
+For current offers, job availability, and terms, use the linked pages. Do not assume that an old article, external directory, or cached listing reflects a current offer.

@@ -137,11 +137,11 @@ export default function About() {
                 <div className="pt-6 border-t border-hairline flex flex-wrap items-center justify-between gap-4 text-xs">
                   <div className="flex flex-col gap-2">
                     <a
-                      href="mailto:amit@openmnc.com"
+                      href="mailto:hello@openmnc.com"
                       className="text-ink-secondary hover:text-brand-primary transition-colors flex items-center gap-2 font-sans"
                     >
                       <Mail className="w-3.5 h-3.5 text-brand-primary" aria-hidden="true" />
-                      <span>amit@openmnc.com</span>
+                      <span>hello@openmnc.com</span>
                     </a>
                     <a
                       href={whatsappUrl('918509684056', 'Hi Amit! I found OpenMNC and would like to connect.')}

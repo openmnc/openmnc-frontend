@@ -20,6 +20,7 @@ const Contact = lazy(() => import('./pages/Contact.jsx'))
 const Blog = lazy(() => import('./pages/Blog.jsx'))
 const BlogPost = lazy(() => import('./pages/BlogPost.jsx'))
 const ApplicationTracker = lazy(() => import('./pages/ApplicationTracker.jsx'))
+const Legal = lazy(() => import('./pages/Legal.jsx'))
 
 // Lazy-loaded admin views (isolated chunk — never loaded by public visitors)
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin.jsx'))
@@ -191,6 +192,9 @@ export default function App() {
               <Route path="/blog" element={<PublicLayout><Blog /></PublicLayout>} />
               <Route path="/blog/:slug" element={<PublicLayout><BlogPost /></PublicLayout>} />
               <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
+              <Route path="/privacy-policy" element={<PublicLayout><Legal /></PublicLayout>} />
+              <Route path="/terms" element={<PublicLayout><Legal /></PublicLayout>} />
+              <Route path="/refund-policy" element={<PublicLayout><Legal /></PublicLayout>} />
 
               {/* ══════ ADMIN & HR PANEL ROUTES ══════ */}
               <Route path="/admin/login" element={<AdminLogin />} />

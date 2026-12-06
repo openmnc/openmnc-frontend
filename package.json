@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/prerender-growth.mjs",
+    "build": "vite build && node scripts/prerender-growth.mjs && node scripts/prerender-public.mjs",
     "preview": "vite preview",
     "test:ui": "playwright test"
   },

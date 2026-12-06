@@ -318,6 +318,7 @@ export default function Careers() {
         title={jobId&&careers[0]?`${careers[0].title} — OpenMNC Careers`:"Careers & Engineering Internships — OpenMNC"}
         description="Join OpenMNC as a software engineer, AI workflow developer, or IoT robotics mentor. Competitive stipends, remote flexibility, and production-grade engineering."
         canonical={jobId?`/careers/${jobId}`:"/careers"}
+        schema={jobId && careers[0] ? jobPostingSchema(careers[0]) : null}
       />
 
       {/* Page Hero (Light-First Editorial) */}

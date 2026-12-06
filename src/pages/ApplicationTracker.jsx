@@ -91,6 +91,7 @@ export default function ApplicationTracker() {
         title="Candidate Application Tracker — OpenMNC Careers"
         description="Check real-time hiring status, interview scheduling, and feedback for your job applications at OpenMNC."
         canonical="/careers/track"
+        noindex
       />
 
       {/* Header (Light-First Editorial) */}

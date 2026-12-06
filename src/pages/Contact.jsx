@@ -527,7 +527,7 @@ export default function Contact() {
               {[
                 { icon: <Mail className="w-4 h-4 text-blue-600 shrink-0" strokeWidth={1.5} />, label: 'Inquiries Email', value: 'hello@openmnc.com', href: 'mailto:hello@openmnc.com' },
                 { icon: <Phone className="w-4 h-4 text-blue-600 shrink-0" strokeWidth={1.5} />, label: 'Founder Direct', value: '+91 8509684056', href: 'tel:+918509684056' },
-                { icon: <Building2 className="w-4 h-4 text-blue-600 shrink-0" strokeWidth={1.5} />, label: 'Headquarters', value: 'Kolkata, West Bengal, India', href: null },
+                { icon: <Building2 className="w-4 h-4 text-blue-600 shrink-0" strokeWidth={1.5} />, label: 'Office', value: 'Ecospace Business Park, 4B Block, 8th Floor, New Town, Kolkata, West Bengal, India', href: null },
               ].map((item) => (
                 <div key={item.label} className="p-4 rounded-2xl bg-white border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.06)] flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">

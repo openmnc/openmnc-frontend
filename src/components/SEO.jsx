@@ -1,8 +1,8 @@
 import { Helmet } from 'react-helmet-async'
 
 const BASE_URL = 'https://openmnc.com'
-const DEFAULT_TITLE = 'OpenMNC | Tech & Career — Custom Software, App Store Publishing & Career Guidance'
-const DEFAULT_DESC = 'OpenMNC (M/S. OPEN MNC LLP) delivers production-grade custom software, App Store & Play Store publishing, vibe-coded app audits, and 100% free student career guidance.'
+const DEFAULT_TITLE = 'Open MNC LLP | Custom Software & App Engineering'
+const DEFAULT_DESC = 'Open MNC LLP is a Kolkata software engineering company building custom web and mobile apps, auditing prototypes, and supporting app publishing.'
 const DEFAULT_IMAGE = `${BASE_URL}/logo.webp`
 const DEFAULT_KEYWORDS = 'OpenMNC, AI automation company Kolkata, Custom software development India, IoT embedded engineering services, B2B AI integration, App development agency, Free student career guidance India, B.Tech industrial training Kolkata'
 
@@ -14,11 +14,12 @@ export default function SEO({
   image = DEFAULT_IMAGE,
   type = 'website',
   schema = null,
+  noindex = false,
 }) {
   // Ensure canonical URL is strictly non-www https://openmnc.com
   let cleanCanonical = canonical
     ? (canonical.startsWith('http') ? canonical : `${BASE_URL}${canonical.startsWith('/') ? canonical : '/' + canonical}`)
-    : BASE_URL
+    : `${BASE_URL}/`
 
   // Strictly enforce non-www https://openmnc.com and normalize slashes
   cleanCanonical = cleanCanonical
@@ -27,7 +28,7 @@ export default function SEO({
     .replace('http://openmnc.com', 'https://openmnc.com')
 
   // Remove trailing slash for sub-routes, retain clean canonical
-  if (cleanCanonical !== BASE_URL && cleanCanonical.endsWith('/')) {
+  if (cleanCanonical !== `${BASE_URL}/` && cleanCanonical.endsWith('/')) {
     cleanCanonical = cleanCanonical.slice(0, -1)
   }
 
@@ -47,7 +48,7 @@ export default function SEO({
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
       <meta name="author" content="Amit Barai, OpenMNC LLP" />
-      <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+      <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
 
       {/* 2. Canonical URL (Strictly route-specific non-www https://openmnc.com) */}
       <link rel="canonical" href={cleanCanonical} />

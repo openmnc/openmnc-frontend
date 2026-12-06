@@ -19,6 +19,17 @@ export default function PremiumHero() {
   const reduced = useReducedMotion()
   const [enabled, setEnabled] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [idleReady, setIdleReady] = useState(false)
+  useEffect(() => {
+    if (navigator.connection?.saveData) return
+    const ready = () => setIdleReady(true)
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(ready, { timeout: 3000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const id = window.setTimeout(ready, 1500)
+    return () => window.clearTimeout(id)
+  }, [])
   useEffect(() => {
     const desktop = matchMedia('(min-width: 768px)')
     const update = () => setEnabled(desktop.matches && !document.hidden)
@@ -39,7 +50,7 @@ export default function PremiumHero() {
       </motion.div>
       <div className="hero-art">
         <div className="sculpture-stage">
-          {enabled && !reduced && !paused ? <SceneBoundary><Suspense fallback={<StaticSculpture />}><ParticleSculpture /></Suspense></SceneBoundary> : <StaticSculpture />}
+          {enabled && idleReady && !reduced && !paused ? <SceneBoundary><Suspense fallback={<StaticSculpture />}><ParticleSculpture /></Suspense></SceneBoundary> : <StaticSculpture />}
         </div>
         <div className="orbital-label label-top"><span className="label-icon"><Code2 size={17} /></span><span>Built to evolve<small>Software / Systems / Scale</small></span></div>
         <div className="orbital-label label-bottom"><span className="label-icon"><Layers3 size={17} /></span><span>Complexity, connected.<small>One engineering partner.</small></span><svg viewBox="0 0 80 28" width="75" aria-hidden="true"><path d="M1 25 12 18 22 21 32 9 42 14 52 5 62 9 78 1" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></div>

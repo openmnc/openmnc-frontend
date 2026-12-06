@@ -94,7 +94,7 @@ const SLUG_ALIASES = {
   'training': 'industrial-training',
 }
 
-const STATIC_SERVICES = [
+export const STATIC_SERVICES = [
   // ══════════════════════════════════════════════════════════════════════════
   // PILLAR 1: VIBE-CODED APP AUDIT & FIXING
   // ══════════════════════════════════════════════════════════════════════════
@@ -1094,7 +1094,7 @@ export default function Services({ initialSlug }) {
               </span>
             </div>
             <p className="type-body text-ink-primary font-medium text-xs sm:text-sm leading-relaxed">
-              OpenMNC delivers enterprise software engineering, AI automation, vibe-coded prototype audits, App Store publishing, and organic social media growth systems. Founded in West Bengal and serving founders worldwide, we eliminate 20%–30% platform margin leaks with 100% code and data ownership under strict mutual NDAs.
+              {currentService ? currentService.description : 'Open MNC LLP provides focused software engineering, app publishing, maintenance and related services. Choose a service below to read its scope and contact the team.'}
             </p>
           </div>
 
@@ -1399,7 +1399,13 @@ export default function Services({ initialSlug }) {
                             </a>
 
                             <div className="pt-4 type-caption text-ink-secondary space-y-2 border-t border-hairline">
-                              {isSocial ? (
+                              {service.slug === 'student-guidance' || service.slug === 'industrial-training' ? (
+                                <>
+                                  <p className="flex items-center gap-2"><span className="text-emerald-600 font-bold">✓</span> Free career guidance with no counselling fee</p>
+                                  <p className="flex items-center gap-2"><span className="text-emerald-600 font-bold">✓</span> Course and institution options explained clearly</p>
+                                  <p className="flex items-center gap-2"><span className="text-emerald-600 font-bold">✓</span> Programme fees and eligibility confirmed before enrolment</p>
+                                </>
+                              ) : isSocial ? (
                                 <>
                                   <p className="flex items-center gap-2">
                                     <span className="text-emerald-600 font-bold">✓</span> 100% Privacy-First Meta Business Suite

@@ -34,6 +34,9 @@ const FOOTER_SECTIONS = [
       { label: 'About OpenMNC', to: '/about' },
       { label: 'Blog & Insights', to: '/blog' },
       { label: 'Contact & Booking', to: '/contact' },
+      { label: 'Privacy Policy', to: '/privacy-policy' },
+      { label: 'Terms of Service', to: '/terms' },
+      { label: 'Refund Policy', to: '/refund-policy' },
     ],
   },
 ]
@@ -93,12 +96,8 @@ export default function Footer() {
                 </div>
                 <div>
                   <div className="flex items-center gap-1 text-amber-500 text-xs">
-                    <Star className="w-3.5 h-3.5 fill-amber-500" />
-                    <Star className="w-3.5 h-3.5 fill-amber-500" />
-                    <Star className="w-3.5 h-3.5 fill-amber-500" />
-                    <Star className="w-3.5 h-3.5 fill-amber-500" />
-                    <Star className="w-3.5 h-3.5 fill-amber-500" />
-                    <span className="text-ink-primary font-bold ml-1">5.0 on Google</span>
+                    <Star className="w-3.5 h-3.5" />
+                    <span className="text-ink-primary font-bold ml-1">Google Business Profile</span>
                   </div>
                   <button
                     type="button"
@@ -126,7 +125,7 @@ export default function Footer() {
                 </p>
                 <p className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-brand-primary shrink-0" aria-hidden="true" />
-                  <span>HQ: West Bengal, India · Serving Worldwide &amp; Domestic</span>
+                  <span>Ecospace Business Park, 4B Block, 8th Floor, New Town, Kolkata, West Bengal, India</span>
                 </p>
               </address>
             </div>

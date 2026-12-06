@@ -28,7 +28,7 @@ import GoogleReviewModal from '../components/GoogleReviewModal.jsx'
 import { servicesApi } from '../api/services.js'
 import { settingsApi } from '../api/settings.js'
 import { whatsappUrl } from '../utils/helpers.js'
-import { localBusinessSchema, b2bFaqSchema } from '../utils/jsonld.js'
+import { organizationSchema, localBusinessSchema, websiteSchema } from '../utils/jsonld.js'
 
 // ─── MOTION GRAPHICS & VISUAL DIAGRAMS FOR SILOS ─────────────────────────────
 
@@ -307,8 +307,8 @@ const DEFAULT_SERVICES = [
 const STATS = [
   { value: '5+', label: 'Specialized Pillars' },
   { value: '100%', label: 'Free Student Guidance' },
-  { value: '50k+', label: 'In-House App Downloads' },
-  { value: '12+', label: 'Partner Colleges' },
+  { value: '2', label: 'Major App Stores Supported' },
+  { value: '3', label: 'Month Industrial Training' },
 ]
 
 const WHY_US = [
@@ -353,11 +353,11 @@ export default function Home() {
   return (
     <>
       <SEO
-        title="OpenMNC | Tech & Career — Custom Software, App Store Publishing & Career Guidance"
-        description="OpenMNC is a production-grade custom software, web, and mobile app engineering partner. We audit vibe-coded apps, publish to App Store/Play Store, migrate databases, and provide free student career guidance."
+        title="Open MNC LLP | Custom Software & App Engineering"
+        description="Open MNC LLP is a Kolkata, West Bengal software engineering company. We build custom web and mobile apps, audit prototypes, and support app publishing."
         canonical="/"
         keywords="vibe coded app audit, publish app on play store, fix app store rejection, app transfer service, custom software development india, free career guidance 12th pass, openmnc"
-        schema={[localBusinessSchema, b2bFaqSchema]}
+        schema={[websiteSchema, organizationSchema, localBusinessSchema]}
       />
 
       {/* ══════ SECTION 1: HERO (LIGHT-FIRST CANVAS WITH AMBIENT MESH) ══════ */}
@@ -462,10 +462,10 @@ export default function Home() {
               <span>★ 5.0 Rated on Google Business Profile</span>
             </div>
             <h2 className="type-h2 mb-3">
-              Trusted by Founders Worldwide
+              Explore Our Work and Reviews
             </h2>
             <p className="type-lead mx-auto">
-              Read real client impressions or scan our Google QR code to leave a review directly:
+              Learn how we work, and open our Google Business Profile to read current public reviews.
             </p>
           </div>
 
@@ -473,34 +473,30 @@ export default function Home() {
             {/* Review Card 1 */}
             <div className="p-7 rounded-card bg-surface border border-hairline flex flex-col justify-between shadow-sm">
               <div>
-                <div className="text-amber-500 text-base mb-3">★★★★★</div>
-                <blockquote className="type-body text-ink-secondary italic mb-4">
-                  &ldquo;Our vibe-coded app had open Supabase keys and failing Stripe webhooks. OpenMNC audited every file, locked down our RLS, and got us live on the App Store in 10 days flat.&rdquo;
-                </blockquote>
+                <h3 className="font-heading font-semibold text-ink-primary mb-3">App Audit &amp; Repair</h3>
+                <p className="type-body text-ink-secondary mb-4">We review security, data access, payments, and deployment risks in an existing app, then agree on a repair plan.</p>
               </div>
               <div className="pt-4 border-t border-hairline flex items-center justify-between text-xs">
                 <div>
-                  <p className="font-heading font-semibold text-ink-primary">Verified Founder</p>
-                  <p className="text-ink-muted font-sans">SaaS Startup (US)</p>
+                  <p className="font-heading font-semibold text-ink-primary">Engineering service</p>
+                  <p className="text-ink-muted font-sans">Scope before delivery</p>
                 </div>
-                <span className="text-brand-primary font-mono text-[11px]">Google Review</span>
+                <Link to="/services/vibe-coded-app-audit-and-fixing" className="text-brand-primary font-mono text-[11px]">Learn more →</Link>
               </div>
             </div>
 
             {/* Review Card 2 */}
             <div className="p-7 rounded-card bg-surface border border-hairline flex flex-col justify-between shadow-sm">
               <div>
-                <div className="text-amber-500 text-base mb-3">★★★★★</div>
-                <blockquote className="type-body text-ink-secondary italic mb-4">
-                  &ldquo;Apple rejected our app twice under Guideline 4.2. Amit and his team refactored our native wrappers, handled closed testing, and secured approval without stress.&rdquo;
-                </blockquote>
+                <h3 className="font-heading font-semibold text-ink-primary mb-3">App Store Publishing</h3>
+                <p className="type-body text-ink-secondary mb-4">We help prepare app builds, metadata, testing, and submission workflows for Apple App Store and Google Play.</p>
               </div>
               <div className="pt-4 border-t border-hairline flex items-center justify-between text-xs">
                 <div>
-                  <p className="font-heading font-semibold text-ink-primary">Mobile App Creator</p>
-                  <p className="text-ink-muted font-sans">FinTech Utility (UK)</p>
+                  <p className="font-heading font-semibold text-ink-primary">Publishing service</p>
+                  <p className="text-ink-muted font-sans">Platform rules reviewed</p>
                 </div>
-                <span className="text-brand-primary font-mono text-[11px]">Google Review</span>
+                <Link to="/services/app-store-play-store-publishing-and-approval" className="text-brand-primary font-mono text-[11px]">Learn more →</Link>
               </div>
             </div>
 

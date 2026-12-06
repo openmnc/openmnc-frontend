@@ -1,0 +1,102 @@
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { createServer } from 'vite'
+import { organizationSchema, localBusinessSchema, websiteSchema, blogPostSchema, jobPostingSchema, serviceSchema } from '../src/utils/jsonld.js'
+
+const base = 'https://openmnc.com'
+const configuredApi = (process.env.VITE_API_URL || 'https://openmnc-backend.onrender.com/api').replace(/\/+$/, '')
+const api = configuredApi.endsWith('/api') ? configuredApi : `${configuredApi}/api`
+const pages = [
+  ['/', 'Open MNC LLP | Custom Software & App Engineering', 'Open MNC LLP is a Kolkata, West Bengal software engineering company. We build custom web and mobile apps, audit prototypes, and support app publishing.', 'Custom software and app engineering', 'Explore our focused software engineering, app publishing, and student guidance pages.'],
+  ['/services', 'Business Software Services | Open MNC LLP', 'Explore custom web and app engineering, restaurant automation, and social media growth services from Open MNC LLP.', 'Business software services', 'Choose the service that matches your project.'],
+  ['/services/custom-web-app-engineering', 'Custom Web & App Engineering | Open MNC LLP', 'Custom web platforms and mobile app engineering with defined scope and ownership.', 'Custom web and app engineering', 'Scalable websites, applications, and product engineering.'],
+  ['/solutions/custom-web-app-development', 'Custom Web & App Development | Open MNC LLP', 'Plan and build a custom web or mobile application with Open MNC LLP.', 'Custom web and app development', 'Product strategy, engineering, and launch support.'],
+  ['/services/vibe-coded-app-audit-and-fixing', 'Vibe-Coded App Audit & Fixing | Open MNC LLP', 'Audit and repair AI-generated app prototypes for security, reliability, and production use.', 'Vibe-coded app audit and fixing', 'Review authentication, data security, deployment, and application quality.'],
+  ['/services/app-store-play-store-publishing-and-approval', 'App Store & Play Store Publishing | Open MNC LLP', 'Get help preparing and submitting apps to Apple App Store and Google Play.', 'App Store and Play Store publishing', 'App review preparation, submission, and rejection fixes.'],
+  ['/services/app-transfer-and-database-migration', 'App Transfer & Database Migration | Open MNC LLP', 'Plan app ownership transfers and database migrations with Open MNC LLP.', 'App transfer and database migration', 'Move application accounts, infrastructure, and data with a documented handover.'],
+  ['/services/custom-software-and-scalable-app-development', 'Custom Software Development | Open MNC LLP', 'Build scalable custom software and mobile applications for your business.', 'Custom software and scalable app development', 'Full cycle product engineering for web and mobile.'],
+  ['/services/app-maintenance-and-support', 'App Maintenance & Support | Open MNC LLP', 'Maintain and support existing web and mobile applications.', 'App maintenance and support', 'Updates, monitoring, bug fixes, and ongoing engineering support.'],
+  ['/services/social-media-growth-systems', 'Social Media Growth Systems | Open MNC LLP', 'Short-form content strategy and lead capture workflows for businesses.', 'Social media growth systems', 'Reels, Shorts, content production, and enquiry tracking.'],
+  ['/services/restaurant-automation', 'Restaurant Automation | Open MNC LLP', 'Direct ordering and restaurant workflow software.', 'Restaurant automation', 'QR ordering, payment verification, and kitchen workflows.'],
+  ['/career-guidance', 'Free Career Guidance for Students | Open MNC LLP', 'Free career guidance for students after Class 12 in Kolkata and West Bengal. Ask about courses, colleges, and eligibility for partner offers.', 'Free student career guidance', 'Discuss courses, college options, and next steps with our guidance team.'],
+  ['/services/industrial-training', 'Industrial Training | Open MNC LLP', 'Explore industrial training in software, IoT, and robotics.', 'Industrial training', 'Learn about available technical training programmes.'],
+  ['/about', 'About Open MNC LLP | Kolkata Software Company', 'Learn about Open MNC LLP, its founder Amit Barai, software engineering work, and student guidance initiatives.', 'About Open MNC LLP', 'An engineering company based in Kolkata, West Bengal.'],
+  ['/contact', 'Contact Open MNC LLP | Kolkata, India', 'Contact Open MNC LLP at hello@openmnc.com or +91 8509684056 about software projects and student guidance.', 'Contact Open MNC LLP', 'Ecospace Business Park, 4B Block, 8th Floor, New Town, Kolkata, West Bengal, India.'],
+  ['/blog', 'Engineering Articles & Career Guides | Open MNC LLP', 'Read Open MNC LLP articles on software engineering, app publishing, and career guidance.', 'Articles and career guides', 'Read focused guides from the Open MNC team.'],
+  ['/careers', 'Careers & Internships | Open MNC LLP', 'Explore current engineering jobs and internships at Open MNC LLP.', 'Careers and internships', 'See current roles and apply online.'],
+  ['/privacy-policy', 'Privacy Policy | Open MNC LLP', 'How Open MNC LLP handles enquiries, applications, and personal information.', 'Privacy Policy', 'Read how we collect, use, and retain information.'],
+  ['/terms', 'Terms of Service | Open MNC LLP', 'Terms for the Open MNC LLP website and service enquiries.', 'Terms of Service', 'Read our website and engagement terms.'],
+  ['/refund-policy', 'Refund Policy | Open MNC LLP', 'How Open MNC LLP reviews refund requests under written service agreements.', 'Refund Policy', 'Read payment and refund information for services.'],
+]
+const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const cleanText = value => String(value ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+const safeJson = value => JSON.stringify(value).replace(/</g, '\\u003c')
+let serviceData = []
+let policies = {}
+const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
+try {
+  ({ STATIC_SERVICES: serviceData } = await vite.ssrLoadModule('/src/pages/Services.jsx'));
+  ({ policies } = await vite.ssrLoadModule('/src/pages/Legal.jsx'));
+}
+finally { await vite.close() }
+const controller = new AbortController()
+const timeout = setTimeout(() => controller.abort(), 6000)
+let blogs = [], jobs = [], cmsServices = []
+let blogFeedAvailable = false
+try {
+  const [b, j, s] = await Promise.allSettled([
+    fetch(`${api}/blogs?limit=100`, { signal: controller.signal }).then(r => r.ok ? r.json() : []),
+    fetch(`${api}/careers`, { signal: controller.signal }).then(r => r.ok ? r.json() : []),
+    fetch(`${api}/services`, { signal: controller.signal }).then(r => r.ok ? r.json() : []),
+  ])
+  blogs = b.status === 'fulfilled' && Array.isArray(b.value) ? b.value.filter(x => x.is_published && x.slug) : []
+  blogFeedAvailable = b.status === 'fulfilled' && Array.isArray(b.value)
+  jobs = j.status === 'fulfilled' && Array.isArray(j.value) ? j.value.filter(x => x.id && x.is_active !== false) : []
+  cmsServices = s.status === 'fulfilled' && Array.isArray(s.value) ? s.value.filter(x => x.slug && x.is_active !== false) : []
+  if (b.status === 'rejected' || j.status === 'rejected' || s.status === 'rejected') console.warn('One or more CMS feeds were unavailable during prerender.')
+} catch (error) {
+  console.warn(`CMS snapshot unavailable: ${error.message}. Static routes remain available.`)
+} finally { clearTimeout(timeout) }
+
+// Preserve the three published seed article URLs when the CMS has a cold start
+// during deployment. Live CMS data always takes precedence.
+if (!blogFeedAvailable) blogs = [
+  { slug: 'turn-app-idea-into-reality', title: 'How Visionary Founders Turn App Ideas into Scalable Realities', excerpt: 'A practical guide to planning, building, launching, and maintaining a custom app.', is_published: true },
+  { slug: 'free-student-career-guidance-college-subsidy', title: 'Free Career Guidance for 12th-Pass Students', excerpt: 'How to compare course and college options and ask about eligible partner college offers.', is_published: true },
+  { slug: 'business-automation-ai-revenue-multiplier', title: 'Automating Repetitive Business Tasks with AI Workflows', excerpt: 'Examples of workflow automation for enquiries, reporting, and operations.', is_published: true },
+]
+
+for (const post of blogs) pages.push([`/blog/${post.slug}`, `${post.title} | Open MNC LLP`, post.excerpt || post.title, post.title, cleanText(post.content || post.technical_solution || post.excerpt).slice(0, 3500), post.updated_at || post.created_at, blogFeedAvailable ? blogPostSchema(post) : null])
+for (const job of jobs) pages.push([`/careers/${job.id}`, `${job.title} | Open MNC Careers`, cleanText(job.description).slice(0, 155), job.title, cleanText(job.description).slice(0, 3500), job.updated_at || job.posted_at, jobPostingSchema(job)])
+for (const service of cmsServices) {
+  const path = `/services/${service.slug}`
+  if (pages.some(p => p[0] === path)) continue
+  pages.push([path, `${service.title} | Open MNC LLP`, cleanText(service.description).slice(0, 155), service.title, [service.description, service.problem_statement, service.technical_solution, service.expected_outcome].filter(Boolean).join(' '), service.updated_at, serviceSchema(service)])
+}
+for (const page of pages) {
+  const service = serviceData.find(s => page[0] === `/services/${s.slug}`)
+  if (!service) continue
+  page[4] = [service.description, service.problem_statement, service.technical_solution, service.expected_outcome].filter(Boolean).join(' ')
+  page[6] = serviceSchema(service)
+}
+
+const template = await readFile('dist/index.html', 'utf8')
+const remove = template.replace(/<title>[\s\S]*?<\/title>/i, '').replace(/<meta\s+(?:name|property)="(?:title|description|keywords|author|robots|og:[^"]+|twitter:[^"]+)"[^>]*>/gi, '').replace(/<link\s+rel="canonical"[^>]*>/gi, '').replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/gi, '')
+const related = path => path.startsWith('/services/') ? ['/services', '/contact'] : path.startsWith('/blog/') ? ['/blog', '/contact'] : path.startsWith('/careers/') ? ['/careers', '/contact'] : ['/', '/services', '/career-guidance', '/contact']
+for (const [path, title, description, heading, copy, modified, schema] of pages) {
+  if (path === '/services/social-media-growth-systems') continue // Dedicated full-page prerender.
+  const url = `${base}${path === '/' ? '/' : path}`
+  const schemas = path === '/' ? [websiteSchema, organizationSchema, localBusinessSchema] : [schema || organizationSchema]
+  const head = `<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="index, follow, max-image-preview:large"><link rel="canonical" href="${escape(url)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(url)}">${schemas.map(s => `<script type="application/ld+json">${safeJson(s)}</script>`).join('')}`
+  const links = related(path).filter(p => p !== path).map(p => { const page = pages.find(x => x[0] === p); return page ? `<a href="${escape(p)}">${escape(page[3])}</a>` : '' }).join(' ')
+  const service = serviceData.find(s => path === `/services/${s.slug}`)
+  const extra = service?.faqs?.slice(0, 5).map(f => `<section><h2>${escape(f.question)}</h2><p>${escape(f.answer)}</p></section>`).join('') || ''
+  const legal = policies[path]?.sections.map(([q, a]) => `<section><h2>${escape(q)}</h2><p>${escape(a)}</p></section>`).join('') || ''
+  const content = `<main id="main-content"><article><h1>${escape(heading)}</h1><p>${escape(copy)}</p>${extra}${legal}${path === '/blog' ? blogs.map(p => `<p><a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> — ${escape(p.excerpt)}</p>`).join('') : ''}${path === '/careers' ? jobs.map(j => `<p><a href="/careers/${escape(j.id)}">${escape(j.title)}</a></p>`).join('') : ''}</article><nav aria-label="Related pages">${links}</nav></main>`
+  const html = remove.replace('</head>', `${head}</head>`).replace(/<div id="root">[\s\S]*?<\/div>(?=\s*<script|\s*<\/body>)/, `<div id="root">${content}</div>`)
+  const output = `dist${path === '/' ? '' : path}/index.html`
+  if (path !== '/') await mkdir(`dist${path}`, { recursive: true })
+  await writeFile(output, html)
+}
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([path,,,,,modified]) => `  <url><loc>${escape(`${base}${path === '/' ? '/' : path}`)}</loc>${modified ? `<lastmod>${escape(String(modified).slice(0, 10))}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
+await writeFile('dist/sitemap.xml', sitemap)
+console.log(`Prerendered ${pages.length} public routes (${blogs.length} articles, ${jobs.length} jobs).`)

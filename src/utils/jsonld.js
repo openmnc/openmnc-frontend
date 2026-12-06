@@ -16,9 +16,9 @@ export const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": "https://openmnc.com/#organization",
-  name: "OpenMNC",
+  name: "Open MNC LLP",
   legalName: "M/S. OPEN MNC LLP",
-  alternateName: ["OpenMNC", "Open MNC", "M/S. OPEN MNC LLP"],
+  alternateName: ["Open MNC", "OpenMNC", "Open MNC Tech"],
   url: "https://openmnc.com",
   logo: {
     "@type": "ImageObject",
@@ -28,7 +28,6 @@ export const organizationSchema = {
   },
   description:
     "OpenMNC is a production-grade software engineering and educational consultancy partner. We audit vibe-coded AI apps, publish to App Store and Google Play, migrate databases, build scalable custom software, and empower students with 100% free career guidance.",
-  foundingDate: "2023",
   founder: {
     "@type": "Person",
     name: "Amit Barai",
@@ -51,10 +50,9 @@ export const organizationSchema = {
   ],
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Kolkata",
+    streetAddress: "Ecospace Business Park, 4B Block, 8th Floor, New Town",
     addressLocality: "Kolkata",
     addressRegion: "West Bengal",
-    postalCode: "700001",
     addressCountry: "IN",
   },
   areaServed: [
@@ -75,7 +73,10 @@ export const organizationSchema = {
     "Organic Social Media Growth & Viral Scripting"
   ],
   sameAs: [
-    "https://local.google.com/place?placeid=ChIJu2lM2mMLAjoRMqerceA25dY&utm_medium=noren&utm_source=gbp&utm_campaign=2026"
+    "https://local.google.com/place?placeid=ChIJu2lM2mMLAjoRMqerceA25dY&utm_medium=noren&utm_source=gbp&utm_campaign=2026",
+    "https://www.linkedin.com/company/open-mnc/",
+    "https://github.com/openmnc",
+    "https://www.instagram.com/openmnc"
   ],
 };
 
@@ -87,9 +88,9 @@ export const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "@id": "https://openmnc.com/#localbusiness",
-  name: "OpenMNC",
+  name: "Open MNC LLP",
   legalName: "M/S. OPEN MNC LLP",
-  alternateName: ["OpenMNC", "Open MNC", "M/S. OPEN MNC LLP", "OpenMNC Tech"],
+  alternateName: ["Open MNC", "OpenMNC", "Open MNC Tech"],
   url: "https://openmnc.com",
   logo: "https://openmnc.com/logo.webp",
   image: "https://openmnc.com/logo.webp",
@@ -100,25 +101,11 @@ export const localBusinessSchema = {
   priceRange: "$$",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Kolkata",
+    streetAddress: "Ecospace Business Park, 4B Block, 8th Floor, New Town",
     addressLocality: "Kolkata",
     addressRegion: "West Bengal",
-    postalCode: "700001",
     addressCountry: "IN",
   },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 22.5726,
-    longitude: 88.3639,
-  },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-      opens: "09:00",
-      closes: "20:00",
-    },
-  ],
   areaServed: [
     { "@type": "Country", name: "Worldwide" },
     { "@type": "Country", name: "United States" },
@@ -132,7 +119,10 @@ export const localBusinessSchema = {
   },
   hasMap: "https://local.google.com/place?placeid=ChIJu2lM2mMLAjoRMqerceA25dY&utm_medium=noren&utm_source=gbp&utm_campaign=2026",
   sameAs: [
-    "https://local.google.com/place?placeid=ChIJu2lM2mMLAjoRMqerceA25dY&utm_medium=noren&utm_source=gbp&utm_campaign=2026"
+    "https://local.google.com/place?placeid=ChIJu2lM2mMLAjoRMqerceA25dY&utm_medium=noren&utm_source=gbp&utm_campaign=2026",
+    "https://www.linkedin.com/company/open-mnc/",
+    "https://github.com/openmnc",
+    "https://www.instagram.com/openmnc"
   ],
 };
 
@@ -255,14 +245,6 @@ export const websiteSchema = {
   publisher: {
     "@id": "https://openmnc.com/#organization",
   },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: "https://openmnc.com/services?q={search_term_string}",
-    },
-    "query-input": "required name=search_term_string",
-  },
 };
 
 // ---------------------------------------------------------------------------
@@ -366,22 +348,15 @@ export const jobPostingSchema = (job) => {
     "@id": `https://openmnc.com/careers/${job.id}#jobposting`,
     title: job.title,
     description: `${job.description}\n\nRequirements:\n${requirementsText}`,
-    datePosted: job.posted_at
-      ? new Date(job.posted_at).toISOString().split("T")[0]
-      : new Date().toISOString().split("T")[0],
-    // Job postings should ideally have a validThrough (90 days is common)
-    validThrough: job.application_deadline || (() => {
-      const d = new Date(job.posted_at || Date.now());
-      d.setDate(d.getDate() + 90);
-      return d.toISOString().split("T")[0];
-    })(),
+    datePosted: job.posted_at ? new Date(job.posted_at).toISOString().split("T")[0] : undefined,
+    ...(job.application_deadline ? { validThrough: job.application_deadline } : {}),
     employmentType: employmentType,
     ...(job.is_paid !== false && job.salary_min != null && job.salary_max != null ? {baseSalary:{"@type":"MonetaryAmount",currency:job.currency||'INR',value:{"@type":"QuantitativeValue",minValue:job.salary_min,maxValue:job.salary_max,unitText:job.payout_cycle==='Annual'?'YEAR':job.payout_cycle==='Monthly'?'MONTH':undefined}}}:{}),
     hiringOrganization: {
       "@type": "Organization",
       name: "OpenMNC LLP",
       sameAs: "https://openmnc.com",
-      logo: "https://openmnc.com/logo.svg",
+      logo: "https://openmnc.com/logo.png",
     },
     jobLocation: isRemote
       ? {
@@ -434,9 +409,9 @@ export const blogPostSchema = (post) => {
     headline: post.title,
     description: post.excerpt,
     url: `https://openmnc.com/blog/${post.slug}`,
-    image: post.cover_image || "https://openmnc.com/og-image.jpg",
-    datePublished: post.created_at || new Date().toISOString(),
-    dateModified: post.updated_at || post.created_at || new Date().toISOString(),
+    image: post.cover_image || "https://openmnc.com/logo.png",
+    datePublished: post.created_at,
+    dateModified: post.updated_at || post.created_at,
     author: {
       "@type": "Person",
       name: post.author_name || "Amit Barai",
