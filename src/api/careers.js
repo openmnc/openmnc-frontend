@@ -23,6 +23,11 @@ export const careersApi = {
       params: { email },
       headers: { 'X-Tracking-Code': trackingCode },
     }),
+  requestCandidateOtp: (email) => apiClient.post('/careers/track/request-otp', { email }),
+  verifyCandidateOtp: (email, otp) => apiClient.post('/careers/track/verify-otp', { email, otp }),
+  trackWithCandidateSession: (email, sessionToken) => apiClient.get('/careers/track/my-applications', {
+    params: { email }, headers: { 'X-Candidate-Session': sessionToken },
+  }),
 
   // HR applicant management
   getApplications: (params = {}) => apiClient.get('/careers/admin/applications', { params }),

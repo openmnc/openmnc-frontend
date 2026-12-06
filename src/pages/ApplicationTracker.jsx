@@ -25,6 +25,12 @@ const STATUS_COLORS = {
 
 export default function ApplicationTracker() {
   const [trackingCode, setTrackingCode] = useState(localStorage.getItem('openmnc_tracking_code') || '')
+  const [loginMethod,setLoginMethod] = useState('tracking')
+  const [otp,setOtp] = useState('')
+  const [otpSent,setOtpSent] = useState(false)
+  const [otpMessage,setOtpMessage] = useState('')
+  const [resendCooldown,setResendCooldown] = useState(0)
+  const [sessionToken,setSessionToken] = useState('')
   const [candidateEmail, setCandidateEmail] = useState('')
   const [candidateName, setCandidateName] = useState('')
   const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -42,12 +48,17 @@ export default function ApplicationTracker() {
       fetchStatus(saved)
     }
   }, [])
+  useEffect(() => {
+    if (resendCooldown <= 0) return
+    const timer = setTimeout(() => setResendCooldown(value => Math.max(0,value - 1)), 1000)
+    return () => clearTimeout(timer)
+  }, [resendCooldown])
 
-  async function fetchStatus(email) {
+  async function fetchStatus(email, verifiedToken = sessionToken) {
     setLoading(true)
     setError('')
     try {
-      const res = await careersApi.trackApplications(email, trackingCode)
+      const res = verifiedToken ? await careersApi.trackWithCandidateSession(email, verifiedToken) : await careersApi.trackApplications(email, trackingCode)
       if (!res.data?.length) throw new Error('No matching application')
       setApplications(res.data)
       setIsAuthenticated(true)
@@ -75,6 +86,31 @@ export default function ApplicationTracker() {
     fetchStatus(candidateEmail)
   }
 
+  async function requestOtp(e) {
+    e.preventDefault()
+    setError('');setLoading(true)
+    try {
+      const response = await careersApi.requestCandidateOtp(candidateEmail)
+      setOtpMessage(response.data.message)
+      setOtpSent(true)
+      setResendCooldown(60)
+    } catch (e) {
+      setError(e.response?.data?.detail || 'We could not request a code. Please try again.')
+    } finally { setLoading(false) }
+  }
+
+  async function verifyOtp(e) {
+    e.preventDefault()
+    setError('');setLoading(true)
+    try {
+      const response = await careersApi.verifyCandidateOtp(candidateEmail, otp)
+      setSessionToken(response.data.session_token)
+      await fetchStatus(candidateEmail, response.data.session_token)
+    } catch (e) {
+      setError(e.response?.data?.detail || 'The code is invalid or expired. Please request a new code.')
+    } finally { setLoading(false) }
+  }
+
   function handleLogout() {
     setIsAuthenticated(false)
     setApplications([])
@@ -83,6 +119,7 @@ export default function ApplicationTracker() {
     localStorage.removeItem('openmnc_candidate_phone')
     localStorage.removeItem('openmnc_tracking_code')
     setTrackingCode('')
+    setSessionToken('');setOtp('');setOtpSent(false);setOtpMessage('');setResendCooldown(0)
   }
 
   return (
@@ -122,8 +159,13 @@ export default function ApplicationTracker() {
                 Candidate Status Portal
               </h2>
               <p className="type-caption text-ink-secondary leading-relaxed mb-6">
-                Enter the email address you used when submitting your job or internship application.
+                Check your application with its private tracking code or verify your email with a one-time code.
               </p>
+
+              <div className="grid grid-cols-2 gap-2 p-1 mb-6 rounded-xl bg-subtle border border-hairline" role="tablist" aria-label="Candidate sign-in method">
+                <button type="button" role="tab" aria-selected={loginMethod==='tracking'} onClick={()=>{setLoginMethod('tracking');setError('')}} className={`rounded-lg px-3 py-2 text-xs font-semibold ${loginMethod==='tracking'?'bg-surface text-brand-primary shadow-sm':'text-ink-secondary'}`}>Tracking code</button>
+                <button type="button" role="tab" aria-selected={loginMethod==='otp'} onClick={()=>{setLoginMethod('otp');setError('')}} className={`rounded-lg px-3 py-2 text-xs font-semibold ${loginMethod==='otp'?'bg-surface text-brand-primary shadow-sm':'text-ink-secondary'}`}>Email verification</button>
+              </div>
 
               {error && (
                 <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs">
@@ -131,7 +173,7 @@ export default function ApplicationTracker() {
                 </div>
               )}
 
-              <form onSubmit={handleLoginSubmit} className="space-y-4 text-left">
+              <form onSubmit={loginMethod==='tracking'?handleLoginSubmit:otpSent?verifyOtp:requestOtp} className="space-y-4 text-left">
                 <div>
                   <label htmlFor="candEmail" className="block type-caption font-semibold text-ink-primary mb-1">
                     Application Email Address
@@ -147,12 +189,14 @@ export default function ApplicationTracker() {
                   />
                 </div>
 
-                <div className="text-left">
+                {loginMethod==='tracking' && <div className="text-left">
                   <label htmlFor="trackingCode" className="block text-sm font-semibold mb-1">Private tracking code</label>
                   <input id="trackingCode" required minLength={32} value={trackingCode} onChange={e => setTrackingCode(e.target.value.trim())} className="w-full px-4 py-2.5 rounded-xl bg-white border border-hairline text-ink-primary" />
-                  <p className="text-xs mt-2 text-ink-secondary">Use the code shown after submission. For older applications or a lost code, contact HR.</p>
-                </div>
-                <div className="flex items-center gap-2 pt-1">
+                  <p className="text-xs mt-2 text-ink-secondary">Your private code appears after submission and in the application confirmation email.</p>
+                </div>}
+                {loginMethod==='otp' && otpSent && <div><label htmlFor="candidateOtp" className="block text-sm font-semibold mb-1">6-digit email code</label><input id="candidateOtp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={otp} onChange={e=>setOtp(e.target.value)} className="w-full px-4 py-2.5 rounded-xl bg-white border border-hairline text-ink-primary text-center tracking-widest"/></div>}
+                {loginMethod==='otp' && otpMessage && <p role="status" className="text-xs text-ink-secondary">{otpMessage}</p>}
+                {loginMethod==='tracking' && <div className="flex items-center gap-2 pt-1">
                   <input
                     type="checkbox"
                     id="rememberMe"
@@ -163,14 +207,15 @@ export default function ApplicationTracker() {
                   <label htmlFor="rememberMe" className="type-caption text-ink-muted cursor-pointer">
                     Remember me on this browser
                   </label>
-                </div>
+                </div>}
 
                 <button
                   type="submit"
                   className="w-full py-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand-primary hover:bg-brand-primary-hover text-white transition-all shadow-md cursor-pointer"
                 >
-                  Track My Application Status →
+                  {loading?'Please wait…':loginMethod==='tracking'?'Track My Application Status →':otpSent?'Verify & View Status →':'Send Email Code →'}
                 </button>
+                {loginMethod==='otp' && otpSent && <button type="button" onClick={requestOtp} disabled={resendCooldown>0} className="w-full text-xs text-brand-primary underline disabled:opacity-60">{resendCooldown>0?`Request another code in ${resendCooldown}s`:'Request another code'}</button>}
               </form>
             </div>
           ) : (

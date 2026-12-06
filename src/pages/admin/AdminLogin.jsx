@@ -269,7 +269,7 @@ export default function AdminLogin() {
                   authMode === 'otp_login' ? 'bg-white/15 text-white shadow-sm' : 'text-[#86868b] hover:text-white'
                 }`}
               >
-                Instant OTP
+                Email code
               </button>
             </div>
           </div>
