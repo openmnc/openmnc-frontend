@@ -1,3 +1,4 @@
+import { useAuthContext } from '../../context/AuthContext.jsx'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { settingsApi } from '../../api/settings.js'
@@ -39,6 +40,8 @@ const SETTINGS_SECTIONS = [
 ]
 
 export default function SettingsAdmin() {
+  const {user}=useAuthContext()
+  const [loadError,setLoadError]=useState('')
   const [settings, setSettings] = useState({})
   const [loading, setLoading] = useState(true)
   const [savingKey, setSavingKey] = useState(null)
@@ -54,20 +57,7 @@ export default function SettingsAdmin() {
       const res = await settingsApi.getAll()
       setSettings(res.data || {})
     } catch {
-      setSettings({
-        hero_headline: 'Engineering-First Software & App Development Partner',
-        hero_subheadline: 'We audit, rescue, publish, build, and scale production-grade digital products for founders globally.',
-        hero_cta_primary: 'Solve My Problem →',
-        hero_cta_secondary: '100% Free Career Guidance',
-        company_legal_name: 'M/S. OPEN MNC LLP',
-        company_brand_name: 'OpenMNC',
-        founder_name: 'Amit Barai',
-        google_review_url: 'https://search.google.com/local/writereview?placeid=ChIJu2lM2mMLAjoRMqerceA25dY',
-        contact_email: 'amit@openmnc.com',
-        contact_phone: '+91 8509684056',
-        contact_whatsapp: '918509684056',
-        contact_city: 'West Bengal, India',
-      })
+      setLoadError('Settings could not be loaded. Refresh to retry.'); setSettings({})
     } finally {
       setLoading(false)
     }
@@ -112,6 +102,7 @@ export default function SettingsAdmin() {
         </p>
       </div>
 
+      {loadError&&<p role="alert" className="workspace-error">{loadError}</p>}
       <div className="space-y-6">
         {SETTINGS_SECTIONS.map((section) => (
           <motion.div
@@ -126,7 +117,7 @@ export default function SettingsAdmin() {
             </div>
 
             <div className="space-y-5">
-              {section.fields.map((field) => {
+              {section.fields.filter(field=>user?.is_owner || user?.permissions?.site_sections?.allowed_section_ids?.includes(field.key)).map((field) => {
                 const isSaving = savingKey === field.key
                 const status = saveStatus[field.key]
                 const value = settings[field.key] ?? ''

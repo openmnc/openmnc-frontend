@@ -159,7 +159,7 @@ export default function AdminJoin() {
                   You have been invited to join as:
                 </p>
                 <div className="mt-1 font-mono font-semibold text-[#2997ff] text-sm uppercase tracking-wider">
-                  Tier {inviteInfo.role === 'admin' ? '1: Admin' : inviteInfo.role === 'editor' ? '2: Editor' : '3: Author'}
+                  {({admin:'Administrator',editor:'Editor',author:'Content author',hr_operations:'HR operations',employee:'Employee portal'})[inviteInfo.role] || inviteInfo.role}
                 </div>
                 <div className="mt-1 text-[11px] text-[#a1a1a6]">
                   Authorized email: <strong className="text-white">{inviteInfo.email}</strong>

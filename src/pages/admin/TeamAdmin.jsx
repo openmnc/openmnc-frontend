@@ -1,10 +1,11 @@
+import WorkspaceControls from './WorkspaceControls.jsx'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAuthContext } from '../../context/AuthContext.jsx'
 import apiClient from '../../api/client.js'
 
 export default function TeamAdmin() {
-  const { role } = useAuthContext()
+  const { role, user } = useAuthContext()
   const [teamData, setTeamData] = useState({ members: [], invitations: [] })
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
@@ -99,7 +100,7 @@ export default function TeamAdmin() {
     setTimeout(() => setCopied(false), 2500)
   }
 
-  if (role !== 'admin') {
+  if (!user?.is_owner) {
     return (
       <div className="p-8 text-center">
         <div className="rounded-2xl bg-[#161618] border border-red-500/20 max-w-md mx-auto p-8">
@@ -215,7 +216,7 @@ export default function TeamAdmin() {
               onChange={(e) => setInviteRole(e.target.value)}
               className="px-3.5 py-2.5 rounded-xl bg-[#1c1c20] border border-white/10 text-white text-sm focus:outline-none flex-1"
             >
-              <option value="editor">Editor (Tier 2)</option>
+              <option value="hr_operations">HR Operations</option><option value="employee">Employee portal</option><option value="editor">Editor (Tier 2)</option>
               <option value="author">Author (Tier 3)</option>
               <option value="admin">Admin (Tier 1)</option>
             </select>
@@ -288,6 +289,7 @@ export default function TeamAdmin() {
           </tbody>
         </table>
       </div>
+      {user?.is_owner && <WorkspaceControls />}
     </div>
   )
 }

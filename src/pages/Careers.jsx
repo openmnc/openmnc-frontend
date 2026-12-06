@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useForm } from 'react-hook-form'
 import { CheckCircle2 } from 'lucide-react'
@@ -95,6 +95,7 @@ function ApplicationModal({ job, onClose, onSuccess }) {
         resume_google_drive_url: finalDriveUrl || finalFileUrl,
         portfolio_or_github_url: data.portfolio_or_github_url,
         linkedin_url: data.linkedin_url,
+        institution:data.institution,graduation_year:data.graduation_year,city:data.city,skills:data.skills,availability:data.availability,expected_compensation:data.expected_compensation,
         cover_note: data.cover_note,
       }
 
@@ -268,6 +269,8 @@ function ApplicationModal({ job, onClose, onSuccess }) {
             </p>
           )}
 
+          <div className="grid sm:grid-cols-2 gap-4">{[['institution','College / current employer'],['graduation_year','Graduation year'],['city','Current city'],['skills','Relevant skills'],['availability','Start availability / notice period'],['expected_compensation','Expected compensation (optional)']].map(([key,label])=><label key={key} className="block text-sm text-ink-primary">{label}<input {...register(key)} maxLength={key==='skills'?1000:200} className="w-full mt-2 px-3 py-2 rounded-xl bg-surface border border-hairline text-ink-primary"/></label>)}</div>
+          <label className="flex gap-3 text-xs text-ink-secondary"><input type="checkbox" required/> I agree that OpenMNC may use my application details for recruitment and contact me about this application.</label>
           <div className="pt-2">
             <button
               type="submit"
@@ -284,6 +287,7 @@ function ApplicationModal({ job, onClose, onSuccess }) {
 }
 
 export default function Careers() {
+  const {jobId}=useParams()
   const [careers, setCareers] = useState([])
   const [selectedJob, setSelectedJob] = useState(null)
   const [filterType, setFilterType] = useState('All')
@@ -292,15 +296,17 @@ export default function Careers() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    careersApi.getAll()
+    setLoading(true);setLoadError('')
+    const request=jobId?careersApi.getById(jobId):careersApi.getAll()
+    request
       .then((res) => {
-        if (Array.isArray(res.data)) {
+        if (jobId) { setCareers([res.data]) } else if (Array.isArray(res.data)) {
           setCareers(res.data)
         }
       })
       .catch(() => setLoadError('Openings could not be loaded. Please refresh to retry.'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [jobId])
 
   const filteredJobs = filterType === 'All'
     ? careers
@@ -309,9 +315,9 @@ export default function Careers() {
   return (
     <>
       <SEO
-        title="Careers & Engineering Internships — OpenMNC"
+        title={jobId&&careers[0]?`${careers[0].title} — OpenMNC Careers`:"Careers & Engineering Internships — OpenMNC"}
         description="Join OpenMNC as a software engineer, AI workflow developer, or IoT robotics mentor. Competitive stipends, remote flexibility, and production-grade engineering."
-        canonical="/careers"
+        canonical={jobId?`/careers/${jobId}`:"/careers"}
       />
 
       {/* Page Hero (Light-First Editorial) */}
@@ -414,7 +420,7 @@ export default function Careers() {
                     </div>
 
                     <h2 className="type-h2 text-ink-primary">
-                      {job.title}
+                      <Link to={`/careers/${job.id}`}>{job.title}</Link>
                     </h2>
 
                     <p className="type-body text-ink-secondary text-xs sm:text-sm line-clamp-2 leading-relaxed">
@@ -435,8 +441,10 @@ export default function Careers() {
                     {job.work_timings && <p>Hours: {job.work_timings}</p>}
                     {job.leave_policy && <p>Leave: {job.leave_policy}</p>}
                     {job.internship_duration && job.type === 'internship' && <p>Duration: {job.internship_duration}</p>}
-                    <details><summary className="cursor-pointer text-brand-primary">Role details & benefits</summary>
-                      {['responsibilities', 'requirements', 'benefits'].map(field => job[field]?.length > 0 && <div key={field} className="mt-3"><h3 className="capitalize font-semibold">{field}</h3><ul className="list-disc pl-5">{job[field].map((item, i) => <li key={i}>{item}</li>)}</ul></div>)}
+                    <details open={!!jobId}><summary className="cursor-pointer text-brand-primary">Role details & benefits</summary>
+                      {['responsibilities', 'requirements', 'benefits', 'unpaid_benefits', 'selection_process', 'tech_stack'].map(field => job[field]?.length > 0 && <div key={field} className="mt-3"><h3 className="capitalize font-semibold">{field}</h3><ul className="list-disc pl-5">{job[field].map((item, i) => <li key={i}>{item}</li>)}</ul></div>)}
+                      {[[job.lor_eligible,'Letter of recommendation',job.lor_terms],[job.ppo_eligible,'Full-time PPO opportunity',job.ppo_terms],[job.certificate,'Completion certificate',''],[job.mentorship,'Mentorship & live projects',''],[job.bonus_eligible,'Bonus eligibility',job.bonus_terms]].filter(([enabled])=>enabled).map(([,label,terms])=><p key={label} className="mt-3"><strong>{label}</strong>{terms&&` — ${terms}`}</p>)}
+                      {job.application_instructions&&<p className="mt-3">Application: {job.application_instructions}</p>}{job.terms&&<p className="mt-3">Terms: {job.terms}</p>}
                     </details>
                   </div>
                   <div className="shrink-0">

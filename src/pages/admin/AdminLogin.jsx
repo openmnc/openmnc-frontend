@@ -8,6 +8,7 @@ import apiClient from '../../api/client.js'
 export default function AdminLogin() {
   const { isAuthenticated, login, setManualToken } = useAuthContext()
   const navigate = useNavigate()
+  const [showPassword,setShowPassword]=useState(false)
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -228,7 +229,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="premium-admin dark min-h-screen bg-black flex items-center justify-center p-4">
+    <div className={`premium-admin admin-login ${localStorage.getItem('openmnc_admin_theme') === 'light' ? 'admin-light' : 'dark'} min-h-screen flex items-center justify-center p-4`}>
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -286,9 +287,9 @@ export default function AdminLogin() {
           {authMode === 'login' && (
             <form onSubmit={handleSubmit(onLoginSubmit)} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Email Address</label>
+                <label htmlFor="admin-email" className="block text-xs font-medium text-[#d2d2d7] mb-1">Email Address</label>
                 <input
-                  type="email"
+                  id="admin-email" autoComplete="username" type="email"
                   {...register('email', { required: 'Email is required' })}
                   placeholder="admin@openmnc.com"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff] transition-colors"
@@ -298,7 +299,7 @@ export default function AdminLogin() {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-medium text-[#d2d2d7]">Password</label>
+                  <label htmlFor="admin-password" className="block text-xs font-medium text-[#d2d2d7]">Password</label>
                   <button
                     type="button"
                     onClick={() => { setAuthMode('forgot_email'); setServerError('') }}
@@ -308,11 +309,12 @@ export default function AdminLogin() {
                   </button>
                 </div>
                 <input
-                  type="password"
+                  id="admin-password" autoComplete="current-password" type={showPassword?"text":"password"}
                   {...register('password', { required: 'Password is required' })}
                   placeholder="••••••••"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff] transition-colors"
                 />
+                <button type="button" className="text-xs mt-2" onClick={()=>setShowPassword(!showPassword)} aria-pressed={showPassword}>{showPassword?'Hide password':'Show password'}</button>
                 {errors.password && <p className="text-red-400 text-[11px] mt-1">{errors.password.message}</p>}
               </div>
 

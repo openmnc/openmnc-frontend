@@ -1,3 +1,4 @@
+import ArticleContent, { articleHeadings } from '../components/ArticleContent.jsx'
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { Search } from 'lucide-react'
@@ -188,40 +189,15 @@ export default function BlogPost() {
             </div>
           )}
 
+          {articleHeadings(post.content).length > 0 && <nav aria-label="Article contents" className="rounded-2xl border border-hairline bg-surface p-6 mb-6"><h2 className="font-semibold mb-3 text-ink-primary">In this story</h2>{articleHeadings(post.content).map(h=><a className="block text-sm text-brand-primary py-1" key={h.id} href={`#${h.id}`}>{h.text}</a>)}</nav>}
+          {post.key_takeaways_enabled && post.key_takeaways?.length > 0 && <aside className="bg-brand-primary/5 border border-hairline p-6 rounded-2xl mb-6"><h2 className="font-semibold text-ink-primary mb-3">Key takeaways</h2><ul className="list-disc pl-5 text-ink-secondary space-y-2">{post.key_takeaways.map((x,i)=><li key={i}>{x}</li>)}</ul></aside>}
+          {post.stats_enabled && post.stats?.length > 0 && <aside className="flex flex-wrap gap-6 border border-hairline p-6 rounded-2xl mb-6">{post.stats.map((x,i)=><div key={i}><strong className="block text-brand-primary">{x.value}</strong><small className="text-ink-muted">{x.label}</small></div>)}</aside>}
           {/* Full Article Content */}
           <article className="rounded-3xl bg-surface border border-hairline shadow-sm p-6 sm:p-10 type-body text-ink-secondary leading-relaxed space-y-6">
-            {post.content.split('\n\n').map((paragraph, idx) => {
-              if (paragraph.startsWith('### ')) {
-                return (
-                  <h3 key={idx} className="type-h3 text-ink-primary mt-8 mb-3">
-                    {paragraph.replace('### ', '')}
-                  </h3>
-                )
-              }
-              if (paragraph.startsWith('## ')) {
-                return (
-                  <h2 key={idx} className="type-h2 text-ink-primary mt-10 mb-4 border-b border-hairline pb-2">
-                    {paragraph.replace('## ', '')}
-                  </h2>
-                )
-              }
-              if (paragraph.startsWith('- ')) {
-                const items = paragraph.split('\n').filter((l) => l.startsWith('- '))
-                return (
-                  <ul key={idx} className="space-y-2 list-none pl-0 my-4">
-                    {items.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5 type-body text-ink-secondary">
-                        <span className="text-brand-primary mt-1 text-xs">●</span>
-                        <span>{item.replace('- ', '')}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              }
-              return <p key={idx} className="type-body text-ink-secondary leading-relaxed">{paragraph}</p>
-            })}
+            <ArticleContent content={post.content} />
           </article>
 
+          {post.author_bio && <p className="my-6 text-sm text-ink-muted">About the author: {post.author_bio}</p>}
           {/* Dynamic Article FAQs */}
           {post.faqs && post.faqs.length > 0 && (
             <div className="mt-12 rounded-3xl bg-surface border border-hairline shadow-sm p-6 sm:p-8">
@@ -255,7 +231,7 @@ export default function BlogPost() {
           )}
 
           {/* Contextual Bottom CTA (Warm Subtle) */}
-          <div className="mt-12 p-8 sm:p-10 rounded-3xl bg-subtle border border-hairline shadow-sm text-ink-primary flex flex-col sm:flex-row items-center justify-between gap-6">
+          {post.related_service_enabled !== false && <div className="mt-12 p-8 sm:p-10 rounded-3xl bg-subtle border border-hairline shadow-sm text-ink-primary flex flex-col sm:flex-row items-center justify-between gap-6">
             <div>
               <h3 className="type-h3 text-ink-primary">
                 {post.cta_headline || 'Need Engineering or Educational Guidance?'}
@@ -270,7 +246,7 @@ export default function BlogPost() {
             >
               {post.cta_button_text || 'Start Conversation →'}
             </Link>
-          </div>
+          </div>}
         </div>
       </main>
     </>

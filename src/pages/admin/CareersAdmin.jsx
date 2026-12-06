@@ -1,3 +1,4 @@
+import { useAuthContext } from '../../context/AuthContext.jsx'
 ﻿import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { careersApi } from '../../api/careers.js'
@@ -12,7 +13,8 @@ function OpeningEditor({ job, onClose, onSaved }) {
     title: '', department: '', location: '', type: 'internship', experience_level: 'Entry-Level',
     salary_range: '', stipend_range: '', working_days: '', work_timings: '', leave_policy: '',
     work_mode: 'Remote', internship_duration: '', openings: 1, is_paid: true, is_active: false,
-    description: '', ...job,
+    description: '', slug:'', listing_status:'Open', salary_min:'', salary_max:'', currency:'INR', payout_cycle:'Monthly', lor_eligible:false,lor_terms:'',ppo_eligible:false,ppo_terms:'',certificate:false,mentorship:false,bonus_eligible:false,bonus_terms:'',application_instructions:'',terms:'', ...job,
+    tech_stack:(job?.tech_stack||[]).join(', '), unpaid_benefits:(job?.unpaid_benefits||[]).join('\n'), selection_process:(job?.selection_process||[]).join('\n'),
     application_deadline: job?.application_deadline?.slice(0, 10) || '',
     responsibilities: (job?.responsibilities || []).join('\n'),
     requirements: (job?.requirements || []).join('\n'), benefits: (job?.benefits || []).join('\n'),
@@ -21,7 +23,11 @@ function OpeningEditor({ job, onClose, onSaved }) {
   async function save(data) {
     setSaving(true); setError('')
     try {
-      const payload = { ...data, responsibilities: lines(data.responsibilities), requirements: lines(data.requirements), benefits: lines(data.benefits), application_deadline: data.application_deadline ? `${data.application_deadline}T23:59:59+05:30` : null }
+      const payload = { ...data, responsibilities: lines(data.responsibilities), requirements: lines(data.requirements), benefits: lines(data.benefits), salary_min:data.salary_min===''?null:Number(data.salary_min), salary_max:data.salary_max===''?null:Number(data.salary_max), tech_stack:data.tech_stack.split(',').map(x=>x.trim()).filter(Boolean), unpaid_benefits:lines(data.unpaid_benefits), selection_process:lines(data.selection_process), application_deadline: data.application_deadline ? `${data.application_deadline}T23:59:59+05:30` : null }
+      if(payload.salary_min != null && payload.salary_max != null && payload.is_paid) {
+        const formatted=`${payload.currency} ${payload.salary_min.toLocaleString()} – ${payload.salary_max.toLocaleString()} / ${payload.payout_cycle.toLowerCase()}`
+        if(payload.type==='internship')payload.stipend_range=formatted;else payload.salary_range=formatted
+      }
       if (job) await careersApi.update(job.id, payload)
       else await careersApi.create(payload)
       onSaved(); onClose()
@@ -35,6 +41,8 @@ function OpeningEditor({ job, onClose, onSaved }) {
         {error && <p role="alert" className="text-red-300">{error}</p>}
         {field('title', 'Role title *', { required: true, minLength: 3, maxLength: 150 })}
         <div className="grid sm:grid-cols-2 gap-4">
+          {field('slug','URL slug (auto-created if blank)')}
+          <label className="workspace-field"><span>Listing state</span><select {...register('listing_status')}>{['Open','Paused','Closed'].map(x=><option key={x}>{x}</option>)}</select></label>
           {field('department', 'Department *', { required: true })}
           <label className="space-y-2 text-sm">Listing type<select className={input} {...register('type')}>{['internship','full-time','part-time','contract'].map(x => <option key={x}>{x}</option>)}</select></label>
           {field('location', 'Location *', { required: true })}
@@ -49,8 +57,14 @@ function OpeningEditor({ job, onClose, onSaved }) {
           {watch('is_paid') && field(type === 'internship' ? 'stipend_range' : 'salary_range', type === 'internship' ? 'Stipend range and payout cycle *' : 'Salary range and payout cycle *', { required: true, placeholder: 'e.g. INR 5,000–10,000 / month' })}
           <div className="grid sm:grid-cols-2 gap-4">{field('working_days', 'Working days')}{field('work_timings', 'Work timings & timezone')}</div>
           {field('leave_policy', 'Leave policy')}
+          <div className="workspace-form-grid">{field('salary_min','Minimum pay',{type:'number',min:0,step:'0.01'})}{field('salary_max','Maximum pay',{type:'number',min:0,step:'0.01'})}{field('currency','Currency code')}<label className="workspace-field"><span>Payout cycle</span><select {...register('payout_cycle')}>{['Monthly','Annual','Milestone'].map(x=><option key={x}>{x}</option>)}</select></label></div>
         </div>
+        <section className="workspace-surface"><h3>{type==='internship'?'Internship benefits & conversion':'Benefits & progression'}</h3><div className="workspace-form-grid">{[['lor_eligible','Letter of recommendation'],['ppo_eligible','Full-time PPO opportunity'],['certificate','Completion certificate'],['mentorship','Mentorship & live projects'],['bonus_eligible','Bonus / gift eligibility']].map(([key,label])=><label key={key} className="flex gap-3 items-center"><input type="checkbox" {...register(key)}/>{label}</label>)}</div>{watch('lor_eligible')&&field('lor_terms','Recommendation eligibility')}{watch('ppo_eligible')&&field('ppo_terms','PPO criteria & conversion process')}{watch('bonus_eligible')&&field('bonus_terms','Bonus amount, eligibility & claim terms')}{!watch('is_paid')&&<label className="workspace-field"><span>Unpaid benefits & terms (one per line)</span><textarea {...register('unpaid_benefits')} required rows={3}/></label>}</section>
+        {field('tech_stack','Technology / skill tags (comma separated)')}
         {['description','responsibilities','requirements','benefits'].map(name => <label key={name} className="block text-sm space-y-2"><span className="capitalize">{name}{name !== 'description' && ' (one per line)'}</span><textarea rows={name === 'description' ? 5 : 4} className={input} {...register(name)} required={name === 'description'} placeholder={name === 'benefits' ? 'Letter of recommendation — eligibility\nCompletion certificate\nMentorship\nPPO opportunity' : ''} /></label>)}
+        <label className="workspace-field"><span>Selection stages (one per line)</span><textarea {...register('selection_process')} rows={3}/></label>
+        {field('application_instructions','Application instructions')}
+        <label className="workspace-field"><span>Additional clauses & terms</span><textarea {...register('terms')} rows={3}/></label>
         <label className="flex gap-3 rounded-xl p-4 bg-white/5"><input type="checkbox" {...register('is_active')} /> Open for applications on the public careers portal</label>
         <button disabled={saving} className="w-full rounded-xl p-3 bg-violet-600 text-white font-semibold disabled:opacity-50">{saving ? 'Saving to database...' : watch('is_active') ? 'Save & publish opening' : 'Save closed opening'}</button>
       </form>
@@ -58,14 +72,17 @@ function OpeningEditor({ job, onClose, onSaved }) {
   </div>
 }
 export default function CareersAdmin() {
+  const { user } = useAuthContext()
+  const can = action => user?.is_owner || user?.permissions?.jobs?.[action]
+
   const [jobs,setJobs] = useState([]), [loading,setLoading] = useState(true), [error,setError] = useState(''), [editor,setEditor] = useState(undefined)
   async function load() { setLoading(true); setError(''); try { const r = await careersApi.getAllAdmin(); setJobs(r.data) } catch { setError('Could not load openings from the database. Please retry.') } finally { setLoading(false) } }
   useEffect(() => { load() }, [])
   async function remove(job) { if (!window.confirm(`Permanently delete ${job.title}? Existing applications will remain available to HR.`)) return; try { await careersApi.delete(job.id); await load() } catch { setError('Delete failed. Please retry.') } }
   return <main className="p-5 sm:p-8 max-w-7xl w-full">
-    <header className="flex flex-wrap justify-between items-center gap-4 mb-8"><div><p className="text-violet-300 text-xs uppercase tracking-widest mb-2">Publishing studio</p><h1 className="text-3xl font-semibold">Jobs & internships</h1><p className="text-slate-400 mt-2 text-sm">Manage saved openings and their public availability.</p></div><button onClick={() => setEditor(null)} className="bg-violet-600 rounded-xl px-5 py-3 font-semibold">+ Create opening</button></header>
+    <header className="flex flex-wrap justify-between items-center gap-4 mb-8"><div><p className="text-violet-300 text-xs uppercase tracking-widest mb-2">Publishing studio</p><h1 className="text-3xl font-semibold">Jobs & internships</h1><p className="text-slate-400 mt-2 text-sm">Manage saved openings and their public availability.</p></div>{can('create') && <button onClick={() => setEditor(null)} className="bg-violet-600 rounded-xl px-5 py-3 font-semibold">+ Create opening</button>}</header>
     {error && <div role="alert" className="p-4 border border-red-400/30 rounded-xl text-red-300 mb-5">{error} <button onClick={load} className="underline">Retry</button></div>}
-    {loading ? <p role="status">Loading openings...</p> : jobs.length === 0 && !error ? <p className="p-10 rounded-2xl border border-white/10 text-center text-slate-300">No openings yet. Create your first job or internship.</p> : <div className="space-y-3">{jobs.map(job => <article key={job.id} className="rounded-2xl border border-violet-300/15 bg-white/5 p-5 flex flex-wrap gap-5 items-center"><div className="flex-1 min-w-48"><h2 className="font-semibold text-lg">{job.title}</h2><p className="text-sm text-slate-400 mt-1">{job.department} · {job.type} · {job.location}</p></div><span className={`text-xs rounded-full px-3 py-1 ${job.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-500/15 text-slate-300'}`}>{!job.is_active ? 'Closed' : job.application_deadline && new Date(job.application_deadline) < new Date() ? 'Expired' : 'Published'}</span><p className="text-sm text-violet-200">{job.is_paid === false ? 'Unpaid' : (job.type === 'internship' ? job.stipend_range : job.salary_range) || 'Pay not specified'}</p><button onClick={() => setEditor(job)} className="rounded-lg border border-white/15 px-3 py-2">Edit</button><button onClick={() => remove(job)} className="text-red-300 text-sm">Delete</button></article>)}</div>}
+    {loading ? <p role="status">Loading openings...</p> : jobs.length === 0 && !error ? <p className="p-10 rounded-2xl border border-white/10 text-center text-slate-300">No openings yet. Create your first job or internship.</p> : <div className="space-y-3">{jobs.map(job => <article key={job.id} className="rounded-2xl border border-violet-300/15 bg-white/5 p-5 flex flex-wrap gap-5 items-center"><div className="flex-1 min-w-48"><h2 className="font-semibold text-lg">{job.title}</h2><p className="text-sm text-slate-400 mt-1">{job.department} · {job.type} · {job.location}</p></div><span className={`text-xs rounded-full px-3 py-1 ${job.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-500/15 text-slate-300'}`}>{!job.is_active ? 'Closed' : job.application_deadline && new Date(job.application_deadline) < new Date() ? 'Expired' : 'Published'}</span><p className="text-sm text-violet-200">{job.is_paid === false ? 'Unpaid' : (job.type === 'internship' ? job.stipend_range : job.salary_range) || 'Pay not specified'}</p>{can('edit') && <button onClick={() => setEditor(job)} className="rounded-lg border border-white/15 px-3 py-2">Edit</button>}{can('delete') && <button onClick={() => remove(job)} className="text-red-300 text-sm">Delete</button>}</article>)}</div>}
     {editor !== undefined && <OpeningEditor job={editor} onClose={() => setEditor(undefined)} onSaved={load} />}
   </main>
 }

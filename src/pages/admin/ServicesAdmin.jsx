@@ -1,3 +1,4 @@
+import { useAuthContext } from '../../context/AuthContext.jsx'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useForm } from 'react-hook-form'
@@ -107,7 +108,7 @@ function ServiceModal({ service, onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-label="Service editor" className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
       <motion.div
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -118,7 +119,7 @@ function ServiceModal({ service, onClose, onSaved }) {
           <h2 className="font-display text-lg font-semibold text-white">
             {isEdit ? 'Edit Engineering Service' : 'Add New Service Pillar'}
           </h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-[#86868b] hover:text-white flex items-center justify-center transition-colors">✕</button>
+          <button aria-label="Close service editor" onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-[#86868b] hover:text-white flex items-center justify-center transition-colors">✕</button>
         </div>
 
         {err && (
@@ -130,8 +131,8 @@ function ServiceModal({ service, onClose, onSaved }) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Service Title *</label>
-              <input
+              <label htmlFor="service-title" className="block text-xs font-medium text-[#d2d2d7] mb-1">Service Title *</label>
+            <input id="service-title"
                 {...register('title', { required: 'Title is required' })}
                 placeholder="e.g. Vibe-Coded App Audit & Fixing"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
@@ -139,8 +140,8 @@ function ServiceModal({ service, onClose, onSaved }) {
               {errors.title && <p className="text-red-400 text-[11px] mt-0.5">{errors.title.message}</p>}
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#d2d2d7] mb-1">URL Slug *</label>
-              <input
+              <label htmlFor="service-slug" className="block text-xs font-medium text-[#d2d2d7] mb-1">URL Slug *</label>
+            <input id="service-slug"
                 {...register('slug', { required: 'Slug is required' })}
                 placeholder="vibe-coded-app-audit-and-fixing"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
@@ -150,8 +151,8 @@ function ServiceModal({ service, onClose, onSaved }) {
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Category</label>
-              <select
+              <label htmlFor="service-category" className="block text-xs font-medium text-[#d2d2d7] mb-1">Category</label>
+            <select id="service-category"
                 {...register('category')}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#1c1c20] border border-white/10 text-white text-sm focus:outline-none"
               >
@@ -161,8 +162,8 @@ function ServiceModal({ service, onClose, onSaved }) {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Tagline</label>
-              <input
+              <label htmlFor="service-tagline" className="block text-xs font-medium text-[#d2d2d7] mb-1">Tagline</label>
+            <input id="service-tagline"
                 {...register('tagline')}
                 placeholder="Turn AI prototypes into real production apps"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
@@ -171,8 +172,8 @@ function ServiceModal({ service, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Full Service Description</label>
-            <textarea
+            <label htmlFor="service-description" className="block text-xs font-medium text-[#d2d2d7] mb-1">Full Service Description</label>
+            <textarea id="service-description"
               rows={3}
               {...register('description')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff] resize-none"
@@ -185,8 +186,8 @@ function ServiceModal({ service, onClose, onSaved }) {
               SEO &amp; AEO Architecture
             </span>
             <div>
-              <label className="block text-[11px] text-[#86868b] mb-1">Problem Statement</label>
-              <textarea
+              <label htmlFor="service-problem_statement" className="block text-[11px] text-[#86868b] mb-1">Problem Statement</label>
+            <textarea id="service-problem_statement"
                 rows={2}
                 {...register('problem_statement')}
                 placeholder="Founders building MVPs with Cursor/Lovable getting stuck before launch..."
@@ -194,8 +195,8 @@ function ServiceModal({ service, onClose, onSaved }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#86868b] mb-1">Engineering Solution</label>
-              <textarea
+              <label htmlFor="service-technical_solution" className="block text-[11px] text-[#86868b] mb-1">Engineering Solution</label>
+            <textarea id="service-technical_solution"
                 rows={2}
                 {...register('technical_solution')}
                 placeholder="Complete code security review, DB restructuring, API hardening..."
@@ -203,8 +204,8 @@ function ServiceModal({ service, onClose, onSaved }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#86868b] mb-1">Expected Outcome</label>
-              <textarea
+              <label htmlFor="service-expected_outcome" className="block text-[11px] text-[#86868b] mb-1">Expected Outcome</label>
+            <textarea id="service-expected_outcome"
                 rows={2}
                 {...register('expected_outcome')}
                 placeholder="100% production ready, zero API leaks, passing App Store tests..."
@@ -214,8 +215,8 @@ function ServiceModal({ service, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Core Deliverables (one per line)</label>
-            <textarea
+            <label htmlFor="service-features" className="block text-xs font-medium text-[#d2d2d7] mb-1">Core Deliverables (one per line)</label>
+            <textarea id="service-features"
               rows={3}
               {...register('features')}
               placeholder="Architecture & dependency security audit&#10;Supabase / Postgres schema hardening"
@@ -224,10 +225,10 @@ function ServiceModal({ service, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#d2d2d7] mb-1">
+            <label htmlFor="service-faqs_text" className="block text-xs font-medium text-[#d2d2d7] mb-1">
               FAQs (Format: Q: Question? \n A: Answer...)
             </label>
-            <textarea
+            <textarea id="service-faqs_text"
               rows={3}
               {...register('faqs_text')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs focus:outline-none focus:border-[#2997ff]"
@@ -250,6 +251,9 @@ function ServiceModal({ service, onClose, onSaved }) {
 }
 
 export default function ServicesAdmin() {
+  const { user } = useAuthContext()
+  const can = action => user?.is_owner || user?.permissions?.services?.[action]
+
   const [services, setServices] = useState([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)

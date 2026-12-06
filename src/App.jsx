@@ -32,6 +32,7 @@ const SettingsAdmin = lazy(() => import('./pages/admin/SettingsAdmin.jsx'))
 const ContactList = lazy(() => import('./pages/admin/ContactList.jsx'))
 const BlogsAdmin = lazy(() => import('./pages/admin/BlogsAdmin.jsx'))
 const ApplicationsAdmin = lazy(() => import('./pages/admin/ApplicationsAdmin.jsx'))
+const EmployeesAdmin = lazy(() => import('./pages/admin/EmployeesAdmin.jsx'))
 const TeamAdmin = lazy(() => import('./pages/admin/TeamAdmin.jsx'))
 
 // Pre-reserved height loader preventing Cumulative Layout Shift (CLS)
@@ -186,6 +187,7 @@ export default function App() {
               <Route path="/about" element={<PublicLayout><About /></PublicLayout>} />
               <Route path="/careers" element={<PublicLayout><Careers /></PublicLayout>} />
               <Route path="/careers/track" element={<PublicLayout><ApplicationTracker /></PublicLayout>} />
+              <Route path="/careers/:jobId" element={<PublicLayout><Careers /></PublicLayout>} />
               <Route path="/blog" element={<PublicLayout><Blog /></PublicLayout>} />
               <Route path="/blog/:slug" element={<PublicLayout><BlogPost /></PublicLayout>} />
               <Route path="/contact" element={<PublicLayout><Contact /></PublicLayout>} />
@@ -200,6 +202,8 @@ export default function App() {
                 <Route path="applications" element={<ApplicationsAdmin />} />
                 <Route path="services" element={<ServicesAdmin />} />
                 <Route path="careers" element={<CareersAdmin />} />
+                <Route path="employees" element={<EmployeesAdmin />} />
+                <Route path="profile" element={<EmployeesAdmin self />} />
                 <Route path="team" element={<TeamAdmin />} />
                 <Route path="settings" element={<SettingsAdmin />} />
                 <Route path="contacts" element={<ContactList />} />

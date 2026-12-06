@@ -32,3 +32,6 @@
 - [Sitemap](https://openmnc.com/sitemap.xml)
 
 Public contact: hello@openmnc.com | +91 8509684056
+
+## Published stories
+- [Live published-story discovery feed](https://openmnc-backend.onrender.com/api/blogs/discovery.txt): Titles, canonical URLs and answer-first summaries from the CMS.

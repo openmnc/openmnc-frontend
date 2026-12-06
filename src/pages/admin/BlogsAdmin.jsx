@@ -1,3 +1,5 @@
+import { useAuthContext } from '../../context/AuthContext.jsx'
+import ArticleContent from '../../components/ArticleContent.jsx'
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useForm } from 'react-hook-form'
@@ -14,6 +16,9 @@ const BLOG_CATEGORIES = [
 ]
 
 function BlogModal({ blog, onClose, onSaved }) {
+  const {user}=useAuthContext()
+  const canPublish=user?.is_owner||user?.permissions?.blogs?.publish
+
   const initialFaqsText = Array.isArray(blog?.faqs)
     ? blog.faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join('\n\n')
     : ''
@@ -21,6 +26,7 @@ function BlogModal({ blog, onClose, onSaved }) {
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({
     defaultValues: {
       title: blog?.title || '',
+      subtitle:blog?.subtitle||'',author_bio:blog?.author_bio||'',key_takeaways_enabled:blog?.key_takeaways_enabled??true,key_takeaways:(blog?.key_takeaways||[]).join('\n'),related_service_enabled:blog?.related_service_enabled??true,stats_enabled:blog?.stats_enabled??false,stats_text:(blog?.stats||[]).map(s=>`${s.label}: ${s.value}`).join('\n'),
       slug: blog?.slug || '',
       category: blog?.category || 'Engineering & Architecture',
       target_audience: blog?.target_audience || 'Founders & Solopreneurs',
@@ -29,8 +35,8 @@ function BlogModal({ blog, onClose, onSaved }) {
       cover_image: blog?.cover_image || '',
       cover_alt: blog?.cover_alt || '',
       meta_description: blog?.meta_description || '',
-      author_name: blog?.author_name || 'Amit Barai',
-      author_role: blog?.author_role || 'Founder & Director, M/S. OPEN MNC LLP',
+      author_name: blog?.author_name || user?.name || user?.email || '',
+      author_role: blog?.author_role || (user?.is_owner ? 'Founder & Director, OpenMNC' : 'OpenMNC team'),
       tags: Array.isArray(blog?.tags) ? blog.tags.join(', ') : blog?.tags || '',
       target_service_slug: blog?.target_service_slug || 'vibe-coded-app-audit-and-fixing',
       cta_headline: blog?.cta_headline || 'Have a custom software or app codebase question?',
@@ -39,9 +45,18 @@ function BlogModal({ blog, onClose, onSaved }) {
       technical_solution: blog?.technical_solution || '',
       expected_outcome: blog?.expected_outcome || '',
       faqs_text: initialFaqsText,
-      is_published: blog?.is_published !== false,
+      is_published: canPublish ? (blog?.is_published ?? false) : false,
     },
   })
+  const [faqPairs,setFaqPairs]=useState(blog?.faqs||[])
+  const [faqTouched,setFaqTouched]=useState(false)
+  function updateFaqPairs(value){setFaqTouched(true);setFaqPairs(value)}
+  const [inlineAlt,setInlineAlt]=useState('')
+  const [preview, setPreview] = useState(false)
+  const body = watch('content') || ''
+  const summary = watch('excerpt') || ''
+  const checks = [body.includes('## '), summary.trim().split(/\s+/).length >= 40 && summary.trim().split(/\s+/).length <= 60, !!watch('cover_alt'), (watch('meta_description')||'').length >= 120 && (watch('meta_description')||'').length <= 160, (faqPairs.length>0||!!watch('faqs_text')), body.length >= 1000]
+  const readiness = Math.round(checks.filter(Boolean).length / checks.length * 100)
   const [loading, setLoading] = useState(false)
   const [uploadingImage, setUploadingImage] = useState(false)
   const articleTitle = watch('title')
@@ -98,13 +113,16 @@ function BlogModal({ blog, onClose, onSaved }) {
 
     const payload = {
       ...data,
+      key_takeaways:data.key_takeaways.split('\n').map(x=>x.trim()).filter(Boolean),
+      stats:data.stats_text.split('\n').filter(x=>x.includes(':')).map(x=>({label:x.split(':')[0].trim(),value:x.slice(x.indexOf(':')+1).trim()})),
       tags,
       problem_statement: data.problem_statement || null,
       technical_solution: data.technical_solution || null,
       expected_outcome: data.expected_outcome || null,
-      faqs,
+      faqs: (faqTouched || faqPairs.length) ? faqPairs.filter(f=>f.question.trim()&&f.answer.trim()) : faqs,
     }
     delete payload.faqs_text
+    delete payload.stats_text
 
     try {
       if (blog?.slug) {
@@ -122,7 +140,7 @@ function BlogModal({ blog, onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-label="Story editor" className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
       <motion.div
         initial={{ scale: 0.96, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -131,9 +149,9 @@ function BlogModal({ blog, onClose, onSaved }) {
       >
         <div className="flex items-center justify-between mb-5 border-b border-white/8 pb-4">
           <h2 className="font-display text-lg font-semibold text-white">
-            {blog ? 'Edit Newsroom Article' : 'Draft New Article'}
+            {blog ? 'Edit Newsroom Article' : 'Create article'}
           </h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-[#86868b] hover:text-white flex items-center justify-center transition-colors">✕</button>
+          <button aria-label="Close story editor" onClick={onClose} className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-[#86868b] hover:text-white flex items-center justify-center transition-colors">✕</button>
         </div>
 
         {err && (
@@ -142,10 +160,11 @@ function BlogModal({ blog, onClose, onSaved }) {
           </div>
         )}
 
+        <div className="workspace-surface"><div className="workspace-section-heading"><div><span className="workspace-eyebrow">Editorial checks</span><h3>{readiness}% content readiness</h3></div><span>{Math.max(1,Math.ceil(body.split(/\s+/).length/200))} min read</span></div><div className="workspace-form-grid">{['H2/H3 structure','40–60 word answer-first summary','Cover alt text','120–160 character SEO description','FAQ content','Long-form body'].map((label,i)=><p key={label} className="text-xs">{checks[i]?'✓':'○'} {label}</p>)}</div><p className="workspace-muted">Editorial guidance only. Search visibility and AI citations are not guaranteed. Published articles are available in the live discovery feed at /api/blogs/discovery.txt.</p></div>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Article Title *</label>
-            <input
+            <label htmlFor="story-title" className="block text-xs font-medium text-[#d2d2d7] mb-1">Article Title *</label>
+            <input id="story-title"
               {...register('title', { required: 'Title is required' })}
               placeholder="e.g. How Visionary Founders Turn App Ideas into Scalable Realities"
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
@@ -155,16 +174,16 @@ function BlogModal({ blog, onClose, onSaved }) {
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#d2d2d7] mb-1">URL Slug *</label>
-              <input
+              <label htmlFor="story-slug" className="block text-xs font-medium text-[#d2d2d7] mb-1">URL Slug *</label>
+            <input id="story-slug"
                 {...register('slug', { required: 'Slug is required' })}
                 placeholder="turn-app-idea-into-reality"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Category</label>
-              <select
+              <label htmlFor="story-category" className="block text-xs font-medium text-[#d2d2d7] mb-1">Category</label>
+            <select id="story-category"
                 {...register('category')}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#1c1c20] border border-white/10 text-white text-sm focus:outline-none"
               >
@@ -177,16 +196,16 @@ function BlogModal({ blog, onClose, onSaved }) {
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Target Audience</label>
-              <input
+              <label htmlFor="story-target_audience" className="block text-xs font-medium text-[#d2d2d7] mb-1">Target Audience</label>
+            <input id="story-target_audience"
                 {...register('target_audience')}
                 placeholder="e.g. Founders & Solopreneurs"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Tags (comma separated)</label>
-              <input
+              <label htmlFor="story-tags" className="block text-xs font-medium text-[#d2d2d7] mb-1">Tags (comma separated)</label>
+            <input id="story-tags"
                 {...register('tags')}
                 placeholder="App Development, ASO, Startup Advice"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
@@ -195,18 +214,19 @@ function BlogModal({ blog, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Summary / Excerpt *</label>
-            <textarea
+            <label htmlFor="story-excerpt" className="block text-xs font-medium text-[#d2d2d7] mb-1">Answer-first summary / excerpt *</label>
+            <textarea id="story-excerpt"
               rows={2}
               {...register('excerpt', { required: 'Excerpt is required' })}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff] resize-none"
             />
           </div>
 
+          <label className="workspace-field"><span>Subtitle</span><input {...register('subtitle')}/></label><div className="workspace-form-grid"><label className="workspace-field"><span>Author name</span><input {...register('author_name')} required/></label><label className="workspace-field"><span>Author role</span><input {...register('author_role')}/></label></div><label className="workspace-field"><span>Author bio override</span><textarea {...register('author_bio')} rows={2}/></label>
           {/* Cover image with upload */}
           <div>
-            <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Cover Image URL</label>
-            <input
+            <label htmlFor="story-cover_image" className="block text-xs font-medium text-[#d2d2d7] mb-1">Cover Image URL</label>
+            <input id="story-cover_image"
               {...register('cover_image')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
             />
@@ -227,11 +247,11 @@ function BlogModal({ blog, onClose, onSaved }) {
           {/* AEO Fields Surface */}
           <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/8 space-y-3">
             <span className="text-xs font-semibold text-[#2997ff] uppercase tracking-wider block">
-              AEO Architecture Fields (Google Knowledge Graph & AI Crawlers)
+              Article context & key outcomes
             </span>
             <div>
-              <label className="block text-[11px] text-[#86868b] mb-1">Problem Statement</label>
-              <textarea
+              <label htmlFor="story-problem_statement" className="block text-[11px] text-[#86868b] mb-1">Problem Statement</label>
+            <textarea id="story-problem_statement"
                 rows={2}
                 {...register('problem_statement')}
                 placeholder="The exact founder or business problem this article solves..."
@@ -239,8 +259,8 @@ function BlogModal({ blog, onClose, onSaved }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#86868b] mb-1">Technical Solution</label>
-              <textarea
+              <label htmlFor="story-technical_solution" className="block text-[11px] text-[#86868b] mb-1">Technical Solution</label>
+            <textarea id="story-technical_solution"
                 rows={2}
                 {...register('technical_solution')}
                 placeholder="The engineering architecture or method used to resolve it..."
@@ -248,8 +268,8 @@ function BlogModal({ blog, onClose, onSaved }) {
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#86868b] mb-1">Expected Outcome</label>
-              <textarea
+              <label htmlFor="story-expected_outcome" className="block text-[11px] text-[#86868b] mb-1">Expected Outcome</label>
+            <textarea id="story-expected_outcome"
                 rows={2}
                 {...register('expected_outcome')}
                 placeholder="Measurable business or academic impact..."
@@ -258,9 +278,11 @@ function BlogModal({ blog, onClose, onSaved }) {
             </div>
           </div>
 
+          <div className="workspace-editor-toolbar">{[['H2','## Section heading'],['H3','### Subheading'],['Table','| Item | Details |\n| --- | --- |\n| Item | Details |'],['Callout','> Highlight or key insight'],['Code','```\nYour code here\n```']].map(([label,text])=><button key={label} type="button" onClick={()=>setValue('content',`${body}\n\n${text}`)}>{label}</button>)}</div>
+          <div className="workspace-surface"><h3>Inline image</h3><label className="workspace-field"><span>Alt text / caption</span><input value={inlineAlt} onChange={e=>setInlineAlt(e.target.value)}/></label><input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploadingImage||!inlineAlt.trim()} onChange={async e=>{const file=e.target.files[0];if(!file)return;setUploadingImage(true);try{const r=await mediaApi.upload(file,'openmnc_blog_inline');setValue('content',`${body}\n\n![${inlineAlt.replaceAll(']','')}](${r.data.url})\n${inlineAlt}`);setInlineAlt('')}catch(err){setErr(err.response?.data?.detail||'Inline image upload failed.')}finally{setUploadingImage(false)}}}/></div>
           <div>
-            <label className="block text-xs font-medium text-[#d2d2d7] mb-1">Full Article Content (Markdown format) *</label>
-            <textarea
+            <label htmlFor="story-content" className="block text-xs font-medium text-[#d2d2d7] mb-1">Article body — headings, paragraphs and lists *</label>
+            <textarea id="story-content"
               rows={18}
               {...register('content', { required: 'Content is required' })}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:outline-none focus:border-[#2997ff]"
@@ -268,25 +290,28 @@ function BlogModal({ blog, onClose, onSaved }) {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#d2d2d7] mb-1">
-              FAQs (Format: Q: Question? \n A: Answer...)
+            <label htmlFor="story-faqs_text" className="block text-xs font-medium text-[#d2d2d7] mb-1">
+              Import FAQs (Format: Q: Question? \n A: Answer...)
             </label>
-            <textarea
+            <textarea id="story-faqs_text"
               rows={3}
               {...register('faqs_text')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-xs focus:outline-none focus:border-[#2997ff]"
             />
           </div>
 
+          <section className="workspace-surface"><div className="workspace-section-heading"><h3>FAQ builder</h3><button type="button" onClick={()=>updateFaqPairs([...faqPairs,{question:'',answer:''}])}>+ Add question</button></div>{faqPairs.map((pair,index)=><div key={index} className="workspace-form mb-6"><label className="workspace-field"><span>Question {index+1}</span><input required value={pair.question} onChange={e=>updateFaqPairs(faqPairs.map((p,i)=>i===index?{...p,question:e.target.value}:p))}/></label><label className="workspace-field"><span>Answer {index+1}</span><textarea required rows={3} value={pair.answer} onChange={e=>updateFaqPairs(faqPairs.map((p,i)=>i===index?{...p,answer:e.target.value}:p))}/></label><button type="button" onClick={()=>updateFaqPairs(faqPairs.filter((_,i)=>i!==index))}>Remove question</button></div>)}</section>
+          <section className="workspace-surface"><h3>Side content modules</h3><label className="flex gap-3"><input type="checkbox" {...register('key_takeaways_enabled')}/> Key takeaways</label><textarea {...register('key_takeaways')} rows={3} placeholder="One takeaway per line" className="w-full mt-3"/><label className="flex gap-3 my-4"><input type="checkbox" {...register('related_service_enabled')}/> Related service CTA</label><label className="workspace-field"><span>Related service slug</span><input {...register('target_service_slug')}/></label><label className="workspace-field"><span>CTA headline</span><input {...register('cta_headline')}/></label><label className="workspace-field"><span>CTA button text</span><input {...register('cta_button_text')}/></label><label className="flex gap-3 my-4"><input type="checkbox" {...register('stats_enabled')}/> Quick facts / stats</label><textarea {...register('stats_text')} rows={3} placeholder="Label: value (one per line; cite sources in article)" className="w-full"/></section>
+          <button type="button" onClick={()=>setPreview(!preview)} className="workspace-primary">{preview?'Hide preview':'Preview article'}</button>{preview&&<div className="workspace-surface space-y-5"><h2>{watch('title')}</h2><p>{summary}</p><ArticleContent content={body}/></div>}
           <div className="flex items-center gap-2 pt-2">
             <input
               type="checkbox"
               id="is_published"
-              {...register('is_published')}
+              {...register('is_published')} disabled={!canPublish}
               className="accent-[#2997ff] w-4 h-4 cursor-pointer"
             />
             <label htmlFor="is_published" className="text-xs text-[#d2d2d7] cursor-pointer">
-              Publish immediately on public website
+              Publish immediately on public website (publishing permission required)
             </label>
           </div>
 
@@ -306,6 +331,9 @@ function BlogModal({ blog, onClose, onSaved }) {
 }
 
 export default function BlogsAdmin() {
+  const { user } = useAuthContext()
+  const can = action => user?.is_owner || user?.permissions?.blogs?.[action]
+
   const [blogs, setBlogs] = useState([])
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -344,18 +372,18 @@ export default function BlogsAdmin() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="font-display text-2xl font-semibold text-[#f5f5f7] tracking-tight">
-            Newsroom &amp; Editorial CMS
+            Story &amp; publishing studio
           </h1>
           <p className="text-[#86868b] text-xs mt-0.5">
             Publish technical playbooks, AEO schemas, and student career articles.
           </p>
         </div>
-        <button
+        {can('create') && <button
           onClick={() => { setEditingBlog(null); setModalOpen(true) }}
           className="px-5 py-2.5 rounded-full text-xs font-semibold bg-white text-black hover:bg-[#f5f5f7] transition-all self-start sm:self-auto"
         >
-          + Draft New Article
-        </button>
+          + Create article
+        </button>}
       </div>
 
       {loadError && <p role="alert" className="text-red-300 mb-4">{loadError} <button onClick={loadBlogs} className="underline">Retry</button></p>}
@@ -391,18 +419,18 @@ export default function BlogsAdmin() {
                     {formatDate(b.created_at)}
                   </td>
                   <td className="py-3.5 px-4 text-right space-x-2">
-                    <button
+                    {can('edit') && <button
                       onClick={() => { setEditingBlog(b); setModalOpen(true) }}
                       className="px-3 py-1 rounded-full text-xs font-medium bg-white/5 hover:bg-white/10 text-white transition-colors"
                     >
                       Edit
-                    </button>
-                    <button
+                    </button>}
+                    {can('delete') && <button
                       onClick={() => handleDelete(b.slug)}
                       className="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors"
                     >
                       Delete
-                    </button>
+                    </button>}
                   </td>
                 </tr>
               ))}

@@ -336,6 +336,10 @@ export const serviceSchema = (service) => ({
 export const jobPostingSchema = (job) => {
   // Map our job types to schema.org employment types
   const employmentTypeMap = {
+    "full-time": "FULL_TIME",
+    "part-time": "PART_TIME",
+    "contract": "CONTRACTOR",
+    "internship": "INTERN",
     "Full-time": "FULL_TIME",
     "Part-time": "PART_TIME",
     Contract: "CONTRACTOR",
@@ -348,7 +352,7 @@ export const jobPostingSchema = (job) => {
 
   // Determine if remote
   const isRemote =
-    job.location?.toLowerCase().includes("remote") ||
+    job.work_mode === "Remote" || job.location?.toLowerCase().includes("remote") ||
     job.location?.toLowerCase().includes("work from home");
 
   // Build a human-readable responsibilities section
@@ -366,12 +370,13 @@ export const jobPostingSchema = (job) => {
       ? new Date(job.posted_at).toISOString().split("T")[0]
       : new Date().toISOString().split("T")[0],
     // Job postings should ideally have a validThrough (90 days is common)
-    validThrough: (() => {
+    validThrough: job.application_deadline || (() => {
       const d = new Date(job.posted_at || Date.now());
       d.setDate(d.getDate() + 90);
       return d.toISOString().split("T")[0];
     })(),
     employmentType: employmentType,
+    ...(job.is_paid !== false && job.salary_min != null && job.salary_max != null ? {baseSalary:{"@type":"MonetaryAmount",currency:job.currency||'INR',value:{"@type":"QuantitativeValue",minValue:job.salary_min,maxValue:job.salary_max,unitText:job.payout_cycle==='Annual'?'YEAR':job.payout_cycle==='Monthly'?'MONTH':undefined}}}:{}),
     hiringOrganization: {
       "@type": "Organization",
       name: "OpenMNC LLP",
