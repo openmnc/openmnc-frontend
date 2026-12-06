@@ -13,12 +13,12 @@
     {
       "source": "/services/student-guidance",
       "destination": "/career-guidance",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/student-guidance",
       "destination": "/career-guidance",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/academy",
@@ -27,18 +27,23 @@
     },
     {
       "source": "/custom-development",
-      "destination": "/services/custom-software-and-scalable-app-development",
-      "permanent": true
+      "destination": "/services/custom-web-app-engineering",
+      "statusCode": 301
     },
     {
       "source": "/services/social-media-management",
       "destination": "/services/social-media-growth-systems",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/social-media-management",
       "destination": "/services/social-media-growth-systems",
-      "permanent": true
+      "statusCode": 301
+    },
+    {
+      "statusCode": 301,
+      "destination": "/services/custom-web-app-engineering",
+      "source": "/services/custom-development"
     }
   ],
   "rewrites": [
@@ -119,12 +124,20 @@
       "source": "/services/industrial-training"
     },
     {
+      "source": "/services/custom-development/analytics-tracking",
+      "destination": "/services/custom-development/analytics-tracking/index.html"
+    },
+    {
       "destination": "/services/:slug/index.html",
       "source": "/services/:slug"
     },
     {
       "destination": "/blog/:slug/index.html",
       "source": "/blog/:slug"
+    },
+    {
+      "destination": "/careers/track/index.html",
+      "source": "/careers/track"
     },
     {
       "destination": "/careers/:jobId/index.html",

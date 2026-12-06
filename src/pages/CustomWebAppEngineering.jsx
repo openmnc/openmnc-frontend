@@ -195,7 +195,7 @@ export default function CustomWebAppEngineering() {
           <div className="eng-hero-copy">
             <h1 id="eng-hero-title">Custom Web &amp; App Engineering</h1>
             <p>
-              We engineer highly scalable web platforms and native mobile apps tailored for impact.
+              We engineer highly scalable web platforms and native mobile apps tailored for impact. Explore our <Link to="/services/custom-development/analytics-tracking">custom analytics and attribution engineering</Link> when measurement needs its own system.
             </p>
             <div className="eng-hero-actions">
               <Link

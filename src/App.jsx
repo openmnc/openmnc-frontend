@@ -12,6 +12,7 @@ const SocialMediaGrowth = lazy(() => import('./pages/SocialMediaGrowth.jsx'))
 const ServicesHub = lazy(() => import('./pages/ServicesHub.jsx'))
 const Services = lazy(() => import('./pages/Services.jsx'))
 const CustomWebAppEngineering = lazy(() => import('./pages/CustomWebAppEngineering.jsx'))
+const AnalyticsAttribution = lazy(() => import('./pages/AnalyticsAttribution.jsx'))
 const CustomWebAppDevelopment = lazy(() => import('./pages/CustomWebAppDevelopment.jsx'))
 const CareerGuidance = lazy(() => import('./pages/CareerGuidance.jsx'))
 const About = lazy(() => import('./pages/About.jsx'))
@@ -79,6 +80,7 @@ export default function App() {
                 path="/services/custom-web-app-engineering"
                 element={<PublicLayout><CustomWebAppEngineering /></PublicLayout>}
               />
+              <Route path="/services/custom-development/analytics-tracking" element={<PublicLayout><AnalyticsAttribution /></PublicLayout>} />
               <Route
                 path="/process"
                 element={<Navigate to="/services/custom-web-app-engineering#discovery" replace />}

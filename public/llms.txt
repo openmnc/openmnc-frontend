@@ -1,6 +1,6 @@
 # Open MNC LLP
 
-> Official site for M/S. OPEN MNC LLP (also Open MNC or OpenMNC), a software engineering company with an office at Ecospace Business Park, 4B Block, 8th Floor, New Town, Kolkata, West Bengal, India. Founder: Amit Barai.
+> Official site for M/S. OPEN MNC LLP (also Open MNC or OpenMNC), a software engineering company with an office at Ecospace Business Park, 4B Block, 8th Floor, New Town, Kolkata, West Bengal 700160, India. Founder: Amit Barai.
 
 Website: https://openmnc.com/
 Email: hello@openmnc.com

@@ -27,7 +27,7 @@ export const organizationSchema = {
     height: 60,
   },
   description:
-    "OpenMNC is a production-grade software engineering and educational consultancy partner. We audit vibe-coded AI apps, publish to App Store and Google Play, migrate databases, build scalable custom software, and empower students with 100% free career guidance.",
+    "Open MNC LLP (OpenMNC) is a software engineering and educational consultancy partner. We audit AI-built apps, support App Store and Google Play publishing, migrate databases, build custom software, and offer free student career guidance.",
   founder: {
     "@type": "Person",
     name: "Amit Barai",
@@ -53,6 +53,7 @@ export const organizationSchema = {
     streetAddress: "Ecospace Business Park, 4B Block, 8th Floor, New Town",
     addressLocality: "Kolkata",
     addressRegion: "West Bengal",
+    postalCode: "700160",
     addressCountry: "IN",
   },
   areaServed: [
@@ -73,7 +74,7 @@ export const organizationSchema = {
     "Organic Social Media Growth & Viral Scripting"
   ],
   sameAs: [
-    "https://local.google.com/place?placeid=ChIJu2lM2mMLAjoRMqerceA25dY&utm_medium=noren&utm_source=gbp&utm_campaign=2026",
+    "https://www.google.com/maps/place/?q=place_id:ChIJu2lM2mMLAjoRMqerceA25dY",
     "https://www.linkedin.com/company/open-mnc/",
     "https://github.com/openmnc",
     "https://www.instagram.com/openmnc"
@@ -104,6 +105,7 @@ export const localBusinessSchema = {
     streetAddress: "Ecospace Business Park, 4B Block, 8th Floor, New Town",
     addressLocality: "Kolkata",
     addressRegion: "West Bengal",
+    postalCode: "700160",
     addressCountry: "IN",
   },
   areaServed: [
@@ -117,9 +119,9 @@ export const localBusinessSchema = {
     "@type": "Person",
     name: "Amit Barai",
   },
-  hasMap: "https://local.google.com/place?placeid=ChIJu2lM2mMLAjoRMqerceA25dY&utm_medium=noren&utm_source=gbp&utm_campaign=2026",
+  hasMap: "https://www.google.com/maps/place/?q=place_id:ChIJu2lM2mMLAjoRMqerceA25dY",
   sameAs: [
-    "https://local.google.com/place?placeid=ChIJu2lM2mMLAjoRMqerceA25dY&utm_medium=noren&utm_source=gbp&utm_campaign=2026",
+    "https://www.google.com/maps/place/?q=place_id:ChIJu2lM2mMLAjoRMqerceA25dY",
     "https://www.linkedin.com/company/open-mnc/",
     "https://github.com/openmnc",
     "https://www.instagram.com/openmnc"

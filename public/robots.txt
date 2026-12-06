@@ -1,37 +1,31 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
-Disallow: /careers/track
 Disallow: /api/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin/
-Disallow: /careers/track
 Disallow: /api/
 
 User-agent: GPTBot
 Allow: /
 Disallow: /admin/
-Disallow: /careers/track
 Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /admin/
-Disallow: /careers/track
 Disallow: /api/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /admin/
-Disallow: /careers/track
 Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin/
-Disallow: /careers/track
 Disallow: /api/
 
 Sitemap: https://openmnc.com/sitemap.xml
