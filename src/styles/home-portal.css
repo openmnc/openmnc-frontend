@@ -98,7 +98,7 @@ html[data-theme='light'] .premium-site :is(.pt-hero, .pt-section) {
 .premium-site .pt-step { font: italic 400 30px/1 var(--pt-serif); color: var(--pt-sand); text-transform: none; letter-spacing: 0 !important; }
 .premium-site .pt-group h3 { font: 400 25px/1.2 var(--pt-serif); color: var(--pt-ink); margin: 0 0 10px; letter-spacing: -.01em !important; }
 .premium-site .pt-group-line { font: 400 14.5px/1.65 var(--pt-sans); color: var(--pt-ink-2); margin: 0 0 18px; }
-.premium-site .pt-group-links { list-style: none; margin: auto 0 0; padding: 0; border-top: 1px solid var(--pt-rule); }
+.premium-site .pt-group-links { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--pt-rule); }
 .premium-site .pt-group-links li + li { border-top: 1px solid var(--pt-rule); }
 .premium-site .pt-group-links a { display: grid; grid-template-columns: minmax(0, 1fr) 16px; gap: 12px; align-items: center; padding: 13px 6px; margin: 0 -6px; color: var(--pt-ink); border-radius: 4px; transition: background .2s; }
 .premium-site .pt-group-links strong { display: block; font: 500 15px/1.35 var(--pt-sans); color: var(--pt-ink); }

@@ -443,3 +443,7 @@ html[data-theme='light'] .nav-mega-aside .nav-mega-title { color: #8a5d2a; }
 html[data-theme='light'] .nav-mega-copy { color: #4c4538; }
 html[data-theme='light'] .nav-mega-cta { background: #8a5d2a; color: #fffaf0; }
 html[data-theme='light'] .nav-mega-cta:hover { background: #6f4a1f; color: #fffaf0; }
+
+/* Mega menu stays fully opaque so hero text never shows through it */
+.nav-panel.nav-mega, .premium-site .nav-panel.nav-mega { background: #111017; }
+html[data-theme='light'] .nav-panel.nav-mega, html[data-theme='light'] .premium-site .nav-panel.nav-mega { background: #fffdf9; }
