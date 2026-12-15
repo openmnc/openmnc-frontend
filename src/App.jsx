@@ -6,6 +6,8 @@ import { HelmetProvider } from 'react-helmet-async'
 import { AuthProvider } from './context/AuthContext.jsx'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
+import PageAmbience from './motion/PageAmbience.jsx'
+import InteractiveSurfaces from './motion/InteractiveSurfaces.jsx'
 
 // Lazy-loaded public views for minimal bundle size & zero initial CLS
 const Home = lazy(() => import('./pages/Home.jsx'))
@@ -86,6 +88,7 @@ function PublicLayout({ children }) {
     <div className={`premium-site dark ${isHome ? 'premium-home' : 'premium-inner-page'} min-h-screen bg-canvas text-ink-primary flex flex-col w-full overflow-x-hidden`}>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Navbar />
+      <PageAmbience />
       <main id="main-content" tabIndex={-1} className="min-h-[70vh] flex-1 w-full overflow-x-hidden">{children}</main>
       <Footer />
     </div>
@@ -97,6 +100,7 @@ export default function App() {
     <HelmetProvider>
       <BrowserRouter>
         <RouteScroll />
+        <InteractiveSurfaces />
         <AuthProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>

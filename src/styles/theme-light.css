@@ -1,0 +1,224 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   OpenMNC light theme ("warm paper").
+   Dark stays the default and is untouched: every rule here is scoped to
+   html[data-theme="light"], which index.html sets before first paint, so the
+   dark site renders exactly as before. Same voice as dark: Newsreader serif,
+   DM Sans body, one sand accent, deepened so it reads on paper (AA contrast).
+   ─────────────────────────────────────────────────────────────────────────── */
+
+html[data-theme='light'] {
+  --lp-bg: #f6f2ea;
+  --lp-bg-2: #efe8dc;
+  --lp-surface: #fffdf9;
+  --lp-surface-2: #f8f3ea;
+  --lp-ink: #1b1812;
+  --lp-ink-2: #4c4538;
+  --lp-ink-3: #6b6253;
+  --lp-accent: #8a5d2a;
+  --lp-accent-2: #6f4a1f;
+  --lp-accent-soft: rgb(138 93 42 / 10%);
+  --lp-line: rgb(27 24 18 / 13%);
+  --lp-line-2: rgb(27 24 18 / 22%);
+  --lp-blue: #2f4f8f;
+  --lp-shadow: 0 1px 0 rgb(255 255 255 / 80%) inset, 0 14px 40px rgb(60 45 20 / 9%);
+  background: var(--lp-bg);
+  color-scheme: light;
+}
+
+/* Shared tokens used by navigation, engineering, growth, hub and job pages. */
+html[data-theme='light'] .premium-site,
+html[data-theme='light'] .premium-site.dark {
+  --text: var(--lp-ink);
+  --bg: var(--lp-bg);
+  --primary: var(--lp-accent);
+  --secondary: #ebe3d4;
+  --accent: var(--lp-accent);
+  --accent-glow: #b48a4a;
+  --ui-surface: var(--lp-surface);
+  --ui-muted: var(--lp-ink-2);
+  --ui-link: var(--lp-accent);
+  --ui-border: #ddd3c1;
+  --ui-on-primary: #fffaf0;
+  --ui-glass: rgb(255 253 249 / 94%);
+  --ui-shadow: rgb(60 45 20 / 12%);
+  --ui-highlight: rgb(255 255 255 / 75%);
+  --premium-bg: var(--lp-bg);
+  --premium-surface: var(--lp-surface);
+  --premium-line: var(--lp-line);
+  --premium-copy: var(--lp-ink-2);
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+}
+
+/* ─── Material overrides that premium-home.css hardcodes for dark ─── */
+html[data-theme='light'] .premium-site :is(main, footer, .bg-canvas) { background-color: var(--lp-bg); }
+html[data-theme='light'] .premium-site .bg-subtle { background-color: var(--lp-bg-2); }
+html[data-theme='light'] .premium-site .bg-surface { background: linear-gradient(135deg, var(--lp-surface), var(--lp-surface-2)); box-shadow: var(--lp-shadow); }
+html[data-theme='light'] .premium-site :is(.text-ink-primary, .type-h1, .type-h2, .type-h3) { color: var(--lp-ink); }
+html[data-theme='light'] .premium-site :is(.text-ink-secondary, .type-body, .type-lead) { color: var(--lp-ink-2); }
+html[data-theme='light'] .premium-site :is(.text-ink-muted, .type-meta) { color: var(--lp-ink-3); }
+html[data-theme='light'] .premium-site :is(.text-brand-primary, .type-eyebrow) { color: var(--lp-accent); }
+html[data-theme='light'] .premium-site .border-hairline { border-color: var(--lp-line); }
+html[data-theme='light'] .premium-site .bg-brand-primary { background-color: var(--lp-accent); }
+html[data-theme='light'] .premium-site :is(.bg-blue-50, .bg-amber-50, .bg-emerald-50, .bg-blue-100) { background-color: var(--lp-accent-soft); }
+html[data-theme='light'] .premium-site :is(.border-blue-200, .border-blue-100, .border-amber-200, .border-emerald-200) { border-color: rgb(138 93 42 / 26%); }
+html[data-theme='light'] .premium-site :is(.text-amber-700, .text-amber-600, .text-status-success, .text-indigo-500) { color: var(--lp-accent); }
+html[data-theme='light'] .premium-site footer { border-top-color: var(--lp-line); }
+html[data-theme='light'] .premium-site section[aria-label='OpenMNC by the numbers'] { background: var(--lp-bg-2); border-color: var(--lp-line); }
+html[data-theme='light'] .premium-site section[aria-label='Call to action'] { background: var(--lp-bg); }
+html[data-theme='light'] .premium-inner-page :is(.bg-white, .bg-slate-50, .bg-slate-100) { background-color: var(--lp-surface); }
+html[data-theme='light'] .premium-inner-page :is(.text-slate-900, .text-slate-800, .text-slate-700) { color: var(--lp-ink); }
+html[data-theme='light'] .premium-inner-page :is(.text-slate-600, .text-slate-500, .text-slate-400) { color: var(--lp-ink-2); }
+html[data-theme='light'] .premium-inner-page :is(.border-slate-100, .border-slate-200, .border-slate-300) { border-color: var(--lp-line); }
+html[data-theme='light'] .premium-inner-page :is(.text-blue-600, .text-blue-700, .text-indigo-600) { color: var(--lp-accent); }
+html[data-theme='light'] .premium-inner-page :is(.bg-blue-50, .bg-indigo-50, .bg-emerald-50, .bg-green-50, .bg-red-50) { background-color: var(--lp-bg-2); }
+html[data-theme='light'] .premium-inner-page :is(.text-emerald-600, .text-green-600) { color: #1f7a50; }
+html[data-theme='light'] .premium-inner-page :is(.text-red-500, .text-red-600) { color: #b3263a; }
+html[data-theme='light'] .premium-site :is(.text-emerald-800, .text-emerald-700, .text-green-700) { color: #1d6b47; }
+html[data-theme='light'] .premium-inner-page :is(.rounded-card, .rounded-2xl).bg-surface { border-color: var(--lp-line); }
+html[data-theme='light'] .premium-site :is(.glass-card, .glass-panel, .surface-solid, .surface-elevated, .glass-modal) {
+  background: linear-gradient(135deg, var(--lp-surface), var(--lp-surface-2));
+  border-color: var(--lp-line);
+  color: var(--lp-ink);
+  box-shadow: var(--lp-shadow);
+}
+html[data-theme='light'] .premium-site :is(.liquid-glass, .liquid-glass-subtle, .liquid-glass-interactive) { background: rgb(255 253 249 / 92%); border-color: var(--lp-line); }
+html[data-theme='light'] .premium-site :is(.premium-eyebrow, .hero-assurances) { color: var(--lp-ink-3); }
+html[data-theme='light'] .premium-site .premium-text-link { color: var(--lp-ink); }
+html[data-theme='light'] .premium-site .premium-button { color: #fffaf0; background: linear-gradient(135deg, #9a6a32, #7a5222); border-color: #7a5222; box-shadow: 0 8px 26px rgb(138 93 42 / 24%), inset 0 1px 0 rgb(255 255 255 / 25%); }
+html[data-theme='light'] .premium-site :is(a, button):focus-visible { outline-color: var(--lp-accent); }
+
+/* Legacy light utility colours that some sections still use */
+html[data-theme='light'] .premium-site :is(.text-white\/80, .text-white\/70, .text-white\/60) { color: var(--lp-ink-2); }
+
+/* ─── Forms: typed text, caret, placeholder and autofill always readable ─── */
+html[data-theme='light'] .premium-site :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), textarea, select),
+html[data-theme='light'] .premium-site .input-field {
+  background: var(--lp-surface);
+  color: var(--lp-ink);
+  -webkit-text-fill-color: var(--lp-ink);
+  caret-color: var(--lp-accent);
+  border: 1px solid #cdbfa7;
+  color-scheme: light;
+}
+html[data-theme='light'] .premium-site :is(input, textarea)::placeholder { color: #7d7466; -webkit-text-fill-color: #7d7466; opacity: 1; }
+html[data-theme='light'] .premium-site :is(input, textarea, select):focus { outline: 2px solid var(--lp-accent); outline-offset: 2px; border-color: var(--lp-accent); }
+html[data-theme='light'] .premium-site select option { background: var(--lp-surface); color: var(--lp-ink); }
+html[data-theme='light'] .premium-site :is(input, textarea, select):-webkit-autofill {
+  -webkit-text-fill-color: var(--lp-ink);
+  box-shadow: 0 0 0 1000px #fbf4e6 inset;
+  caret-color: var(--lp-accent);
+}
+
+/* ─── Navigation ─── */
+html[data-theme='light'] .site-header :is(a, button):focus-visible { outline-color: var(--lp-accent); }
+html[data-theme='light'] .premium-site .nav-shell,
+html[data-theme='light'] .nav-shell {
+  background: rgb(255 253 249 / 86%);
+  border-color: var(--lp-line);
+  box-shadow: 0 14px 40px rgb(60 45 20 / 10%);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+html[data-theme='light'] .nav-brand { color: var(--lp-ink); }
+html[data-theme='light'] .nav-brand > span > span { color: var(--lp-accent); }
+html[data-theme='light'] .nav-link { color: var(--lp-ink-2); }
+html[data-theme='light'] .nav-link:hover { color: var(--lp-ink); background: rgb(27 24 18 / 5%); }
+html[data-theme='light'] :is(.nav-link.is-active, .nav-link[aria-expanded='true']) { color: var(--lp-accent-2); background: var(--lp-accent-soft); border-color: rgb(138 93 42 / 28%); }
+html[data-theme='light'] :is(.nav-cta, .nav-mobile-cta) { background: var(--lp-ink); color: #fbf6ec; border-color: var(--lp-ink); }
+html[data-theme='light'] .nav-cta:hover { background: #2c271e; }
+html[data-theme='light'] .premium-site .nav-panel,
+html[data-theme='light'] .nav-panel { background: var(--lp-surface); border-color: var(--lp-line); box-shadow: 0 24px 60px rgb(60 45 20 / 16%); }
+html[data-theme='light'] .nav-service-item:hover { background: rgb(27 24 18 / 4%); }
+html[data-theme='light'] .nav-service-item.is-current { background: var(--lp-accent-soft); border-color: rgb(138 93 42 / 30%); }
+html[data-theme='light'] .nav-service-title { color: var(--lp-ink); }
+html[data-theme='light'] .nav-service-desc { color: var(--lp-ink-3); }
+html[data-theme='light'] .nav-service-badge { border-color: rgb(138 93 42 / 35%); color: var(--lp-accent); }
+html[data-theme='light'] .nav-menu-footer { border-top-color: var(--lp-line); }
+html[data-theme='light'] .nav-all-link { color: var(--lp-accent); }
+html[data-theme='light'] .nav-toggle { border-color: var(--lp-line-2); color: var(--lp-ink); }
+@media (max-width: 1023px) {
+  html[data-theme='light'] .nav-mobile { background: var(--lp-surface); border-color: var(--lp-line); }
+  html[data-theme='light'] .nav-mobile-backdrop { background: rgb(27 24 18 / 28%); }
+  html[data-theme='light'] :is(.nav-mobile-group, .nav-mobile-link) { border-bottom-color: var(--lp-line); }
+  html[data-theme='light'] :is(.nav-mobile-heading, .nav-mobile-link) { color: var(--lp-ink); }
+}
+
+/* ─── Homepage editorial hero and solutions ─── */
+html[data-theme='light'] .premium-site :is(.ed-hero, .ed-solutions) {
+  --ed-bg: var(--lp-bg);
+  --ed-ink: var(--lp-ink);
+  --ed-ink-2: var(--lp-ink-2);
+  --ed-ink-3: var(--lp-ink-3);
+  --ed-rule: var(--lp-line);
+  --ed-sand: var(--lp-accent);
+}
+html[data-theme='light'] .premium-site .ed-button { color: #fffaf0; }
+html[data-theme='light'] .premium-site .ed-button:hover { background: var(--lp-accent-2); color: #fffaf0; }
+html[data-theme='light'] .premium-site :is(.ed-index li a:hover, .premium-solution-card:hover) { background: rgb(27 24 18 / 4%); }
+
+/* ─── Journal (blog list and articles) ─── */
+html[data-theme='light'] .premium-site .journal {
+  --j-paper: var(--lp-bg);
+  --j-paper-2: var(--lp-bg-2);
+  --j-card: var(--lp-surface);
+  --j-ink: var(--lp-ink);
+  --j-ink-2: var(--lp-ink-2);
+  --j-ink-3: var(--lp-ink-3);
+  --j-rule: #ddd3c1;
+  --j-accent: var(--lp-accent);
+  --j-accent-ink: var(--lp-accent-2);
+}
+html[data-theme='light'] .premium-site .journal ::selection { background: #ead6ac; color: var(--lp-ink); }
+html[data-theme='light'] .premium-site .journal :is(.j-btn, .j-close .j-btn) { color: #fffaf0; }
+html[data-theme='light'] .premium-site .journal :is(.j-btn:hover, .j-close .j-btn:hover) { background: var(--lp-accent-2); border-color: var(--lp-accent-2); color: #fffaf0; }
+html[data-theme='light'] .premium-site .journal .j-btn.ghost { color: var(--lp-ink); background: transparent; border-color: var(--lp-line-2); }
+html[data-theme='light'] .premium-site .journal .j-btn.ghost:hover { background: rgb(27 24 18 / 5%); }
+html[data-theme='light'] .premium-site .journal .j-prose { color: #2b261e; }
+html[data-theme='light'] .premium-site .journal .j-prose a { text-decoration-color: #c4a676; }
+html[data-theme='light'] .premium-site .journal .j-prose code { color: #6f4a1f; }
+html[data-theme='light'] .premium-site .journal .j-prose pre { background: #1b1812; color: #efe8dc; border-color: #1b1812; }
+
+/* ─── Direct platform (custom web app development) ─── */
+html[data-theme='light'] .direct-platform-page { background: radial-gradient(ellipse at 90% 5%, rgb(138 93 42 / 12%), transparent 35%), var(--lp-bg); color: var(--lp-ink); }
+html[data-theme='light'] .direct-platform-hero h1 span { color: var(--lp-accent); }
+html[data-theme='light'] .direct-platform-hero .eng-hero-copy > p:not(.premium-eyebrow) { color: var(--lp-ink-2); }
+html[data-theme='light'] .direct-art-hint { color: var(--lp-ink-3); }
+html[data-theme='light'] .direct-capability-card { background: linear-gradient(135deg, var(--lp-surface), var(--lp-surface-2)); border-color: var(--lp-line); box-shadow: var(--lp-shadow); }
+html[data-theme='light'] .direct-capability-card:hover { border-color: rgb(138 93 42 / 40%); }
+html[data-theme='light'] .direct-capability-card > span { color: var(--lp-accent); }
+html[data-theme='light'] .direct-capability-card p { color: var(--lp-ink-2); }
+html[data-theme='light'] .direct-route-links a { color: var(--lp-accent-2); border-color: rgb(138 93 42 / 30%); }
+html[data-theme='light'] .direct-platform-page .bg-surface { background: linear-gradient(130deg, var(--lp-surface), var(--lp-surface-2)); border-color: var(--lp-line); }
+html[data-theme='light'] .direct-platform-page .bg-subtle { background-color: var(--lp-bg-2); }
+
+/* ─── Engineering and growth pages: 3D art sits on a dark "stage" so its glow reads on paper ─── */
+html[data-theme='light'] .eng-page {
+  background:
+    radial-gradient(ellipse 65% 42% at 82% 8%, rgb(180 138 74 / 16%), transparent 62%),
+    radial-gradient(ellipse 50% 36% at 14% 38%, rgb(47 79 143 / 7%), transparent 64%),
+    var(--lp-bg);
+}
+html[data-theme='light'] :is(.eng-hero-visual, .eng-stage-box, .eng-vault-stage, .eng-orb-stage):has(canvas) {
+  background: radial-gradient(ellipse at 50% 40%, #1d1a24, #0d0c12 72%);
+  border-radius: 28px;
+  box-shadow: 0 30px 70px rgb(27 24 18 / 22%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  overflow: hidden;
+}
+html[data-theme='light'] .sg-page { background-image: radial-gradient(ellipse at 90% 5%, rgb(138 93 42 / 9%), transparent 35%); }
+html[data-theme='light'] .sg-plan-badge { background: var(--lp-ink); border-color: var(--lp-ink); color: #fbf6ec; }
+
+/* ─── Popups ─── */
+html[data-theme='light'] .premium-site :is(.bg-slate-900\/40, .bg-black\/60, .bg-black\/50) { background-color: rgb(27 24 18 / 32%); }
+
+/* Theme switch: a short cross-fade of colours only (never layout) */
+html.omc-theme-switching :is(body, .premium-site, .premium-site *, .site-header, .site-header *) {
+  transition: background-color .38s ease, color .38s ease, border-color .38s ease, fill .38s ease, stroke .38s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.omc-theme-switching :is(body, .premium-site, .premium-site *, .site-header, .site-header *) { transition: none !important; }
+}
+
+/* Homepage hero poster (shown before the 3D rings load, and for reduced motion) */
+html[data-theme='light'] .hero-poster g:first-child { stroke: #8a5d2a; }
+html[data-theme='light'] .hero-poster g:last-child { stroke: #2f4f8f; }

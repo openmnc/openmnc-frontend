@@ -1,0 +1,145 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Site-wide motion layer: particle fields behind inner-page heroes, a
+   cursor spotlight on cards, magnetic buttons, and the theme switch.
+   Everything here is decorative: aria-hidden, pointer-events none, no text
+   is hidden or delayed, so crawlers and screen readers see the same page.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Particle field host appended inside a page's first section */
+.omc-ambience {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity .9s ease;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 72%, transparent 100%);
+}
+.omc-ambience.is-ready { opacity: 1; }
+.omc-ambience .omc-particles { position: absolute; inset: 0; display: block; }
+.omc-ambience-host { position: relative; isolation: isolate; }
+/* z-index -1 inside an isolated host paints above the section background and
+   below its text, so the page layout is never touched. */
+.omc-ambience { z-index: -1; }
+
+/* Light wash so dense particles never sit right behind body copy on small screens */
+@media (max-width: 899px) {
+  .omc-ambience { -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 70%) 45%, transparent 92%); mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 70%) 45%, transparent 92%); }
+}
+
+/* Cursor spotlight on cards: a soft sand glow that follows the pointer */
+.omc-spot-host { isolation: isolate; }
+.omc-spot-static { position: relative; }
+.omc-spot-host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .35s ease;
+  background:
+    radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(230 207 159 / 13%), transparent 42%),
+    radial-gradient(160px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(191 214 255 / 8%), transparent 60%);
+  z-index: -1;
+}
+.omc-spot-host.is-lit::after { opacity: 1; }
+.omc-spot-host::before {
+  /* hairline that lights up along the edge nearest the pointer */
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .35s ease;
+  background: radial-gradient(260px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(230 207 159 / 55%), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+.omc-spot-host.is-lit::before { opacity: 1; }
+html[data-theme='light'] .omc-spot-host::after {
+  background:
+    radial-gradient(420px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(180 138 74 / 12%), transparent 42%),
+    radial-gradient(160px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(47 79 143 / 6%), transparent 60%);
+}
+html[data-theme='light'] .omc-spot-host::before {
+  background: radial-gradient(260px circle at var(--spot-x, 50%) var(--spot-y, 50%), rgb(138 93 42 / 50%), transparent 60%);
+}
+
+/* Magnetic buttons: pulled a few pixels toward the cursor */
+.omc-magnet { translate: var(--mag-x, 0) var(--mag-y, 0); transition: translate .35s cubic-bezier(.2, .8, .2, 1); }
+.omc-magnet.is-pulled { transition: translate .08s linear; }
+
+/* Click ripple on buttons */
+.omc-ripple-clip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+.omc-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgb(255 255 255 / 45%), rgb(255 255 255 / 0) 70%);
+  animation: omc-ripple .65s ease-out forwards;
+}
+@keyframes omc-ripple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+/* Theme switch in the header */
+.nav-theme {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: 1px solid rgb(241 236 226 / 18%);
+  background: transparent;
+  color: #e6cf9f;
+  transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+.nav-theme:hover { background: rgb(241 236 226 / 7%); border-color: rgb(230 207 159 / 45%); }
+.nav-theme-icon { display: inline-flex; animation: omc-spin-in .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes omc-spin-in { from { transform: rotate(-90deg) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+html[data-theme='light'] .nav-theme { color: #8a5d2a; border-color: rgb(27 24 18 / 18%); }
+html[data-theme='light'] .nav-theme:hover { background: rgb(27 24 18 / 5%); border-color: rgb(138 93 42 / 40%); }
+@media (max-width: 1023px) { .nav-theme { width: 38px; height: 38px; } }
+@media (max-width: 389px) { .nav-theme { width: 36px; height: 36px; } }
+
+/* Dark theme: typed text, caret and browser autofill stay readable */
+.premium-site :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), textarea, select) { -webkit-text-fill-color: currentColor; caret-color: #e6cf9f; }
+.premium-site select option { background: #121218; color: #f1ece2; }
+.premium-site :is(input, textarea, select):-webkit-autofill,
+.premium-site :is(input, textarea, select):-webkit-autofill:hover,
+.premium-site :is(input, textarea, select):-webkit-autofill:focus {
+  -webkit-text-fill-color: #f1ece2;
+  box-shadow: 0 0 0 1000px #16151c inset;
+  caret-color: #e6cf9f;
+  transition: background-color 9999s ease-out 0s;
+}
+.premium-site :is(input, textarea)::placeholder { -webkit-text-fill-color: #8f887c; opacity: 1; }
+.premium-site :is(input, textarea)[aria-invalid='true'] { border-color: #ff8a9a; }
+html[data-theme='light'] .premium-site :is(input, textarea)[aria-invalid='true'] { border-color: #b3263a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .omc-magnet { translate: none !important; }
+  .omc-ripple { display: none; }
+  .omc-ambience { transition: none; }
+}
+
+/* Particle text (404 page, admin sign-in) */
+.omc-particle-text { position: relative; width: 100%; height: 100%; min-height: 260px; touch-action: pan-y; cursor: crosshair; }
+.omc-particle-text .omc-particles { position: absolute; inset: 0; display: block; }
+.premium-site .omc-404-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.omc-404-art { position: relative; height: clamp(260px, 36vw, 440px); }
+.omc-404-hint { position: absolute; left: 0; right: 0; bottom: -6px; text-align: center; font: 500 12px/1.4 'DM Sans', system-ui, sans-serif; letter-spacing: .08em; color: var(--ed-ink-3, #968f82); }
+@media (max-width: 899px) {
+  .premium-site .omc-404-inner { grid-template-columns: minmax(0, 1fr); }
+  .omc-404-art { order: -1; height: 220px; }
+  .omc-404-hint { display: none; }
+}
+@media (hover: none) { .omc-404-hint { display: none; } }

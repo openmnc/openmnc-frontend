@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react'
+import { useTheme } from '../theme/useTheme.js'
 import { PRIMARY_SERVICES, ENGINEERING_PILLARS } from './navigation/navigationData.js'
 import '../styles/navigation.css'
 
@@ -13,6 +14,7 @@ const SERVICES_MENU = [...PRIMARY_SERVICES, ...ENGINEERING_PILLARS]
 
 export default function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false)
+  const { isLight, toggle: toggleTheme } = useTheme()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileServicesOpen, setMobileServicesOpen] = useState(true)
 
@@ -243,6 +245,17 @@ export default function Navbar() {
         </div>
 
         <div className="nav-actions">
+          <button
+            type="button"
+            className="nav-theme"
+            onClick={toggleTheme}
+            aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+            title={isLight ? 'Dark theme' : 'Light theme'}
+          >
+            <span className="nav-theme-icon" aria-hidden="true">
+              {isLight ? <Moon size={17} /> : <Sun size={17} />}
+            </span>
+          </button>
           <Link className="nav-cta" to="/contact">
             Book Discovery Call
           </Link>

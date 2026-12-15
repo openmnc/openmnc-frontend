@@ -8,7 +8,7 @@
 
 import {
   WebGLRenderer, Scene, PerspectiveCamera, BufferGeometry, BufferAttribute,
-  Points, ShaderMaterial, AdditiveBlending, Matrix3, Euler, Matrix4, Vector2, Color,
+  Points, ShaderMaterial, AdditiveBlending, NormalBlending, Matrix3, Euler, Matrix4, Vector2, Color,
 } from 'three'
 
 const VERT = /* glsl */ `
@@ -138,6 +138,18 @@ export function mountHeroScene(container, { particles = 9000, dprCap = 1.5 } = {
   points.frustumCulled = false
   scene.add(points)
 
+  // Light theme: additive glow disappears on paper, so the rings switch to normal
+  // blending with deeper sand and ink-blue. Dark keeps the original look exactly.
+  const applyTheme = () => {
+    const light = document.documentElement.dataset.theme === 'light'
+    material.blending = light ? NormalBlending : AdditiveBlending
+    material.uniforms.uColorA.value.set(light ? '#8a5d2a' : '#e6cf9f')
+    material.uniforms.uColorB.value.set(light ? '#2f4f8f' : '#bfd6ff')
+    material.needsUpdate = true
+  }
+  applyTheme()
+  window.addEventListener('omc-theme', applyTheme)
+
   const euler = new Euler(0.35, 0, 0.12)
   const m4 = new Matrix4()
   const pointer = { x: 9, y: 9, active: false }
@@ -219,6 +231,7 @@ export function mountHeroScene(container, { particles = 9000, dprCap = 1.5 } = {
       if (raf) cancelAnimationFrame(raf)
       ro.disconnect(); io.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('omc-theme', applyTheme)
       container.removeEventListener('pointermove', setPointer)
       container.removeEventListener('pointerdown', setPointer)
       container.removeEventListener('pointerleave', clearPointer)
