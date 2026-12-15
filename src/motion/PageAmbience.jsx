@@ -31,6 +31,9 @@ function findHero(main) {
     const rect = el.getBoundingClientRect()
     if (rect.height >= 260 && rect.width >= 300) return el
   }
+  // Pages built as one article (legal pages) still get a quiet field.
+  const article = main.querySelector(':scope > article')
+  if (article && !article.closest('.omc-no-ambience')) return article
   return null
 }
 
