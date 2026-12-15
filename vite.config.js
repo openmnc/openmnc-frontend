@@ -24,9 +24,14 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
-        manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
-          vendor: ['react', 'react-dom', 'react-router-dom', 'framer-motion'],
+        // Match package folders only, so Vite's own helpers (module preload,
+        // CommonJS interop) stay in the entry chunk. With the object form they
+        // landed in the three.js chunk, which made every page download it.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (/[\\/]node_modules[\\/](three|@react-three)[\\/]/.test(id)) return 'three'
+          if (/[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|@remix-run|scheduler|framer-motion)[\\/]/.test(id)) return 'vendor'
+          return undefined
         },
       },
     },
