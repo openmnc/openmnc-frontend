@@ -18,11 +18,11 @@ function makeShape(variant) {
   return new THREE.BoxGeometry(1.9, variant === 'broadcast' ? 1.5 : 1.9, 1.5, 8, 8, 8)
 }
 const profiles = {
-  play: { speed: .24, tilt: .12, color: '#9da6ff', mode: 0 },
-  signal: { speed: .38, tilt: .35, color: '#91d9ff', mode: 1 },
-  funnel: { speed: .32, tilt: -.12, color: '#b5a2ff', mode: 2 },
-  broadcast: { speed: .2, tilt: .08, color: '#8edeea', mode: 3 },
-  orb: { speed: .18, tilt: .18, color: '#b6adff', mode: 4 },
+  play: { speed: .24, tilt: .12, color: '#d9b77a', mode: 0 },
+  signal: { speed: .38, tilt: .35, color: '#e6cf9f', mode: 1 },
+  funnel: { speed: .32, tilt: -.12, color: '#c9a96a', mode: 2 },
+  broadcast: { speed: .2, tilt: .08, color: '#e8d4a8', mode: 3 },
+  orb: { speed: .18, tilt: .18, color: '#d2b07a', mode: 4 },
 }
 
 // Independent ambient paths remain alive even while the sculpture is fully reformed.
@@ -88,7 +88,7 @@ function MovingAccents({ variant }) {
   })
   return <group ref={ref}>{[0,1,2].map(i => <mesh key={i} position={variant === 'funnel' ? [0,(i-1)*.65,0] : [0,0,0]} rotation={[.9,i*.7,.3]}>
     {variant === 'signal' ? <boxGeometry args={[.16,.16,.16]} /> : <torusGeometry args={[variant === 'funnel' ? .6+i*.36 : variant === 'broadcast' ? 1.15 : 1.6+i*.14, .012, 8, 90]} />}
-    <meshBasicMaterial color={i%2 ? '#a38cff' : '#8be8ff'} transparent opacity={.55} />
+    <meshBasicMaterial color={i%2 ? '#c9a96a' : '#f0dcb0'} transparent opacity={.55} />
   </mesh>)}</group>
 }
 
@@ -138,13 +138,13 @@ function Morph({ variant, active }) {
     gl.domElement.dataset.dispersion = disperse.toFixed(3)
   })
   return <><Atmosphere mode={profile.mode} /><MovingAccents variant={variant} /><group ref={group}>
-    <mesh geometry={geometry} onAfterRender={renderer => { renderer.domElement.dataset.sceneReady = 'true' }}><meshPhysicalMaterial ref={glass} color={profile.color} metalness={.35} roughness={.13} clearcoat={1} transparent opacity={1} emissive="#504488" emissiveIntensity={.4} side={THREE.DoubleSide} /></mesh>
-    <lineSegments geometry={edges}><lineBasicMaterial ref={outline} color="#b6edff" transparent opacity={.75} /></lineSegments>
+    <mesh geometry={geometry} onAfterRender={renderer => { renderer.domElement.dataset.sceneReady = 'true' }}><meshPhysicalMaterial ref={glass} color={profile.color} metalness={.35} roughness={.13} clearcoat={1} transparent opacity={1} emissive="#4a3520" emissiveIntensity={.4} side={THREE.DoubleSide} /></mesh>
+    <lineSegments geometry={edges}><lineBasicMaterial ref={outline} color="#f0dcb0" transparent opacity={.75} /></lineSegments>
     <points geometry={particles}><shaderMaterial transparent depthWrite={false} blending={THREE.AdditiveBlending} uniforms={uniforms}
       vertexShader={`attribute vec3 aNormal; attribute float aRandom; uniform float uDisperse; uniform float uTurbulence; uniform float uTime; varying float vRandom;
       void main(){vRandom=aRandom; float seed=aRandom*60.; vec3 flow=vec3(sin(seed+uTime),cos(seed*.7+uTime),sin(seed*.3-uTime)); vec3 p=position+aNormal*(.025+.018*sin(seed+uTime*2.))+uDisperse*(aNormal*(.4+aRandom*1.8)+flow*.4*uTurbulence+vec3(aRandom*.6,0.,0.)); vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv;gl_PointSize=clamp((10.+aRandom*12.)/-mv.z,1.,5.);}`}
       fragmentShader={`varying float vRandom; void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(mix(vec3(.35,.88,1.),vec3(.72,.52,1.),vRandom),smoothstep(.5,.1,d)*.85);}`} /></points>
-    {variant === 'broadcast' && <mesh position={[0,0,.88]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.55,.55,.5,40]} /><meshPhysicalMaterial color="#a7daff" metalness={.7} roughness={.15} /></mesh>}
+    {variant === 'broadcast' && <mesh position={[0,0,.88]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.55,.55,.5,40]} /><meshPhysicalMaterial color="#e6cf9f" metalness={.7} roughness={.15} /></mesh>}
   </group></>
 }
 export default function SettleParticleMorph(props) {
