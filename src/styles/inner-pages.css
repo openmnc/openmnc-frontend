@@ -106,3 +106,29 @@ html[data-theme='light'] .premium-site { --omc-accent: 138 93 42; --omc-accent-s
 /* A field with an error message right after it gets a red edge */
 .premium-site :is(input, textarea, select):has(+ :is(p, span)[class*='text-red']) { border-color: #ff8a9a; }
 html[data-theme='light'] .premium-site :is(input, textarea, select):has(+ :is(p, span)[class*='text-red']) { border-color: #b3263a; }
+
+/* Social growth + services hub: the violet accents join the sand system.
+   The hero 3D art keeps its own colours. */
+.premium-site .sg-button.sg-primary {
+  background: linear-gradient(130deg, #f0dcb0, #c9a96a);
+  color: #17130d;
+  border-color: #e6cf9f;
+  box-shadow: 0 0 26px rgb(230 207 159 / 28%), inset 0 1px 2px rgb(255 255 255 / 55%);
+}
+.premium-site .sg-button.sg-primary svg { color: currentColor; }
+.premium-site :is(.sg-pill > span, .sg-live-dot) { box-shadow: 0 0 10px rgb(230 207 159 / 70%); }
+.premium-site .sg-steps::before { background: linear-gradient(#e6cf9f, rgb(201 169 106 / 25%)); box-shadow: 0 0 10px rgb(230 207 159 / 45%); }
+.premium-site .sg-steps li::before { box-shadow: 0 0 14px rgb(230 207 159 / 60%); }
+.premium-site .sg-plan-badge { background: #2a2418; border-color: #c9a96a; color: #f1ece2; }
+.premium-site .sg-visual-glow { background: radial-gradient(ellipse, rgb(230 207 159 / 14%), transparent 70%); }
+
+html[data-theme='light'] .premium-site .sg-button.sg-primary {
+  background: linear-gradient(130deg, #8a5d2a, #6f4a1f);
+  color: #fffaf0;
+  border-color: #6f4a1f;
+  box-shadow: 0 10px 24px rgb(111 74 31 / 22%), inset 0 1px 1px rgb(255 255 255 / 25%);
+}
+html[data-theme='light'] .premium-site :is(.sg-pill > span, .sg-live-dot) { box-shadow: 0 0 8px rgb(138 93 42 / 45%); }
+html[data-theme='light'] .premium-site .sg-steps::before { background: linear-gradient(#8a5d2a, rgb(138 93 42 / 15%)); box-shadow: none; }
+html[data-theme='light'] .premium-site .sg-steps li::before { box-shadow: 0 0 10px rgb(138 93 42 / 35%); }
+html[data-theme='light'] .premium-site .sg-visual-glow { background: radial-gradient(ellipse, rgb(138 93 42 / 10%), transparent 70%); }

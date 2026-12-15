@@ -65,7 +65,7 @@ export default function PageAmbience() {
       observer?.disconnect()
       const cfg = configFor(pathname)
       // A section that already draws its own 3D art gets a quieter, full-bleed field.
-      const hasArt = !!hero.querySelector('canvas')
+      const hasArt = !!hero.querySelector('canvas, .sg-visual, .sg-art, figure svg, [class*="-stage"], [class*="hero-visual"]')
       let options = hasArt ? { shape: 'constellation', anchor: 'full', seed: cfg.seed, density: 0.35, opacity: 0.5 } : cfg
       // A centered headline gets the shape framed at the edge, never behind the words.
       const h1 = hero.querySelector('h1')
