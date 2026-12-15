@@ -1,0 +1,62 @@
+/* Admin console: warm sand palette, human typography and particle backdrops.
+   Loaded after admin-workspace.css; changes colours and depth only, never layout of records. */
+
+/* Backdrops */
+.omc-admin-backdrop { position: absolute; pointer-events: none; opacity: 0; transition: opacity 900ms ease; z-index: 0; }
+.omc-admin-backdrop.is-ready { opacity: 1; }
+.omc-admin-backdrop canvas { display: block; }
+.omc-admin-backdrop--login { position: fixed; inset: 0; }
+.premium-admin.admin-login { position: relative; isolation: isolate; overflow: hidden; }
+:where(.premium-admin.admin-login) > :where(:not(.omc-admin-backdrop)) { position: relative; z-index: 1; }
+.omc-admin-backdrop--header { top: 0; left: 0; right: 0; height: 300px;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+.premium-admin .workspace-content { position: relative; isolation: isolate; }
+/* :where keeps this at zero specificity so a fixed modal keeps its own position */
+:where(.premium-admin .workspace-content) > :where(:not(.omc-admin-backdrop)) { position: relative; z-index: 1; }
+
+/* Typography: the same editorial voice as the public site */
+.premium-admin :is(.workspace-heading h1, .admin-login h1) {
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif !important;
+  font-weight: 500; letter-spacing: -0.02em; text-wrap: balance;
+}
+.premium-admin .admin-login h1, .premium-admin.admin-login h1 { font-size: 30px; }
+.premium-admin.admin-login h1 { font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif !important; font-weight: 500; font-size: 30px; letter-spacing: -0.02em; }
+
+/* Sign-in card: glass over the particles */
+.premium-admin.admin-login .liquid-glass {
+  background: color-mix(in srgb, var(--ui-surface) 84%, transparent) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+}
+
+/* Leftover Apple-blue and violet utilities join the accent */
+.premium-admin [class*="focus:border-[#2997ff]"]:focus { border-color: var(--ui-link) !important; }
+.premium-admin [class*="hover:bg-[#0071e3]"]:hover { filter: brightness(1.06); }
+.premium-admin [class~="border-[#2997ff]"] { border-color: var(--ui-link) !important; }
+.premium-admin :is(.text-purple-300, .text-violet-300, .text-violet-200) { color: var(--ui-link) !important; }
+.premium-admin :is(.bg-purple-500\/10, .bg-violet-400\/5) { background: color-mix(in srgb, var(--accent-glow, #e6cf9f) 10%, transparent) !important; }
+.premium-admin :is(.border-violet-300\/20, .border-purple-500\/20) { border-color: color-mix(in srgb, var(--accent-glow, #e6cf9f) 28%, transparent) !important; }
+.premium-admin.dark { --accent-glow: #e6cf9f; --accent: #e6cf9f; }
+
+/* Segmented control and quiet buttons that used white overlays */
+.premium-admin.admin-light :is(.bg-white\/15, .bg-white\/10) { background: color-mix(in srgb, var(--ui-link) 12%, transparent) !important; }
+.premium-admin.admin-light :is(.border-white\/8, .border-white\/10, .border-white\/15, .border-white\/6) { border-color: var(--ui-border) !important; }
+.premium-admin.admin-light .hover\:text-white:hover { color: var(--text) !important; }
+
+/* Cards and metrics get a soft lift on hover */
+.premium-admin :is(.workspace-metric, .workspace-surface) { transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .premium-admin .workspace-metric:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ui-link) 45%, var(--ui-border)) !important; box-shadow: 0 14px 36px var(--ui-shadow); }
+}
+
+/* Primary actions: sand in dark, deep brown in light */
+.premium-admin.dark :is(.workspace-primary, button[type=submit]) { background: linear-gradient(130deg, #f0dcb0, #c9a96a) !important; border-color: #e6cf9f !important; color: #17130d !important; }
+.premium-admin.admin-light :is(.workspace-primary, button[type=submit]) { background: linear-gradient(130deg, #8a5d2a, #6f4a1f) !important; border-color: #6f4a1f !important; }
+
+/* Typed text, carets and focus stay visible in both themes */
+.premium-admin :is(input, textarea, select):not([type=checkbox]):not([type=radio]):not([type=file]) { -webkit-text-fill-color: currentColor; caret-color: var(--ui-link); }
+.premium-admin :is(input, textarea, select):focus { border-color: var(--ui-link) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-link) 22%, transparent) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .omc-admin-backdrop { transition: none; }
+  .premium-admin :is(.workspace-metric, .workspace-surface) { transition: none; }
+}

@@ -487,6 +487,11 @@ export function mountParticleField(host, options = {}) {
     pause() { visible = false; if (raf) { cancelAnimationFrame(raf); raf = 0 } },
     resume() { visible = true; start() },
     ripple(x, y) { waves.push({ x, y, r: 0, life: 1 }); start() },
+    setTheme(next) {
+      theme = next === 'light' ? 'light' : 'dark'
+      palette = PALETTES[theme]
+      if (!animated) renderStill()
+    },
     dispose() {
       disposed = true
       if (raf) cancelAnimationFrame(raf)

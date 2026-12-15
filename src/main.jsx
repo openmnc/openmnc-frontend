@@ -19,6 +19,7 @@ import './styles/home-editorial.css'
 import './styles/journal.css'
 
 import './styles/admin-workspace.css'
+import './styles/admin-theme.css'
 import './styles/responsive-fixes.css'
 import './styles/inner-pages.css'
 import './styles/theme-light.css'

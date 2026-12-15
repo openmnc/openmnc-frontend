@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuthContext } from '../../context/AuthContext.jsx'
 import apiClient from '../../api/client.js'
+import AdminBackdrop from '../../motion/AdminBackdrop.jsx'
 
 export default function AdminJoin() {
   const [searchParams] = useSearchParams()
@@ -119,7 +120,8 @@ export default function AdminJoin() {
   }
 
   return (
-    <div className="premium-admin dark min-h-screen bg-black flex items-center justify-center p-4">
+    <div className={`premium-admin admin-login ${localStorage.getItem('openmnc_admin_theme') === 'light' ? 'admin-light' : 'dark'} min-h-screen flex items-center justify-center p-4`}>
+      <AdminBackdrop variant="login" shape="rings" theme={localStorage.getItem('openmnc_admin_theme') === 'light' ? 'light' : 'dark'} />
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}

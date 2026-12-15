@@ -49,12 +49,12 @@
 .premium-site :is(.glass-card,.glass-panel,.surface-solid,.surface-elevated,.glass-modal) { background:linear-gradient(135deg,#17171d,#0e0e14); border-color:#f1ece230; color:#f1ece2; }
 .premium-site :is(.liquid-glass,.liquid-glass-subtle,.liquid-glass-interactive) { background:#15151be8; border-color:#f1ece230; }
 .premium-site :is(.text-emerald-800,.text-emerald-700,.text-green-700) { color:#99ddc0; }
-.premium-admin { --bg-canvas:#0b0b10; --text-primary:#ece8fa; min-height:100vh; background:#0b0b10; color:#ece8fa; font-family:var(--font-ui); }
+.premium-admin { --bg-canvas:#0b0b10; --text-primary:#f1ece2; min-height:100vh; background:#0b0b10; color:#f1ece2; font-family:var(--font-ui); }
 .premium-admin :is(.font-display,.font-heading,.font-sans,h1,h2,h3) { font-family:var(--font-ui); }
 .premium-admin main { background:transparent; }
 .premium-admin aside { background:linear-gradient(180deg,#14141b,#0b0b12); border-color:#f1ece224; }
 .premium-admin :is([class~="bg-[#161618]"],[class~="bg-[#111114]"],.glass-card) { background:linear-gradient(130deg,#17171d,#0e0e14); border:1px solid #f1ece22e; box-shadow:inset 0 1px 0 #ffffff09,0 10px 32px #00000020; }
-.premium-admin :is([class~="text-[#86868b]"],[class~="text-[#a1a1a6]"]) { color:#b4a9c8; }
+.premium-admin :is([class~="text-[#86868b]"],[class~="text-[#a1a1a6]"]) { color:#b9b2a5; }
 .premium-admin [class~="text-[#2997ff]"] { color:#e6cf9f; }
 .premium-admin [class~="bg-[#2997ff]"] { background:linear-gradient(135deg,#b98a45,#8a5d2a); }
 .premium-admin nav a { min-height:46px; }

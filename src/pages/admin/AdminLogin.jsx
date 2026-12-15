@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuthContext } from '../../context/AuthContext.jsx'
 import apiClient from '../../api/client.js'
+import AdminBackdrop from '../../motion/AdminBackdrop.jsx'
 
 export default function AdminLogin() {
   const { isAuthenticated, login, setManualToken } = useAuthContext()
@@ -233,6 +234,7 @@ export default function AdminLogin() {
 
   return (
     <div className={`premium-admin admin-login ${localStorage.getItem('openmnc_admin_theme') === 'light' ? 'admin-light' : 'dark'} min-h-screen flex items-center justify-center p-4`}>
+      <AdminBackdrop variant="login" theme={localStorage.getItem('openmnc_admin_theme') === 'light' ? 'light' : 'dark'} />
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
