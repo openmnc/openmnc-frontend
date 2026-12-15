@@ -43,12 +43,12 @@ function ArchitectureCubeMesh() {
   })
 
   const layers = [-0.65, 0, 0.65]
-  const layerColors = ['#5b4dff', '#6f7bff', '#7ee0ff']
+  const layerColors = ['#896528', '#ae8032', '#e6d0aa']
 
   return (
     <group ref={group} scale={0.94} onPointerOver={() => { hover.current = 1 }} onPointerOut={() => { hover.current = 0 }}>
       <lineSegments geometry={outerEdges}>
-        <lineBasicMaterial color="#7d72ff" transparent opacity={0.28} />
+        <lineBasicMaterial color="#aa7e31" transparent opacity={0.28} />
       </lineSegments>
 
       {layers.map((y, idx) => (
@@ -66,14 +66,14 @@ function ArchitectureCubeMesh() {
             />
           </mesh>
           <lineSegments geometry={cubeEdges}>
-            <lineBasicMaterial color={idx === 2 ? '#8be8ff' : '#a799ff'} transparent opacity={0.78} />
+            <lineBasicMaterial color={idx === 2 ? '#ebd8b9' : '#cc9f50'} transparent opacity={0.78} />
           </lineSegments>
         </group>
       ))}
 
       <mesh ref={core} position={[0, 0.72, 0]}>
         <octahedronGeometry args={[0.36, 0]} />
-        <meshStandardMaterial color="#a6f0ff" emissive="#6c63ff" emissiveIntensity={1.6} roughness={0.1} metalness={0.8} />
+        <meshStandardMaterial color="#f0e3cc" emissive="#9b732d" emissiveIntensity={1.6} roughness={0.1} metalness={0.8} />
       </mesh>
 
       <points geometry={particles}>
@@ -97,8 +97,8 @@ export function HeroArchitectureCanvas() {
       aria-hidden="true"
     >
       <ambientLight intensity={0.8} />
-      <pointLight position={[4, 5, 4]} intensity={2.4} color="#8b7dff" />
-      <pointLight position={[-4, -3, 3]} intensity={1.8} color="#58d6ff" />
+      <pointLight position={[4, 5, 4]} intensity={2.4} color="#b68735" />
+      <pointLight position={[-4, -3, 3]} intensity={1.8} color="#e0c494" />
       <SandMorph><ArchitectureCubeMesh /></SandMorph>
     </Canvas>
   )
@@ -133,11 +133,11 @@ function NodeGraphMesh({ activeStep = 0 }) {
       {/* Central Architecture Chip */}
       <mesh>
         <boxGeometry args={[0.92, 0.24, 0.92]} />
-        <meshStandardMaterial color="#6f63ff" emissive="#5d4eff" emissiveIntensity={1.2} transparent opacity={0.85} />
+        <meshStandardMaterial color="#9c732d" emissive="#8a6628" emissiveIntensity={1.2} transparent opacity={0.85} />
       </mesh>
       <mesh position={[0, 0.16, 0]}>
         <boxGeometry args={[0.52, 0.12, 0.52]} />
-        <meshStandardMaterial color="#9aeaff" emissive="#61d0ff" emissiveIntensity={1.4} />
+        <meshStandardMaterial color="#eddcc0" emissive="#dec08c" emissiveIntensity={1.4} />
       </mesh>
 
       {/* Database Cylinders */}
@@ -149,8 +149,8 @@ function NodeGraphMesh({ activeStep = 0 }) {
               <mesh key={dy} position={[0, dy, 0]}>
                 <cylinderGeometry args={[0.42, 0.42, 0.14, 24]} />
                 <meshStandardMaterial
-                  color={isHighlighted ? '#8be8ff' : '#7368ff'}
-                  emissive={isHighlighted ? '#56d8ff' : '#5344e5'}
+                  color={isHighlighted ? '#ebd8b9' : '#a0762f'}
+                  emissive={isHighlighted ? '#e1c596' : '#7a5a23'}
                   emissiveIntensity={isHighlighted ? 1.3 : 0.65}
                   transparent
                   opacity={0.78}
@@ -171,11 +171,11 @@ function NodeGraphMesh({ activeStep = 0 }) {
           <group key={`beam-${idx}`}>
             <mesh position={mid} quaternion={quat}>
               <cylinderGeometry args={[0.025, 0.025, len, 8]} />
-              <meshBasicMaterial color={activeStep === idx ? '#8ae8ff' : '#7a6eff'} transparent opacity={0.65} />
+              <meshBasicMaterial color={activeStep === idx ? '#ebd8b9' : '#a67b30'} transparent opacity={0.65} />
             </mesh>
             <mesh ref={(el) => { pulseRefs.current[idx] = el }}>
               <sphereGeometry args={[0.09, 12, 12]} />
-              <meshBasicMaterial color="#b4f5ff" />
+              <meshBasicMaterial color="#f3e9d7" />
             </mesh>
           </group>
         )
@@ -193,8 +193,8 @@ export function DiscoveryNodeGraphCanvas({ activeStep = 0 }) {
       aria-hidden="true"
     >
       <ambientLight intensity={0.8} />
-      <pointLight position={[3, 4, 4]} intensity={2.2} color="#72c7ff" />
-      <pointLight position={[-3, -2, 3]} intensity={1.8} color="#8f75ff" />
+      <pointLight position={[3, 4, 4]} intensity={2.2} color="#dbba81" />
+      <pointLight position={[-3, -2, 3]} intensity={1.8} color="#b18333" />
       <SandMorph><NodeGraphMesh activeStep={activeStep} /></SandMorph>
     </Canvas>
   )
@@ -239,18 +239,18 @@ function PipelineClusterMesh({ activeSprint = 0 }) {
   return (
     <group ref={group} scale={0.95}>
       <points ref={stream} geometry={streamGeo}>
-        <pointsMaterial color="#7ce3ff" size={0.065} transparent opacity={0.9} sizeAttenuation />
+        <pointsMaterial color="#e8d2ae" size={0.065} transparent opacity={0.9} sizeAttenuation />
       </points>
 
       {/* Central Compute Core */}
       <group position={[0.45, 0, 0]}>
         <mesh>
           <boxGeometry args={[1.05, 0.72, 1.05]} />
-          <meshStandardMaterial color="#6758ff" emissive="#5442e8" emissiveIntensity={1.1} transparent opacity={0.45} />
+          <meshStandardMaterial color="#926c2a" emissive="#7a5a23" emissiveIntensity={1.1} transparent opacity={0.45} />
         </mesh>
         <mesh position={[0, 0.48, 0]}>
           <boxGeometry args={[0.68, 0.18, 0.68]} />
-          <meshStandardMaterial color="#8ae8ff" emissive="#5ad4ff" emissiveIntensity={1.35} />
+          <meshStandardMaterial color="#ebd8b9" emissive="#dfc291" emissiveIntensity={1.35} />
         </mesh>
       </group>
 
@@ -262,8 +262,8 @@ function PipelineClusterMesh({ activeSprint = 0 }) {
         <mesh key={idx} position={pos}>
           <cylinderGeometry args={[0.36, 0.36, 0.75, 24]} />
           <meshStandardMaterial
-            color={activeSprint >= 2 ? '#8ce9ff' : '#7b6fff'}
-            emissive="#58d5ff"
+            color={activeSprint >= 2 ? '#ebd9bb' : '#a77c31'}
+            emissive="#dfc392"
             emissiveIntensity={activeSprint >= 2 ? 1.2 : 0.65}
             transparent
             opacity={0.7}
@@ -283,8 +283,8 @@ export function PipelineClusterCanvas({ activeSprint = 0 }) {
       aria-hidden="true"
     >
       <ambientLight intensity={0.8} />
-      <pointLight position={[3, 3, 4]} intensity={2.2} color="#68dbff" />
-      <pointLight position={[-3, -2, 3]} intensity={1.8} color="#8e73ff" />
+      <pointLight position={[3, 3, 4]} intensity={2.2} color="#e3ca9e" />
+      <pointLight position={[-3, -2, 3]} intensity={1.8} color="#af8233" />
       <SandMorph><PipelineClusterMesh activeSprint={activeSprint} /></SandMorph>
     </Canvas>
   )
@@ -311,31 +311,31 @@ function VaultKeyMesh() {
     <group ref={group} scale={0.95}>
       <mesh>
         <boxGeometry args={[1.75, 1.75, 1.35]} />
-        <meshStandardMaterial color="#5860d8" emissive="#4c44cf" emissiveIntensity={0.65} transparent opacity={0.28} roughness={0.15} metalness={0.7} />
+        <meshStandardMaterial color="#8b6728" emissive="#735521" emissiveIntensity={0.65} transparent opacity={0.28} roughness={0.15} metalness={0.7} />
       </mesh>
       <lineSegments geometry={vaultEdges}>
-        <lineBasicMaterial color="#9aeaff" transparent opacity={0.85} />
+        <lineBasicMaterial color="#eddcc0" transparent opacity={0.85} />
       </lineSegments>
 
       {/* Vault Door Ring */}
       <mesh position={[0, 0, 0.72]}>
         <torusGeometry args={[0.42, 0.06, 16, 36]} />
-        <meshStandardMaterial color="#8ae8ff" emissive="#64d8ff" emissiveIntensity={1.25} />
+        <meshStandardMaterial color="#ebd8b9" emissive="#e1c799" emissiveIntensity={1.25} />
       </mesh>
 
       {/* Floating Digital Key */}
       <group ref={keyRef} position={[0.92, -0.05, 0.86]}>
         <mesh position={[0, 0.38, 0]}>
           <torusGeometry args={[0.24, 0.06, 16, 28]} />
-          <meshStandardMaterial color="#b4f5ff" emissive="#6b7eff" emissiveIntensity={1.5} />
+          <meshStandardMaterial color="#f3e9d7" emissive="#af8233" emissiveIntensity={1.5} />
         </mesh>
         <mesh position={[0, -0.16, 0]}>
           <cylinderGeometry args={[0.055, 0.055, 0.72, 16]} />
-          <meshStandardMaterial color="#9aeaff" emissive="#6b7eff" emissiveIntensity={1.4} />
+          <meshStandardMaterial color="#eddcc0" emissive="#af8233" emissiveIntensity={1.4} />
         </mesh>
         <mesh position={[0.11, -0.35, 0]}>
           <boxGeometry args={[0.16, 0.09, 0.08]} />
-          <meshStandardMaterial color="#b4f5ff" emissive="#66ddff" emissiveIntensity={1.4} />
+          <meshStandardMaterial color="#f3e9d7" emissive="#e4cba1" emissiveIntensity={1.4} />
         </mesh>
       </group>
     </group>
@@ -351,8 +351,8 @@ export function VaultKeyCanvas() {
       aria-hidden="true"
     >
       <ambientLight intensity={0.85} />
-      <pointLight position={[3, 4, 4]} intensity={2.4} color="#8de9ff" />
-      <pointLight position={[-3, -2, 3]} intensity={1.8} color="#8e74ff" />
+      <pointLight position={[3, 4, 4]} intensity={2.4} color="#ebd9bb" />
+      <pointLight position={[-3, -2, 3]} intensity={1.8} color="#b08233" />
       <SandMorph><VaultKeyMesh /></SandMorph>
     </Canvas>
   )
@@ -411,7 +411,7 @@ function CrystalOrbMesh({ preset }) {
       <mesh>
         <icosahedronGeometry args={[1.18, 3]} />
         <meshStandardMaterial
-          color="#a8a2ff"
+          color="#d0a65d"
           emissive={preset.glowHex}
           emissiveIntensity={0.35}
           transparent
@@ -422,7 +422,7 @@ function CrystalOrbMesh({ preset }) {
       </mesh>
       <mesh scale={1.01}>
         <icosahedronGeometry args={[1.18, 2]} />
-        <meshBasicMaterial color="#b4acff" wireframe transparent opacity={0.14} />
+        <meshBasicMaterial color="#d5b070" wireframe transparent opacity={0.14} />
       </mesh>
 
       {/* State-Reactive Luminous Inner Core */}
@@ -430,7 +430,7 @@ function CrystalOrbMesh({ preset }) {
         <icosahedronGeometry args={[0.64, 2]} />
         <meshStandardMaterial
           ref={coreMat}
-          color="#d2ceff"
+          color="#e6d0aa"
           emissive={preset.glowHex}
           emissiveIntensity={preset.intensity}
           roughness={0.15}
@@ -441,16 +441,16 @@ function CrystalOrbMesh({ preset }) {
       {/* Dual Orbiting Rings */}
       <mesh ref={ringA} rotation={[preset.ringTiltX, 0.25, 0]}>
         <torusGeometry args={[1.64, 0.038, 16, 72]} />
-        <meshStandardMaterial color="#b9b0ff" emissive={preset.glowHex} emissiveIntensity={1.1} transparent opacity={0.85} />
+        <meshStandardMaterial color="#d8b477" emissive={preset.glowHex} emissiveIntensity={1.1} transparent opacity={0.85} />
       </mesh>
 
       <mesh ref={ringB} rotation={[0.45, preset.ringTiltZ, 0.85]}>
         <torusGeometry args={[1.88, 0.026, 16, 72]} />
-        <meshStandardMaterial color="#8ee8ff" emissive="#63d6ff" emissiveIntensity={0.95} transparent opacity={0.72} />
+        <meshStandardMaterial color="#ebd9ba" emissive="#e0c595" emissiveIntensity={0.95} transparent opacity={0.72} />
       </mesh>
 
       <points geometry={dust}>
-        <pointsMaterial color="#b6c6ff" size={0.045} transparent opacity={0.8} sizeAttenuation />
+        <pointsMaterial color="#e0c494" size={0.045} transparent opacity={0.8} sizeAttenuation />
       </points>
     </group>
   )
@@ -465,8 +465,8 @@ export function CrystalOrbCanvas({ preset }) {
       aria-hidden="true"
     >
       <ambientLight intensity={0.75} />
-      <pointLight position={[3, 4, 4]} intensity={2.4} color="#a088ff" />
-      <pointLight position={[-3, -3, 3]} intensity={1.8} color="#68d7ff" />
+      <pointLight position={[3, 4, 4]} intensity={2.4} color="#c49139" />
+      <pointLight position={[-3, -3, 3]} intensity={1.8} color="#e1c698" />
       <SandMorph><CrystalOrbMesh preset={preset} /></SandMorph>
     </Canvas>
   )
