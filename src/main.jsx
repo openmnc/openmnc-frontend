@@ -4,6 +4,9 @@ import App from './App.jsx'
 import './index.css'
 import '@fontsource-variable/inter'
 import './styles/tokens.css'
+import { warmBackend } from './api/client.js'
+
+warmBackend()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -12,6 +15,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 )
 
 import './styles/premium-home.css'
+import './styles/home-editorial.css'
+import './styles/journal.css'
 
 import './styles/admin-workspace.css'
 import './styles/responsive-fixes.css'

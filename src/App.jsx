@@ -1,6 +1,7 @@
 import RestaurantAutomation from './pages/RestaurantAutomation.jsx'
 import React, { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
 import { HelmetProvider } from 'react-helmet-async'
 import { AuthProvider } from './context/AuthContext.jsx'
 import Navbar from './components/Navbar.jsx'
@@ -22,6 +23,7 @@ const Blog = lazy(() => import('./pages/Blog.jsx'))
 const BlogPost = lazy(() => import('./pages/BlogPost.jsx'))
 const ApplicationTracker = lazy(() => import('./pages/ApplicationTracker.jsx'))
 const Legal = lazy(() => import('./pages/Legal.jsx'))
+const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 
 // Lazy-loaded admin views (isolated chunk — never loaded by public visitors)
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin.jsx'))
@@ -52,6 +54,32 @@ function PageLoader() {
   )
 }
 
+// New page: start at the top. Link with #section: wait for the lazy page to render, then scroll to it,
+// so every section can be shared as its own link.
+function RouteScroll() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+      return undefined
+    }
+    const id = decodeURIComponent(hash.slice(1))
+    let tries = 0
+    let timer
+    const seek = () => {
+      const el = document.getElementById(id)
+      if (el) {
+        el.scrollIntoView({ block: 'start' })
+        return
+      }
+      if (tries++ < 30) timer = setTimeout(seek, 100)
+    }
+    seek()
+    return () => clearTimeout(timer)
+  }, [pathname, hash])
+  return null
+}
+
 function PublicLayout({ children }) {
   const isHome = useLocation().pathname === '/'
   return (
@@ -68,6 +96,7 @@ export default function App() {
   return (
     <HelmetProvider>
       <BrowserRouter>
+        <RouteScroll />
         <AuthProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
@@ -216,7 +245,7 @@ export default function App() {
               </Route>
 
               {/* Fallback */}
-              <Route path="*" element={<PublicLayout><Home /></PublicLayout>} />
+              <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
             </Routes>
           </Suspense>
         </AuthProvider>

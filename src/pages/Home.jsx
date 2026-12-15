@@ -366,7 +366,7 @@ export default function Home() {
       {/* ══════ SECTION 2: STATS STRIP (SUBTLE BG) ══════ */}
       <section
         className="py-12 px-4 bg-subtle border-y border-hairline"
-        aria-label="OpenMNC by the numbers"
+        id="by-the-numbers" aria-label="OpenMNC by the numbers"
       >
         <div className="max-w-5xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-6">
           {STATS.map((stat, i) => (
@@ -383,7 +383,7 @@ export default function Home() {
       {/* ══════ SECTION 4: 5-PILLAR PROBLEM SELECTOR (SUBTLE BG) ══════ */}
       <section
         className="section-spacing bg-subtle border-y border-hairline"
-        aria-label="Quick Problem Selector"
+        id="find-your-fix" aria-label="Quick Problem Selector"
       >
         <div className="section-container">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -433,7 +433,7 @@ export default function Home() {
       </section>
 
       {/* ══════ SECTION 4: VISUAL ENGINEERING LIFECYCLE (SUBTLE BG) ══════ */}
-      <section className="py-24 px-4 bg-subtle border-y border-hairline" aria-label="How OpenMNC Delivers">
+      <section className="py-24 px-4 bg-subtle border-y border-hairline" id="how-we-deliver" aria-label="How OpenMNC Delivers">
         <div className="section-container">
           <div className="text-center max-w-3xl mx-auto mb-14">
             <span className="text-xs font-bold text-brand-primary uppercase tracking-widest block mb-2 font-mono">
@@ -454,7 +454,7 @@ export default function Home() {
       {/* ══════ SECTION 5: GOOGLE REVIEWS SHOWCASE (SUBTLE BG) ══════ */}
       <section
         className="section-spacing bg-subtle border-b border-hairline"
-        aria-label="Client feedback"
+        id="client-feedback" aria-label="Client feedback"
       >
         <div className="section-container">
           <div className="text-center max-w-3xl mx-auto mb-14">
@@ -560,7 +560,7 @@ export default function Home() {
       {/* ══════ SECTION 7: BOTTOM CTA (WARM SUBTLE BG) ══════ */}
       <section
         className="relative py-24 px-4 overflow-hidden bg-subtle border-t border-hairline"
-        aria-label="Call to action"
+        id="start-a-project" aria-label="Call to action"
       >
         <div className="relative max-w-4xl mx-auto text-center">
           <ScrollReveal>

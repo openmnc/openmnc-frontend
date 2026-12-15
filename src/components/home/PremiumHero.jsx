@@ -1,62 +1,127 @@
-import { Component, lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDown, ArrowUpRight, Code2, Layers3, Pause, Play, ShieldCheck } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, ArrowUpRight, Pause, Play, ShieldCheck } from 'lucide-react'
 
-const ParticleSculpture = lazy(() => import('./ParticleSculpture.jsx'))
-function StaticSculpture() {
-  return <svg viewBox="0 0 600 600" className="sculpture-fallback" aria-hidden="true">
-    <defs><linearGradient id="orbit-color"><stop stopColor="#78e0ff" /><stop offset=".45" stopColor="#8873ff" /><stop offset="1" stopColor="#e2aaff" /></linearGradient></defs>
-    {Array.from({ length: 24 }, (_, i) => <ellipse key={i} cx="300" cy="300" rx={178 + i * 1.5} ry={65 + i * 2.6} transform={`rotate(${i * 7.5} 300 300)`} fill="none" stroke="url(#orbit-color)" strokeWidth="1.3" strokeDasharray="1 4" opacity=".8" />)}
-  </svg>
+// What the company actually does, in the words used on the service pages.
+const WORK = [
+  { n: '01', title: 'Custom web & app engineering', line: 'Platforms and mobile apps, built by one team and handed over with full ownership.', to: '/services/custom-web-app-engineering' },
+  { n: '02', title: 'AI-built app audit & fixing', line: 'Prototypes from Cursor, Bolt or Lovable made secure and ready for real users.', to: '/services/vibe-coded-app-audit-and-fixing' },
+  { n: '03', title: 'Social media growth systems', line: 'Short-form content and lead capture that connect your brand to its next customer.', to: '/services/social-media-growth-systems' },
+  { n: '04', title: 'Free career guidance', line: 'Practical direction for students after Class 12, without the brokerage.', to: '/career-guidance' },
+]
+
+// Shown instantly while the 3D scene loads, and kept for visitors who should not get motion.
+function Poster() {
+  return (
+    <svg className="hero-poster" viewBox="0 0 400 400" aria-hidden="true">
+      <g fill="none" stroke="#e6cf9f" strokeWidth="1.4" strokeDasharray="1 5" strokeLinecap="round" opacity=".85">
+        <circle cx="150" cy="200" r="112" /><circle cx="150" cy="200" r="96" opacity=".5" />
+      </g>
+      <g fill="none" stroke="#bfd6ff" strokeWidth="1.4" strokeDasharray="1 5" strokeLinecap="round" opacity=".85">
+        <ellipse cx="250" cy="200" rx="112" ry="30" /><ellipse cx="250" cy="200" rx="96" ry="22" opacity=".5" />
+      </g>
+    </svg>
+  )
 }
-class SceneBoundary extends Component {
-  state = { failed: false }
-  static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? <StaticSculpture /> : this.props.children }
+
+function canRunScene() {
+  if (typeof window === 'undefined') return false
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  if (navigator.connection?.saveData) return false
+  const lowPower = (navigator.hardwareConcurrency || 4) < 4 || (navigator.deviceMemory || 4) < 4
+  return !lowPower
 }
+
 export default function PremiumHero() {
-  const reduced = useReducedMotion()
-  const [enabled, setEnabled] = useState(false)
+  const stage = useRef(null)
+  const scene = useRef(null)
+  const [live, setLive] = useState(false)
   const [paused, setPaused] = useState(false)
-  const [idleReady, setIdleReady] = useState(false)
+  const [eligible, setEligible] = useState(false)
+
   useEffect(() => {
-    if (navigator.connection?.saveData) return
-    const ready = () => setIdleReady(true)
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(ready, { timeout: 3000 })
-      return () => window.cancelIdleCallback(id)
+    if (!canRunScene()) return undefined
+    setEligible(true)
+    let cancelled = false
+    const start = async () => {
+      try {
+        const { mountHeroScene } = await import('./heroScene.js')
+        if (cancelled || !stage.current) return
+        const small = window.matchMedia('(max-width: 767px)').matches
+        scene.current = mountHeroScene(stage.current, { particles: small ? 3800 : 9000, dprCap: small ? 1.25 : 1.5 })
+        if (scene.current) setLive(true)
+      } catch { /* the poster stays; nothing is lost */ }
     }
-    const id = window.setTimeout(ready, 1500)
-    return () => window.clearTimeout(id)
+    // Text paints first. The 3D code is only fetched once the browser is idle.
+    const idle = 'requestIdleCallback' in window
+    const handle = idle ? window.requestIdleCallback(start, { timeout: 2500 }) : window.setTimeout(start, 1200)
+    return () => {
+      cancelled = true
+      if (idle) window.cancelIdleCallback(handle)
+      else window.clearTimeout(handle)
+      scene.current?.dispose()
+      scene.current = null
+    }
   }, [])
-  useEffect(() => {
-    const desktop = matchMedia('(min-width: 768px)')
-    const update = () => setEnabled(desktop.matches && !document.hidden)
-    update()
-    desktop.addEventListener('change', update)
-    document.addEventListener('visibilitychange', update)
-    return () => { desktop.removeEventListener('change', update); document.removeEventListener('visibilitychange', update) }
-  }, [])
-  return <section className="premium-hero" aria-labelledby="premium-title">
-    <div className="hero-grid" aria-hidden="true" />
-    <div className="premium-hero-inner">
-      <motion.div className="hero-copy" initial={reduced ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65 }}>
-        <span className="premium-eyebrow"><span className="status-dot" /> Independent thinking. Serious engineering.</span>
-        <h1 id="premium-title">Your next<br />big idea.<br /><span>Engineered.</span></h1>
-        <p>Custom software, web & mobile apps.<br />From ambitious first build to your next million users—we make the complex work.</p>
-        <div className="premium-actions"><Link to="/contact" className="premium-button">Build with OpenMNC <ArrowUpRight size={18} /></Link><a href="#our-solutions" className="premium-text-link">Explore our work <ArrowDown size={16} /></a></div>
-        <div className="hero-assurances"><span><ShieldCheck size={15} /> Your code. Your ownership.</span><span>India → Worldwide</span></div>
-      </motion.div>
-      <div className="hero-art">
-        <div className="sculpture-stage">
-          {enabled && idleReady && !reduced && !paused ? <SceneBoundary><Suspense fallback={<StaticSculpture />}><ParticleSculpture /></Suspense></SceneBoundary> : <StaticSculpture />}
+
+  const toggle = () => {
+    if (!scene.current) return
+    if (paused) scene.current.resume()
+    else scene.current.pause()
+    setPaused(!paused)
+  }
+
+  return (
+    <section className="premium-hero ed-hero" aria-labelledby="premium-title">
+      <div className="ed-hero-inner">
+        <div className="hero-copy">
+          <p className="ed-label">Independent thinking. Serious engineering.</p>
+          <h1 id="premium-title">
+            Your next big idea,
+            <em> engineered.</em>
+          </h1>
+          <p className="ed-lede">
+            Custom software, web and mobile apps. From the first ambitious build to your next million users, we make the complex work.
+          </p>
+          <div className="ed-actions">
+            <Link to="/contact" className="ed-button">Build with OpenMNC <ArrowUpRight size={18} aria-hidden="true" /></Link>
+            <a href="#what-we-do" className="ed-link">See what we do <ArrowRight size={16} aria-hidden="true" /></a>
+          </div>
+          <p className="ed-assure">
+            <span><ShieldCheck size={15} aria-hidden="true" /> Your code. Your ownership.</span>
+            <span>India to worldwide</span>
+          </p>
         </div>
-        <div className="orbital-label label-top"><span className="label-icon"><Code2 size={17} /></span><span>Built to evolve<small>Software / Systems / Scale</small></span></div>
-        <div className="orbital-label label-bottom"><span className="label-icon"><Layers3 size={17} /></span><span>Complexity, connected.<small>One engineering partner.</small></span><svg viewBox="0 0 80 28" width="75" aria-hidden="true"><path d="M1 25 12 18 22 21 32 9 42 14 52 5 62 9 78 1" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg></div>
-        {enabled && !reduced && <button className="scene-toggle" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play visual animation' : 'Pause visual animation'}>{paused ? <Play size={14} /> : <Pause size={14} />}{paused ? 'Play' : 'Pause'} visual</button>}
+
+        <div className="ed-stage" ref={stage}>
+          <div className={`ed-poster${live ? ' is-hidden' : ''}`}><Poster /></div>
+          {live && (
+            <button type="button" className="ed-pause" onClick={toggle} aria-label={paused ? 'Play visual animation' : 'Pause visual animation'}>
+              {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              {paused ? 'Play' : 'Pause'}
+            </button>
+          )}
+          {eligible && !live && <span className="sr-only">Loading visual</span>}
+        </div>
       </div>
-    </div>
-    <div className="hero-bottom"><span>01 / THE POSSIBILITIES</span><a href="#our-solutions">Scroll to discover <ArrowDown size={15} /></a><span>ENGINEERING WITH INTENT</span></div>
-  </section>
+
+      <nav className="ed-index" id="what-we-do" aria-label="What OpenMNC does">
+        <p className="ed-label">What we do</p>
+        <ol>
+          {WORK.map((item) => (
+            <li key={item.n}>
+              <Link to={item.to}>
+                <span className="ed-n">{item.n}</span>
+                <span className="ed-text">
+                  <strong>{item.title}</strong>
+                  <span>{item.line}</span>
+                </span>
+                <ArrowRight size={18} aria-hidden="true" className="ed-arrow" />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </section>
+  )
 }

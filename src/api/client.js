@@ -89,56 +89,69 @@ export const prefetchApi = (url, config = {}) => {
   return cachedGet(url, config).catch(() => {})
 }
 
-const cachedGet = async (url, config = {}) => {
-  // Never cache authenticated admin list mutations
-  const isAdminReq = config.headers?.Authorization || localStorage.getItem('openmnc_admin_token') || url.includes('/admin') || url.startsWith('/careers') || url.startsWith('/blogs')
-  if (isAdminReq) {
-    return rawClient.get(url, config)
-  }
+// Public blog reads are also kept in localStorage, so a returning visitor sees articles
+// instantly even when the Render backend is asleep. The page then refreshes quietly.
+const PERSIST_TTL_MS = 1000 * 60 * 60 * 6
+const isPersistable = (url) => url === '/blogs' || (url.startsWith('/blogs/') && !url.includes('/admin'))
+const readPersisted = (key) => {
+  try {
+    const raw = localStorage.getItem(`omc:${key}`)
+    if (!raw) return null
+    const { t, data } = JSON.parse(raw)
+    if (Date.now() - t > PERSIST_TTL_MS) return null
+    return { timestamp: t, response: { data, status: 200, statusText: 'OK', headers: {}, config: {}, fromCache: true } }
+  } catch { return null }
+}
+const writePersisted = (key, response) => {
+  try { localStorage.setItem(`omc:${key}`, JSON.stringify({ t: Date.now(), data: response.data })) } catch { /* storage full or blocked */ }
+}
 
-  const key = getCacheKey(url, config)
-  const now = Date.now()
-  const cached = memoryCache.get(key)
-
-  if (cached) {
-    const age = now - cached.timestamp
-    // Fresh cache: return in 0ms without touching the network
-    if (age < CACHE_TTL_MS) {
-      // If moderately stale (> 5 min), trigger background revalidation silently
-      if (age > STALE_REFRESH_THRESHOLD_MS && !inFlightRequests.has(key)) {
-        const bgPromise = rawClient
-          .get(url, config)
-          .then((res) => {
-            memoryCache.set(key, { timestamp: Date.now(), response: res })
-          })
-          .catch(() => {})
-          .finally(() => {
-            inFlightRequests.delete(key)
-          })
-        inFlightRequests.set(key, bgPromise)
-      }
-      return Promise.resolve(cached.response)
-    }
-  }
-
-  // Request De-duplication: If multiple components request the same data at once,
-  // reuse the single in-flight Promise so Render only sees 1 request.
-  if (inFlightRequests.has(key)) {
-    return inFlightRequests.get(key)
-  }
-
-  const reqPromise = rawClient
+const refresh = (key, url, config) => {
+  if (inFlightRequests.has(key)) return inFlightRequests.get(key)
+  const request = rawClient
     .get(url, config)
     .then((response) => {
       memoryCache.set(key, { timestamp: Date.now(), response })
+      if (isPersistable(url)) writePersisted(key, response)
       return response
     })
-    .finally(() => {
-      inFlightRequests.delete(key)
-    })
+    .finally(() => { inFlightRequests.delete(key) })
+  inFlightRequests.set(key, request)
+  return request
+}
 
-  inFlightRequests.set(key, reqPromise)
-  return reqPromise
+const cachedGet = async (url, config = {}) => {
+  // Never cache anything private: admin screens, signed-in requests, candidate tracking.
+  const isPrivate = config.headers?.Authorization || localStorage.getItem('openmnc_admin_token') || url.includes('/admin') || url.startsWith('/careers')
+  if (isPrivate) return rawClient.get(url, config)
+
+  const key = getCacheKey(url, config)
+  const cached = memoryCache.get(key)
+  if (cached) {
+    const age = Date.now() - cached.timestamp
+    if (age < CACHE_TTL_MS) {
+      if (age > STALE_REFRESH_THRESHOLD_MS) refresh(key, url, config).catch(() => {})
+      return cached.response
+    }
+  }
+
+  if (isPersistable(url)) {
+    const saved = readPersisted(key)
+    if (saved) {
+      memoryCache.set(key, saved)
+      refresh(key, url, config).catch(() => {})
+      return saved.response
+    }
+  }
+  return refresh(key, url, config)
+}
+
+// Wakes the backend while the visitor is still reading the first screen.
+export const warmBackend = () => {
+  if (typeof window === 'undefined') return
+  const run = () => { rawClient.get('/blogs', { params: { limit: 1 } }).catch(() => {}) }
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 4000 })
+  else setTimeout(run, 2000)
 }
 
 // Wrap apiClient proxy so all existing calls automatically benefit from 0ms RAM caching

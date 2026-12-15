@@ -17,18 +17,18 @@
   --font-ui: 'Inter Variable', Inter, system-ui, sans-serif;
 }
 .dark {
-  --text: #ebe9fc;
+  --text: #f1ece2;
   --bg: #010104;
-  --primary: #3a31d8;
+  --primary: #8a5d2a;
   --secondary: #020024;
   --accent: #0600c2;
   --accent-glow: #635bff;
-  --ui-surface: #101020;
-  --ui-muted: #b5b2cd;
+  --ui-surface: #101016;
+  --ui-muted: #b9b2a5;
   /* Dark accent is decorative. This tint keeps small links readable. */
-  --ui-link: #aaa5ff;
-  --ui-border: #47435d;
-  --ui-on-primary: #ebe9fc;
+  --ui-link: #e6cf9f;
+  --ui-border: #3a3a44;
+  --ui-on-primary: #f1ece2;
   --ui-glass: rgb(16 16 32 / 97%);
   --ui-shadow: rgb(1 1 4 / 45%);
   --ui-highlight: rgb(235 233 252 / 12%);

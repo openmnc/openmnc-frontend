@@ -44,6 +44,36 @@
       "statusCode": 301,
       "destination": "/services/custom-web-app-engineering",
       "source": "/services/custom-development"
+    },
+    {
+      "source": "/process",
+      "destination": "/services/custom-web-app-engineering#discovery",
+      "statusCode": 301
+    },
+    {
+      "source": "/solutions",
+      "destination": "/solutions/custom-web-app-development",
+      "statusCode": 301
+    },
+    {
+      "source": "/solutions/custom-web-and-app-development",
+      "destination": "/solutions/custom-web-app-development",
+      "statusCode": 301
+    },
+    {
+      "source": "/services/custom-web-app-development",
+      "destination": "/solutions/custom-web-app-development",
+      "statusCode": 301
+    },
+    {
+      "source": "/industrial-training",
+      "destination": "/services/industrial-training",
+      "statusCode": 301
+    },
+    {
+      "source": "/training",
+      "destination": "/services/industrial-training",
+      "statusCode": 301
     }
   ],
   "rewrites": [
@@ -144,8 +174,16 @@
       "source": "/careers/:jobId"
     },
     {
-      "destination": "/index.html",
-      "source": "/(.*)"
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/inhouse-products",
+      "destination": "/index.html"
     }
   ],
   "headers": [

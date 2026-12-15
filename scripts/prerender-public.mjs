@@ -2,6 +2,9 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createServer } from 'vite'
 import { organizationSchema, localBusinessSchema, websiteSchema, blogPostSchema, jobPostingSchema, serviceSchema } from '../src/utils/jsonld.js'
 import { jobPath } from '../src/utils/jobs.js'
+import { dynamicFaqSchema } from '../src/utils/jsonld.js'
+import { articlePageHtml } from '../src/utils/articleHtml.js'
+import { clip, plainText } from '../src/utils/articleMarkdown.js'
 
 const base = 'https://openmnc.com'
 const configuredApi = (process.env.VITE_API_URL || process.env.PRERENDER_API_URL || 'https://openmnc-backend.onrender.com/api').replace(/\/+$/, '')
@@ -41,15 +44,26 @@ try {
   ({ policies } = await vite.ssrLoadModule('/src/pages/Legal.jsx'));
 }
 finally { await vite.close() }
-const controller = new AbortController()
-const timeout = setTimeout(() => controller.abort(), process.env.VERCEL_ENV === 'production' ? 30000 : 15000)
+const timeout = null // each request has its own timeout and retries, see fetchJson
 let blogs = [], jobs = [], cmsServices = []
-const fetchJson = async url => {
-  const response = await fetch(url, { signal: controller.signal })
-  if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`)
-  const data = await response.json()
-  if (!Array.isArray(data)) throw new Error(`${url} did not return an array`)
-  return data
+const isProduction = process.env.VERCEL_ENV === 'production'
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+// The Render backend may be asleep. Try three times, giving it time to wake up, instead of failing the build.
+const fetchJson = async (url, tries = isProduction ? 3 : 1) => {
+  let lastError
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(isProduction ? 45000 : 15000) })
+      if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`)
+      const data = await response.json()
+      if (!Array.isArray(data)) throw new Error(`${url} did not return an array`)
+      return data
+    } catch (error) {
+      lastError = error
+      if (attempt < tries) { console.warn(`[prerender] ${url} attempt ${attempt} failed (${error.message}); retrying`); await wait(15000) }
+    }
+  }
+  throw lastError
 }
 const fetchPublishedBlogs = async () => {
   const all = []
@@ -77,7 +91,7 @@ try {
   console.warn(`CMS snapshot unavailable: ${error.message}. Static routes remain available.`)
 } finally { clearTimeout(timeout) }
 
-for (const post of blogs) pages.push([`/blog/${post.slug}`, `${post.title} | Open MNC LLP`, cleanText(post.excerpt || post.technical_solution || post.title).slice(0, 155), post.title, cleanText([post.content,post.problem_statement,post.technical_solution,post.expected_outcome].filter(Boolean).join(' ')), post.updated_at || post.created_at, blogPostSchema(post), post.cover_image])
+for (const post of blogs) pages.push([`/blog/${post.slug}`, `${post.title} | Open MNC LLP`, clip(post.meta_description || post.excerpt || plainText(post.content) || post.technical_solution || post.title, 155), post.title, cleanText([post.content,post.problem_statement,post.technical_solution,post.expected_outcome].filter(Boolean).join(' ')), post.updated_at || post.created_at, blogPostSchema(post), post.cover_image])
 for (const job of jobs) {
   const fullText = [job.description, ...['responsibilities','requirements','benefits','unpaid_benefits','stipend_benefits','selection_process','tech_stack'].flatMap(field => job[field] || []),job.lor_terms,job.ppo_terms,job.bonus_terms,job.application_instructions,job.terms].filter(Boolean).join(' ')
   pages.push([jobPath(job), `${job.title} | Open MNC Careers`, cleanText(job.description).slice(0, 155), job.title, cleanText(fullText), job.updated_at || job.posted_at, jobPostingSchema(job)])
@@ -106,14 +120,18 @@ const related = path => path === '/services/custom-web-app-engineering' ? ['/ser
 for (const [path, title, description, heading, copy, modified, schema, image] of pages) {
   if (path === '/services/social-media-growth-systems') continue // Dedicated full-page prerender.
   const url = `${base}${path === '/' ? '/' : path}`
-  const schemas = path === '/' ? [websiteSchema, organizationSchema, localBusinessSchema] : [schema || organizationSchema]
+  const post = path.startsWith('/blog/') ? blogs.find(b => `/blog/${b.slug}` === path) : null
+  const breadcrumb = post ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Blog', '/blog'], [post.title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${base}${p}` })) } : null
+  const schemas = path === '/' ? [websiteSchema, organizationSchema, localBusinessSchema] : post ? [schema, breadcrumb, dynamicFaqSchema(post.faqs)].filter(Boolean) : [schema || organizationSchema]
   const robots = path === '/careers/track' ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
   const head = `<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${robots}"><link rel="canonical" href="${escape(url)}"><meta property="og:type" content="${path.startsWith('/blog/') ? 'article' : 'website'}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${escape(image || `${base}/logo.webp`)}"><meta name="twitter:card" content="summary_large_image">${schemas.map(s => `<script type="application/ld+json">${safeJson(s)}</script>`).join('')}`
   const links = related(path).filter(p => p !== path).map(p => { const page = pages.find(x => x[0] === p); return page ? `<a href="${escape(p)}">${escape(page[3])}</a>` : '' }).join(' ')
   const service = serviceData.find(s => path === `/services/${s.slug}`)
   const extra = service?.faqs?.slice(0, 5).map(f => `<section><h2>${escape(f.question)}</h2><p>${escape(f.answer)}</p></section>`).join('') || ''
   const legal = policies[path]?.sections.map(([q, a]) => `<section><h2>${escape(q)}</h2><p>${escape(a)}</p></section>`).join('') || ''
-  const content = `<main id="main-content"><article><h1>${escape(heading)}</h1><p>${escape(copy)}</p>${extra}${legal}${path === '/blog' ? blogs.map(p => `<p><a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> — ${escape(p.excerpt)}</p>`).join('') : ''}${path === '/careers' ? jobs.map(j => `<p><a href="${escape(jobPath(j))}">${escape(j.title)}</a></p>`).join('') : ''}</article><nav aria-label="Related pages">${links}</nav></main>`
+  let article = `<article><h1>${escape(heading)}</h1><p>${escape(copy)}</p>`
+  if (post) { try { article = articlePageHtml(post) } catch (error) { console.warn(`[prerender] full article HTML failed for ${path}: ${error.message}`) } }
+  const content = `<main id="main-content">${article.replace(/<\/article>$/, '')}${extra}${legal}${path === '/blog' ? blogs.map(p => `<p><a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> — ${escape(p.excerpt)}</p>`).join('') : ''}${path === '/careers' ? jobs.map(j => `<p><a href="${escape(jobPath(j))}">${escape(j.title)}</a></p>`).join('') : ''}</article><nav aria-label="Related pages">${links}</nav></main>`
   const html = remove.replace('</head>', `${head}</head>`).replace(/<div id="root">[\s\S]*?<\/div>(?=\s*<script|\s*<\/body>)/, `<div id="root">${content}</div>`)
   const output = `dist${path === '/' ? '' : path}/index.html`
   if (path !== '/') await mkdir(`dist${path}`, { recursive: true })
@@ -121,6 +139,21 @@ for (const [path, title, description, heading, copy, modified, schema, image] of
 }
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.filter(([path]) => path !== '/careers/track').map(([path,,,,,modified]) => `  <url><loc>${escape(`${base}${path === '/' ? '/' : path}`)}</loc>${modified ? `<lastmod>${escape(String(modified).slice(0, 10))}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`
 await writeFile('dist/sitemap.xml', sitemap)
+
+// A real 404 page: Vercel serves dist/404.html with a 404 status for any address that matches nothing.
+const notFoundHead = `<title>Page not found | Open MNC LLP</title><meta name="robots" content="noindex, nofollow">`
+await writeFile('dist/404.html', remove.replace('</head>', `${notFoundHead}</head>`).replace(/<div id="root">[\s\S]*?<\/div>(?=\s*<script|\s*<\/body>)/, `<div id="root"><main id="main-content"><h1>Page not found</h1><p>This page does not exist.</p><nav><a href="/">Home</a> <a href="/blog">Blog</a> <a href="/services">Services</a> <a href="/contact">Contact</a></nav></main></div>`))
+
+// llms.txt: the hand-written intro plus every published article, so AI tools can find each one.
+try {
+  const intro = (await readFile('public/llms.txt', 'utf8')).trimEnd()
+  const list = blogs.map(p => `- [${p.title}](${base}/blog/${p.slug}): ${clip(p.meta_description || p.excerpt || '', 140)}`).join('\n')
+  await writeFile('dist/llms.txt', `${intro}\n${list ? `\n## Articles\n\n${list}\n` : ''}`)
+} catch (error) { console.warn(`[prerender] llms.txt not updated: ${error.message}`) }
+
+// RSS feed for readers, Bing and Perplexity.
+const rss = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>OpenMNC Journal</title><link>${base}/blog</link><description>Articles on software engineering, app publishing and career guidance from OpenMNC.</description>\n${blogs.map(p => `<item><title>${escape(p.title)}</title><link>${base}/blog/${escape(p.slug)}</link><guid>${base}/blog/${escape(p.slug)}</guid>${p.created_at ? `<pubDate>${new Date(p.created_at).toUTCString()}</pubDate>` : ''}<description>${escape(clip(p.meta_description || p.excerpt || '', 300))}</description></item>`).join('\n')}\n</channel></rss>\n`
+await writeFile('dist/blog/rss.xml', rss)
 console.log(`Prerendered ${pages.length} public routes (${blogs.length} articles, ${jobs.length} jobs).`)
 console.log(`[prerender] Blog routes: ${blogs.length ? blogs.map(post => `/blog/${post.slug}`).join(', ') : '(none)'}`)
 console.log(`[prerender] Job routes: ${jobs.length ? jobs.map(jobPath).join(', ') : '(none)'}`)

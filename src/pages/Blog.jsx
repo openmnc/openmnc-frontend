@@ -1,221 +1,174 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Search, Newspaper } from 'lucide-react'
-import ScrollReveal from '../components/ScrollReveal.jsx'
+import { Search, ArrowRight } from 'lucide-react'
 import SEO from '../components/SEO.jsx'
 import { blogsApi } from '../api/blogs.js'
 import { formatDate } from '../utils/helpers.js'
+import { readingMinutes } from '../utils/articleMarkdown.js'
 
-const CATEGORIES = [
-  'All',
-  'Engineering & Architecture',
-  'Career Guidance',
-  'Automation & AI',
-]
+const CATEGORIES = ['All', 'Engineering & Architecture', 'Career Guidance', 'Automation & AI']
+
+function Meta({ post }) {
+  const minutes = readingMinutes(post.content)
+  return (
+    <div className="j-meta">
+      {post.category && <span className="j-kicker">{post.category}</span>}
+      {post.created_at && <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>}
+      {minutes > 0 && <span>{minutes} min read</span>}
+    </div>
+  )
+}
 
 export default function Blog() {
   const [blogs, setBlogs] = useState([])
-  const [selectedCategory, setSelectedCategory] = useState('All')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [loadError, setLoadError] = useState('')
+  const [category, setCategory] = useState('All')
+  const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
-    fetchBlogs()
-  }, [selectedCategory])
-
-  async function fetchBlogs() {
-    setLoading(true)
-    try {
-      const params = {}
-      if (selectedCategory !== 'All') {
-        params.category = selectedCategory
+    let cancelled = false
+    async function load() {
+      setLoading(true)
+      try {
+        const res = await blogsApi.getAll(category === 'All' ? {} : { category })
+        if (cancelled) return
+        setBlogs(Array.isArray(res.data) ? res.data : [])
+        setLoadError('')
+      } catch {
+        if (cancelled) return
+        setBlogs([])
+        setLoadError('Articles could not be loaded. Please refresh to try again.')
+      } finally {
+        if (!cancelled) setLoading(false)
       }
-      const res = await blogsApi.getAll(params)
-      setBlogs(Array.isArray(res.data) ? res.data : [])
-      setLoadError('')
-    } catch {
-      setBlogs([])
-      setLoadError('Articles could not be loaded. Please refresh to retry.')
-    } finally {
-      setLoading(false)
     }
-  }
+    load()
+    return () => { cancelled = true }
+  }, [category])
 
-  const filteredBlogs = blogs.filter((b) => {
-    if (!searchQuery.trim()) return true
-    const q = searchQuery.toLowerCase()
-    return (
-      b.title.toLowerCase().includes(q) ||
-      b.excerpt.toLowerCase().includes(q) ||
-      (b.tags && b.tags.some((t) => t.toLowerCase().includes(q)))
-    )
-  })
+  const posts = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return blogs
+    return blogs.filter((b) => {
+      const tags = Array.isArray(b.tags) ? b.tags.join(' ') : String(b.tags || '')
+      return `${b.title || ''} ${b.excerpt || ''} ${tags}`.toLowerCase().includes(q)
+    })
+  }, [blogs, query])
+
+  const [lead, ...rest] = posts
 
   return (
-    <>
+    <div className="journal">
       <SEO
-        title="OpenMNC Editorial & Newsroom — Engineering Insights & Career Guides"
-        description="Engineering playbooks on custom software development, vibe-coded app audits, production databases, and free student guidance by OpenMNC."
+        title="Engineering Articles & Career Guides | Open MNC LLP"
+        description="Read Open MNC LLP articles on software engineering, app publishing, and career guidance."
         canonical="/blog"
+        author="OpenMNC LLP"
       />
 
-      {loadError && <p role="alert" className="pt-28 px-6 text-red-700">{loadError}</p>}
-      {/* Hero Header (Light-First Editorial) */}
-      <section className="relative pt-32 sm:pt-40 pb-16 sm:pb-20 px-4 bg-canvas overflow-x-clip" aria-label="OpenMNC Newsroom">
-        <div className="absolute inset-0 bg-ambient-mesh pointer-events-none" />
-        <div className="relative z-10 max-w-4xl mx-auto text-center">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-primary/10 border border-brand-primary/20 text-brand-primary mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-primary animate-pulse" />
-            Editorial Newsroom &amp; Architecture Guides
-          </span>
-          <h1 className="type-h1 text-ink-primary mb-5">
-            Engineering Playbooks &amp; Insights
-          </h1>
-          <p className="type-body text-ink-secondary text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
-            Technical breakdowns on fixing vibe-coded apps, passing App Store review guidelines,
-            and navigating 100% free career choices.
+      <div className="j-wrap">
+        <header className="j-masthead">
+          <span className="j-kicker">The OpenMNC Journal</span>
+          <h1>Notes on building software and choosing a path.</h1>
+          <p>
+            Practical writing from the OpenMNC team on shipping apps, fixing what breaks in production,
+            and making a clear career decision after Class 12.
           </p>
+        </header>
 
-          {/* Search bar */}
-          <div className="max-w-md mx-auto">
-            <div className="relative">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search articles, topics, or guides..."
-                className="w-full px-5 py-3.5 pl-11 rounded-full bg-surface border border-hairline text-ink-primary placeholder-ink-muted focus:outline-none focus:border-brand-primary text-sm shadow-sm transition-all"
-              />
-              <span className="absolute left-4 top-4 text-ink-muted" aria-hidden="true">
-                <Search className="w-4 h-4" />
-              </span>
-            </div>
+        <div className="j-controls">
+          <div className="j-tabs" role="group" aria-label="Filter by topic">
+            {CATEGORIES.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="j-tab"
+                aria-pressed={category === name}
+                onClick={() => setCategory(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <div className="j-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search articles"
+              aria-label="Search articles"
+            />
           </div>
         </div>
-      </section>
 
-      <main className="bg-subtle pb-24 px-4 overflow-x-clip">
-        <div className="section-container max-w-6xl mx-auto">
-          {/* Segmented Filter Pills */}
-          <div className="flex justify-center mb-12">
-            <div className="inline-flex p-1.5 rounded-full bg-surface border border-hairline shadow-sm overflow-x-auto max-w-full gap-1">
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                    selectedCategory === cat
-                      ? 'bg-brand-primary text-white shadow-sm'
-                      : 'text-ink-secondary hover:text-ink-primary hover:bg-subtle'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+        <p className="sr-only" role="status" aria-live="polite" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
+          {loading ? 'Loading articles' : `${posts.length} ${posts.length === 1 ? 'article' : 'articles'} shown`}
+        </p>
+
+        {loadError && (
+          <p role="alert" className="j-note" style={{ color: '#8a2a12' }}>{loadError}</p>
+        )}
+
+        {loading ? (
+          <div className="j-skeleton">Loading articles…</div>
+        ) : !loadError && posts.length === 0 ? (
+          <div className="j-note">
+            <h2>Nothing here yet</h2>
+            <p>{query ? 'No article matches that search. Try another word, or clear the search.' : 'New articles will appear here as soon as they are published.'}</p>
           </div>
+        ) : (
+          <>
+            {lead && (
+              <Link to={`/blog/${lead.slug}`} className={`j-featured${lead.cover_image ? '' : ' no-cover'}`}>
+                {lead.cover_image && (
+                  <span className="j-cover">
+                    <img src={lead.cover_image} alt={lead.cover_alt || ''} loading="eager" />
+                  </span>
+                )}
+                <div>
+                  <Meta post={lead} />
+                  <h2>{lead.title}</h2>
+                  {lead.excerpt && <p>{lead.excerpt}</p>}
+                  <span className="j-more">Read the article <ArrowRight size={16} aria-hidden="true" /></span>
+                </div>
+              </Link>
+            )}
 
-          {/* Blogs Grid */}
-          {loading ? (
-            <div className="flex justify-center py-20">
-              <div className="w-8 h-8 border-2 border-brand-primary/30 border-t-brand-primary rounded-full animate-spin" />
-            </div>
-          ) : filteredBlogs.length === 0 ? (
-            <div className="text-center py-16 rounded-3xl bg-surface border border-hairline p-10 max-w-md mx-auto shadow-sm">
-              <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-brand-primary/10 border border-brand-primary/20 flex items-center justify-center text-brand-primary">
-                <Newspaper className="w-6 h-6" aria-hidden="true" />
-              </div>
-              <h3 className="type-h3 text-ink-primary mb-2">No Articles Found</h3>
-              <p className="type-caption text-ink-secondary">
-                Try searching for a different keyword or selecting &quot;All&quot; categories.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredBlogs.map((post, idx) => (
-                <ScrollReveal key={post.slug || idx} delay={idx * 0.08}>
-                  <article className="h-full rounded-3xl bg-surface border border-hairline hover:border-brand-primary/40 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group">
-                    <div>
-                      {/* Cover image with fixed aspect ratio */}
-                      <Link to={`/blog/${post.slug}`} className="block relative aspect-video overflow-hidden bg-subtle">
-                        <img
-                          src={post.cover_image || 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80'}
-                          alt={post.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          loading="lazy"
-                        />
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/90 backdrop-blur-md text-brand-primary border border-hairline shadow-sm">
-                          {post.category}
+            {rest.length > 0 && (
+              <div className="j-grid">
+                {rest.map((post) => (
+                  <article key={post.slug} className="j-card">
+                    <Link to={`/blog/${post.slug}`} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                      {post.cover_image && (
+                        <span className="j-cover">
+                          <img src={post.cover_image} alt={post.cover_alt || ''} loading="lazy" />
                         </span>
-                      </Link>
-
-                      {/* Content */}
-                      <div className="p-6">
-                        <div className="flex items-center gap-2 type-meta text-ink-muted mb-2 font-mono">
-                          <time>{formatDate(post.created_at)}</time>
-                          <span>•</span>
-                          <span>{post.target_audience || 'Engineering'}</span>
-                        </div>
-                        <h2 className="type-h3 text-ink-primary group-hover:text-brand-primary transition-colors mb-2.5 line-clamp-2">
-                          <Link to={`/blog/${post.slug}`}>
-                            {post.title}
-                          </Link>
-                        </h2>
-                        <p className="type-body text-ink-secondary text-xs sm:text-sm leading-relaxed line-clamp-3">
-                          {post.excerpt}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-6 pt-0 border-t border-hairline flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-brand-primary/10 text-brand-primary border border-brand-primary/20 text-xs flex items-center justify-center font-bold">
-                          {post.author_name ? post.author_name[0] : 'A'}
-                        </div>
-                        <span className="type-caption text-ink-secondary font-medium">{post.author_name || 'Amit Barai'}</span>
-                      </div>
-                      <Link
-                        to={`/blog/${post.slug}`}
-                        className="text-xs text-brand-primary font-bold hover:underline"
-                      >
-                        Read Article →
-                      </Link>
-                    </div>
+                      )}
+                      <Meta post={post} />
+                      <h2>{post.title}</h2>
+                      {post.excerpt && <p>{post.excerpt}</p>}
+                      <span className="j-more">Read the article <ArrowRight size={16} aria-hidden="true" /></span>
+                    </Link>
                   </article>
-                </ScrollReveal>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </>
+        )}
 
-          {/* Bottom Callout Band (Warm Subtle) */}
-          <div className="mt-16 rounded-3xl bg-subtle border border-hairline p-8 sm:p-12 text-center max-w-3xl mx-auto shadow-sm text-ink-primary">
-            <span className="type-meta text-brand-primary uppercase tracking-wider font-bold block mb-2 font-mono">
-              Have a Technical Question?
-            </span>
-            <h2 className="type-h2 text-ink-primary mb-3">
-              Consult with Senior Engineers Directly
-            </h2>
-            <p className="type-body text-ink-secondary text-sm mb-6 max-w-lg mx-auto">
-              Discuss your codebase audit, cloud database migration, or free student mentorship session with zero sales pitch.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <Link
-                to="/contact"
-                className="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-brand-primary text-white hover:bg-brand-primary-hover transition-all shadow-md"
-              >
-                Schedule Engineering Review →
-              </Link>
-              <Link
-                to="/career-guidance"
-                className="px-6 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-surface text-ink-primary border border-hairline hover:bg-white transition-all shadow-sm"
-              >
-                Student Counseling Portal →
-              </Link>
-            </div>
+        <aside className="j-cta-row" aria-label="Talk to OpenMNC">
+          <div>
+            <h2>Have a question about your own project?</h2>
+            <p>Tell us what you are building or deciding. We reply with a straight answer, not a sales script.</p>
           </div>
-        </div>
-      </main>
-    </>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <Link to="/contact" className="j-btn">Talk to the team</Link>
+            <Link to="/career-guidance" className="j-btn ghost">Free career guidance</Link>
+          </div>
+        </aside>
+      </div>
+    </div>
   )
 }

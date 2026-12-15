@@ -1,21 +1,138 @@
 import { Fragment } from 'react'
-const safe = url => { try { const u=new URL(url,window.location.origin);return ['https:','http:'].includes(u.protocol)?url:undefined } catch{return undefined} }
-export const headingId = text => text.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
-export function articleHeadings(content=''){return content.split('\n').filter(l=>/^#{2,3} /.test(l)).map((l,i)=>({text:l.replace(/^#+ /,''),id:headingId(l.replace(/^#+ /,''))+'-'+i}))}
-export default function ArticleContent({content=''}){
- const sections=[];let buffer=[],fenced=false
- for(const line of content.split('\n')){if(line.startsWith('```')){buffer.push(line);fenced=!fenced;if(!fenced){sections.push(buffer.join('\n'));buffer=[]}}else if(!line.trim()&&!fenced){if(buffer.length){sections.push(buffer.join('\n'));buffer=[]}}else buffer.push(line)}
- if(buffer.length)sections.push(buffer.join('\n'))
- let headingIndex=0
- return <>{sections.map((block,i)=>{
-  const lines=block.split('\n')
-  if(block.startsWith('```'))return <pre key={i} className="overflow-x-auto rounded-xl bg-dark-surface text-ink-on-dark p-5 text-sm"><code>{lines.slice(1,lines.at(-1)==='```'?-1:undefined).join('\n')}</code></pre>
-  if(/^#{2,3} /.test(block)){const level=block.startsWith('###')?3:2;const text=block.replace(/^#+ /,'');const id=headingId(text)+'-'+headingIndex++;return level===2?<h2 id={id} key={i} className="type-h2 text-ink-primary scroll-mt-28">{text}</h2>:<h3 id={id} key={i} className="type-h3 text-ink-primary scroll-mt-28">{text}</h3>}
-  if(block.startsWith('> '))return <aside key={i} className="border-l-4 border-brand-primary bg-brand-primary/5 p-5 rounded-r-xl">{block.replace(/^> /gm,'')}</aside>
-  const image=block.match(/^!\[([^\]]*)\]\(([^)]+)\)(?:\n(.+))?$/)
-  if(image&&safe(image[2]))return <figure key={i}><img src={safe(image[2])} alt={image[1]} loading="lazy" className="w-full rounded-xl"/>{image[3]&&<figcaption className="text-sm text-ink-muted mt-2">{image[3]}</figcaption>}</figure>
-  if(lines.length>1&&lines[0].includes('|')&&/^\|?\s*:?-{3}/.test(lines[1])){const cells=line=>line.replace(/^\||\|$/g,'').split('|').map(s=>s.trim());return <div key={i} className="overflow-auto"><table className="w-full border-collapse text-sm"><thead><tr>{cells(lines[0]).map((c,j)=><th className="text-left border border-hairline p-3" key={j}>{c}</th>)}</tr></thead><tbody>{lines.slice(2).map((line,j)=><tr key={j}>{cells(line).map((c,k)=><td className="border border-hairline p-3" key={k}>{c}</td>)}</tr>)}</tbody></table></div>}
-  if(block.startsWith('- '))return <ul key={i} className="list-disc pl-6 space-y-2">{lines.map((line,j)=><li key={j}>{line.replace(/^- /,'')}</li>)}</ul>
-  return <p key={i} className="whitespace-pre-wrap leading-relaxed">{block}</p>
- })}</>
+import { parseBlocks, parseInline, articleHeadings, headingId } from '../utils/articleMarkdown.js'
+
+// Kept so older imports keep working.
+export { articleHeadings, headingId }
+
+const isExternal = (href) => /^https?:\/\//i.test(href) && !/^https?:\/\/(www\.)?openmnc\.com(\/|$)/i.test(href)
+
+function Inline({ text }) {
+  const render = (nodes) =>
+    nodes.map((n, i) => {
+      if (n.t === 'text') return <Fragment key={i}>{n.v}</Fragment>
+      if (n.t === 'code') return <code key={i}>{n.v}</code>
+      if (n.t === 'strong') return <strong key={i}>{render(n.c)}</strong>
+      if (n.t === 'em') return <em key={i}>{render(n.c)}</em>
+      if (n.t === 'link') {
+        const external = isExternal(n.href)
+        return (
+          <a key={i} href={n.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+            {render(n.c)}
+          </a>
+        )
+      }
+      return null
+    })
+  return <>{render(parseInline(text))}</>
+}
+
+function Lines({ lines }) {
+  return lines.map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      <Inline text={line} />
+    </Fragment>
+  ))
+}
+
+// Renders article text (markdown) as real headings, paragraphs, lists, tables and figures.
+// Safe to run on the server: it never touches window or document.
+export default function ArticleContent({ content = '' }) {
+  const blocks = parseBlocks(content)
+
+  return (
+    <div className="j-prose">
+      {blocks.map((b, i) => {
+        switch (b.type) {
+          case 'heading': {
+            const Tag = `h${b.level}`
+            return (
+              <Tag id={b.id} key={i}>
+                <Inline text={b.raw} />
+                <a className="j-anchor" href={`#${b.id}`} aria-label={`Link to section: ${b.text}`}>#</a>
+              </Tag>
+            )
+          }
+          case 'paragraph':
+            return (
+              <p key={i}>
+                <Lines lines={b.lines} />
+              </p>
+            )
+          case 'list': {
+            const Tag = b.ordered ? 'ol' : 'ul'
+            return (
+              <Tag key={i} {...(b.ordered && b.start !== 1 ? { start: b.start } : {})}>
+                {b.items.map((item, j) => (
+                  <li key={j}>
+                    <Inline text={item.text} />
+                    {item.children.length > 0 && (
+                      <ul>
+                        {item.children.map((c, k) => (
+                          <li key={k}>
+                            <Inline text={c.text} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </Tag>
+            )
+          }
+          case 'quote':
+            return (
+              <blockquote key={i}>
+                <Lines lines={b.lines} />
+              </blockquote>
+            )
+          case 'code':
+            return (
+              <pre key={i} tabIndex={0}>
+                <code>{b.code}</code>
+              </pre>
+            )
+          case 'image':
+            if (!/^(https?:\/\/|\/)/i.test(b.src)) return null
+            return (
+              <figure key={i}>
+                <img src={b.src} alt={b.alt} loading="lazy" />
+                {b.caption && <figcaption>{b.caption}</figcaption>}
+              </figure>
+            )
+          case 'table':
+            return (
+              <div className="j-table" key={i} tabIndex={0}>
+                <table>
+                  <thead>
+                    <tr>
+                      {b.head.map((c, j) => (
+                        <th key={j} style={{ textAlign: b.align[j] || 'left' }}>
+                          <Inline text={c} />
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {b.rows.map((row, j) => (
+                      <tr key={j}>
+                        {row.map((c, k) => (
+                          <td key={k} style={{ textAlign: b.align[k] || 'left' }}>
+                            <Inline text={c} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
+          case 'rule':
+            return <hr key={i} />
+          default:
+            return null
+        }
+      })}
+    </div>
+  )
 }

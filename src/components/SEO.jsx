@@ -15,6 +15,7 @@ export default function SEO({
   type = 'website',
   schema = null,
   noindex = false,
+  author = 'Amit Barai, OpenMNC LLP',
 }) {
   // Ensure canonical URL is strictly non-www https://openmnc.com
   let cleanCanonical = canonical
@@ -47,7 +48,7 @@ export default function SEO({
       <meta name="title" content={title} />
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
-      <meta name="author" content="Amit Barai, OpenMNC LLP" />
+      <meta name="author" content={author} />
       <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
 
       {/* 2. Canonical URL (Strictly route-specific non-www https://openmnc.com) */}

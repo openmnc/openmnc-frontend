@@ -419,10 +419,9 @@ export const blogPostSchema = (post) => {
     datePublished: post.created_at,
     dateModified: post.updated_at || post.created_at,
     author: {
-      "@type": "Person",
-      name: post.author_name || "Amit Barai",
-      jobTitle: post.author_role || "Founder & Director, OpenMNC LLP",
-      url: "https://openmnc.com/about",
+      "@type": "Organization",
+      name: "OpenMNC LLP",
+      url: "https://openmnc.com",
     },
     publisher: {
       "@type": "Organization",
@@ -430,7 +429,7 @@ export const blogPostSchema = (post) => {
       url: "https://openmnc.com",
       logo: {
         "@type": "ImageObject",
-        url: "https://openmnc.com/logo.svg",
+        url: "https://openmnc.com/logo.png",
       },
     },
     articleSection: post.category || "Technology",
