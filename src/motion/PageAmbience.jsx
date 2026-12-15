@@ -15,7 +15,7 @@ const ROUTE_SHAPES = [
   [/^\/inhouse-products/, { shape: 'lattice', seed: 8 }],
   [/^\/blog\/.+/, { shape: 'constellation', anchor: 'full', seed: 3, density: 0.45, opacity: 0.55 }],
   [/^\/blog/, { shape: 'wave', anchor: 'full', seed: 9, density: 0.75, opacity: 0.8 }],
-  [/^\/(privacy-policy|terms|refund-policy)/, { shape: 'constellation', anchor: 'full', seed: 2, density: 0.4, opacity: 0.5 }],
+  [/^\/(privacy-policy|terms|refund-policy)/, { shape: 'constellation', anchor: 'full', seed: 2, density: 0.3, opacity: 0.34 }],
   [/^\/(services|solutions)/, { shape: 'lattice', seed: 14 }],
 ]
 
