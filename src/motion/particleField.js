@@ -218,10 +218,15 @@ export function mountParticleField(host, options = {}) {
     const narrow = width < 900
     // Leave room for the fixed header so shapes never sit under the navigation bar.
     const top = Math.min(84, height * 0.18)
-    if (anchor === 'center' || narrow) {
+    if (anchor === 'center') {
       cx = width / 2
-      cy = narrow && anchor === 'right' ? Math.min(height * 0.32, 300) : height / 2
+      cy = height / 2
       scale = Math.min(width * (narrow ? 0.42 : 0.34), height * 0.42, 340)
+    } else if (narrow && anchor !== 'full') {
+      // Phones and tablets: the shape becomes a corner ornament, half off the edge, so text stays clean.
+      cx = width * 0.92
+      cy = top + Math.min(height * 0.16, 150)
+      scale = Math.min(width * 0.34, 190)
     } else if (anchor === 'edge') {
       // Centered headlines: the shape sits at the right edge so it frames the text instead of covering it.
       cx = width * 0.9
