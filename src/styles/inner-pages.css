@@ -1,0 +1,51 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Inner pages share the homepage's voice: Newsreader serif headlines, DM Sans
+   body, one sand accent, and an italic serif for the highlighted words.
+   Works in both themes because colours come from the theme layers.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.premium-inner-page { font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.premium-inner-page :is(h3, h4, .font-sans, .type-h3) { font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+
+.premium-site .type-h1 {
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.premium-site .type-h2 {
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.premium-inner-page .type-h3 { letter-spacing: -0.01em; line-height: 1.25; }
+.premium-inner-page .type-eyebrow {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+/* Highlighted words in headlines: italic serif in the sand accent, like the homepage "engineered." */
+.premium-site :is(h1, h2) .bg-clip-text {
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  background-image: linear-gradient(100deg, #e6cf9f 0%, #f1dfb6 45%, #c9a96a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.08em; /* keeps the italic overhang from clipping */
+}
+html[data-theme='light'] .premium-site :is(h1, h2) .bg-clip-text {
+  background-image: linear-gradient(100deg, #8a5d2a 0%, #a8763a 50%, #6f4a1f 100%);
+}
+
+/* Eyebrow pills above headlines */
+.premium-inner-page :is(.type-eyebrow, [class*='font-mono'][class*='uppercase']) { text-wrap: balance; }
+
+/* Readable measure for long paragraphs on wide screens */
+.premium-inner-page :is(.type-lead, .type-body) { text-wrap: pretty; }

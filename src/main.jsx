@@ -20,5 +20,6 @@ import './styles/journal.css'
 
 import './styles/admin-workspace.css'
 import './styles/responsive-fixes.css'
+import './styles/inner-pages.css'
 import './styles/theme-light.css'
 import './styles/motion.css'

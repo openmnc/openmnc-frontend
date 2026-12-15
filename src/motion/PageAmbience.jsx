@@ -66,7 +66,15 @@ export default function PageAmbience() {
       const cfg = configFor(pathname)
       // A section that already draws its own 3D art gets a quieter, full-bleed field.
       const hasArt = !!hero.querySelector('canvas')
-      const options = hasArt ? { shape: 'constellation', anchor: 'full', seed: cfg.seed, density: 0.35, opacity: 0.5 } : cfg
+      let options = hasArt ? { shape: 'constellation', anchor: 'full', seed: cfg.seed, density: 0.35, opacity: 0.5 } : cfg
+      // A centered headline gets the shape framed at the edge, never behind the words.
+      const h1 = hero.querySelector('h1')
+      if (!hasArt && h1 && !options.anchor) {
+        const hr = hero.getBoundingClientRect()
+        const tr = h1.getBoundingClientRect()
+        const centered = Math.abs((tr.left + tr.width / 2) - (hr.left + hr.width / 2)) < hr.width * 0.08 && tr.width < hr.width * 0.85
+        if (centered) options = { ...options, anchor: 'edge' }
+      }
       const mod = await import('./particleField.js')
       if (cancelled || !hero.isConnected) return
       host = hero

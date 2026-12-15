@@ -220,6 +220,11 @@ export function mountParticleField(host, options = {}) {
       cx = width / 2
       cy = narrow && anchor === 'right' ? Math.min(height * 0.32, 300) : height / 2
       scale = Math.min(width * (narrow ? 0.42 : 0.34), height * 0.42, 340)
+    } else if (anchor === 'edge') {
+      // Centered headlines: the shape sits at the right edge so it frames the text instead of covering it.
+      cx = width * 0.9
+      cy = Math.min(height * 0.52, 440)
+      scale = Math.min(width * 0.2, height * 0.42, 320)
     } else if (anchor === 'full') {
       cx = width / 2
       cy = height / 2
@@ -361,7 +366,13 @@ export function mountParticleField(host, options = {}) {
       const alpha = Math.min(1, base * (0.35 + p.depth * 0.55) * (0.7 + disturbed * 0.6))
       const sz = size * (0.6 + p.depth * 0.55 + p.rnd * 0.5 + disturbed * 0.6)
       ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(3)})`
-      ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz)
+      if (sz < 1.6) {
+        ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz)
+      } else {
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, sz / 2, 0, TAU)
+        ctx.fill()
+      }
     }
     // Thin threads between particles right under the pointer, for a "connected" feel
     if (pointer.strength > 0.05 && !small) {
