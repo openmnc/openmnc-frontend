@@ -156,3 +156,11 @@ html[data-theme='light'] .premium-site.premium-home #client-feedback button.bg-a
 
 /* A white pill keeps dark text in the dark theme (was white on white) */
 html:not([data-theme='light']) .premium-site:not(.premium-inner-page) .bg-white.text-ink-primary { color: #17130d; }
+
+/* Shared section headers (home "Why OpenMNC", About, Career guidance): theme-aware, serif, sand eyebrow */
+.premium-site .omc-sh-eyebrow { color:#c9a96a; }
+.premium-site .omc-sh-title { font-family:'Newsreader','Iowan Old Style',Georgia,serif; font-weight:500; letter-spacing:-0.018em; color:#f1ece2; }
+.premium-site .omc-sh-sub { color:#b9b2a5; }
+html[data-theme='light'] .premium-site .omc-sh-eyebrow { color:#8a5d2a; }
+html[data-theme='light'] .premium-site .omc-sh-title { color:#1b1812; }
+html[data-theme='light'] .premium-site .omc-sh-sub { color:#4c4538; }
