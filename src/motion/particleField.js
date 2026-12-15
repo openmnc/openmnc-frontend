@@ -115,7 +115,7 @@ function textPoints(text, n, r) {
   g.fillStyle = '#000'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = `600 ${text.length > 4 ? 96 : 150}px Newsreader, Georgia, serif`
+  g.font = `600 ${text.length > 4 ? 104 : 184}px Newsreader, Georgia, serif`
   g.fillText(text, w / 2, h / 2 + 6)
   const data = g.getImageData(0, 0, w, h).data
   const filled = []
@@ -186,6 +186,8 @@ export function mountParticleField(host, options = {}) {
     const areaFactor = Math.min(1.25, Math.max(0.45, (width * height) / (1280 * 720)))
     let n = Math.round((shape === 'wave' ? 1500 : 1300) * areaFactor * density * (lowPower ? 0.55 : 1) * (small ? 0.62 : 1))
     n = Math.max(260, Math.min(n, 2200))
+    // Glyphs need a dense, size-independent count or the letters read as noise.
+    if (shape === 'text') n = Math.round(1700 * density * (lowPower ? 0.6 : 1))
     if (n === shapeCount && parts.length) return
     shapeCount = n
     const pr = rand(seed)
@@ -221,7 +223,9 @@ export function mountParticleField(host, options = {}) {
     if (anchor === 'center') {
       cx = width / 2
       cy = height / 2
-      scale = Math.min(width * (narrow ? 0.42 : 0.34), height * 0.42, 340)
+      scale = shape === 'text'
+        ? Math.min(width * 0.47, height * 0.95, 440)
+        : Math.min(width * (narrow ? 0.42 : 0.34), height * 0.42, 340)
     } else if (narrow && anchor !== 'full') {
       // Phones and tablets: the shape becomes a corner ornament, half off the edge, so text stays clean.
       cx = width * 0.92
