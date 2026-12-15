@@ -222,3 +222,14 @@ html.omc-theme-switching :is(body, .premium-site, .premium-site *, .site-header,
 /* Homepage hero poster (shown before the 3D rings load, and for reduced motion) */
 html[data-theme='light'] .hero-poster g:first-child { stroke: #8a5d2a; }
 html[data-theme='light'] .hero-poster g:last-child { stroke: #2f4f8f; }
+
+/* Status colours on paper */
+html[data-theme='light'] .premium-site :is(.text-red-400, .text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-500\/80) { color: #b3263a; }
+html[data-theme='light'] .premium-site :is(.bg-red-50, .bg-red-50\/80, .bg-red-100) { background-color: #fbeceb; }
+html[data-theme='light'] .premium-site :is(.border-red-200, .border-red-300) { border-color: #efc4c6; }
+html[data-theme='light'] .premium-site :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950, .text-green-600, .text-green-700, .text-status-success) { color: #1d6b47; }
+html[data-theme='light'] .premium-site :is(.bg-emerald-50, .bg-emerald-50\/80, .bg-emerald-100, .bg-emerald-100\/60, .bg-emerald-100\/80, .bg-green-50) { background-color: #e8f3ec; }
+html[data-theme='light'] .premium-site :is(.border-emerald-200, .border-emerald-300) { border-color: #bfdccb; }
+html[data-theme='light'] .premium-site :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900) { color: #8a5a12; }
+html[data-theme='light'] .premium-site :is(.bg-amber-50, .bg-amber-50\/90, .bg-amber-100, .bg-amber-100\/60) { background-color: #f8efdc; }
+html[data-theme='light'] .premium-site :is(.border-amber-200, .border-amber-300) { border-color: #e6cf9f; }

@@ -83,3 +83,14 @@ html[data-theme='light'] .premium-site { --omc-accent: 138 93 42; --omc-accent-s
 .premium-site :is(.hover\:bg-brand-primary-hover:hover, .hover\:bg-blue-700:hover) { background-color: rgb(var(--omc-accent)); }
 .premium-site :is(.ring-blue-600\/30, .ring-blue-500) { --tw-ring-color: rgb(var(--omc-accent) / 45%); }
 .premium-site :is(.from-brand-primary, .from-blue-600) { --tw-gradient-from: rgb(var(--omc-accent)) var(--tw-gradient-from-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }
+
+/* Status colours (errors, success, notices) stay readable on the dark ground */
+.premium-site :is(.text-red-400, .text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-red-500\/80) { color: #ff9eab; }
+.premium-site :is(.bg-red-50, .bg-red-50\/80, .bg-red-100) { background-color: rgb(255 110 130 / 9%); }
+.premium-site :is(.border-red-200, .border-red-300) { border-color: rgb(255 140 160 / 30%); }
+.premium-site :is(.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950, .text-green-600, .text-green-700) { color: #93e0bd; }
+.premium-site :is(.bg-emerald-50, .bg-emerald-50\/80, .bg-emerald-100, .bg-emerald-100\/60, .bg-emerald-100\/80, .bg-green-50) { background-color: rgb(110 220 170 / 8%); }
+.premium-site :is(.border-emerald-200, .border-emerald-300) { border-color: rgb(110 220 170 / 26%); }
+.premium-site :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900) { color: #f0c987; }
+.premium-site :is(.bg-amber-50, .bg-amber-50\/90, .bg-amber-100, .bg-amber-100\/60) { background-color: rgb(240 190 110 / 9%); }
+.premium-site :is(.border-amber-200, .border-amber-300) { border-color: rgb(240 190 110 / 28%); }
