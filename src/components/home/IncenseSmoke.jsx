@@ -38,7 +38,7 @@ function readColour(el) {
   return v || '230 207 159'
 }
 
-export default function IncenseSmoke({ sources = '0.18,0.5,0.82', intensity = 1, className = '' }) {
+export default function IncenseSmoke({ sources = '0.07,0.64,0.79,0.93', intensity = 1, className = '' }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -51,7 +51,8 @@ export default function IncenseSmoke({ sources = '0.18,0.5,0.82', intensity = 1,
     const small = window.matchMedia('(max-width: 767px)').matches
     const noise = makeNoise(11)
     const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5)
-    const POINTS = small ? 70 : 110 // points per wisp
+    const POINTS = small ? 110 : 160 // points per wisp
+    const LIFE = 10 // seconds a point lives
 
     let w = 0, h = 0
     let rgb = readColour(canvas)
@@ -59,7 +60,10 @@ export default function IncenseSmoke({ sources = '0.18,0.5,0.82', intensity = 1,
     const pointer = { x: -9999, y: -9999, vx: 0 }
 
     // Each source holds one wisp: a list of points, newest at the bottom.
-    const wisps = String(sources).split(',').map(Number).map((sx, i) => ({ sx, phase: i * 1.7, pts: [], acc: 0 }))
+    const wisps = String(sources).split(',').map(Number).flatMap((sx, i) => [
+      { sx, phase: i * 1.7, pts: [], acc: 0 },
+      { sx: sx + 0.006, phase: i * 1.7 + 0.9, pts: [], acc: 0.035 },
+    ])
 
     const resize = () => {
       const r = canvas.getBoundingClientRect()
@@ -70,34 +74,46 @@ export default function IncenseSmoke({ sources = '0.18,0.5,0.82', intensity = 1,
 
     const step = (dt) => {
       t += dt
-      const rise = h / 9 // px per second
+      const rise = h / 11 // px per second
       for (const wisp of wisps) {
         // Emit a new point at the stick's tip at a steady rate.
         wisp.acc += dt
-        const every = 0.085
+        const every = 0.07
         while (wisp.acc > every) {
           wisp.acc -= every
-          const sway = Math.sin(t * 0.6 + wisp.phase) * 3
+          const sway = Math.sin(t * 0.5 + wisp.phase) * 4
           wisp.pts.push({ x: wisp.sx * w + sway, y: h + 4, vx: 0, age: 0 })
           if (wisp.pts.length > POINTS) wisp.pts.shift()
         }
         for (const p of wisp.pts) {
           p.age += dt
-          const life = Math.min(p.age / 9, 1) // 0 at the tip, 1 near the top
+          const life = Math.min(p.age / LIFE, 1) // 0 at the tip, 1 near the end
           // Curl: a slow noise field steers sideways, more strongly as the smoke climbs.
-          const n = noise(p.x * 0.006 + wisp.phase, p.y * 0.005 - t * 0.18)
-          const angle = (n - 0.5) * Math.PI * 2.4
-          p.vx += Math.sin(angle) * 26 * life * life * dt
+          const n = noise(p.x * 0.0045 + wisp.phase * 3, p.y * 0.0038 - t * 0.22)
+          const angle = (n - 0.5) * Math.PI * 3
+          p.vx += Math.sin(angle) * 95 * life * dt
+          // A gentle travelling wave gives the S-shaped bends of real incense smoke.
+          p.vx += Math.sin(p.y * 0.012 + t * 0.9 + wisp.phase) * 14 * life * dt
           // The pointer acts like a breath of air.
           const dx = p.x - pointer.x, dy = p.y - pointer.y
           const d2 = dx * dx + dy * dy
-          if (d2 < 22000) p.vx += pointer.vx * 0.9 * (1 - d2 / 22000) * dt
-          p.vx *= 0.985
+          if (d2 < 26000) p.vx += pointer.vx * 1.1 * (1 - d2 / 26000) * dt
+          p.vx *= 0.982
           p.x += p.vx * dt
-          p.y -= rise * (1 - life * 0.35) * dt
+          p.y -= rise * (1 - life * 0.3) * dt
         }
       }
       pointer.vx *= 0.9
+    }
+
+    // One continuous path per wisp, so the thread never breaks into dashes.
+    const trace = (pts) => {
+      ctx.beginPath()
+      ctx.moveTo(pts[pts.length - 1].x, pts[pts.length - 1].y)
+      for (let k = pts.length - 2; k > 0; k--) {
+        const m = pts[k], nx = pts[k - 1]
+        ctx.quadraticCurveTo(m.x, m.y, (m.x + nx.x) / 2, (m.y + nx.y) / 2)
+      }
     }
 
     const draw = () => {
@@ -105,33 +121,23 @@ export default function IncenseSmoke({ sources = '0.18,0.5,0.82', intensity = 1,
       ctx.lineCap = 'round'; ctx.lineJoin = 'round'
       for (const wisp of wisps) {
         const pts = wisp.pts
-        if (pts.length < 3) continue
-        // Draw in short runs so opacity and width can change along the wisp.
-        for (let i = pts.length - 1; i > 1; i -= 3) {
-          const a = pts[i], b = pts[Math.max(i - 3, 0)]
-          const life = Math.min(a.age / 9, 1)
-          const fadeIn = Math.min(a.age / 0.6, 1)
-          const alpha = fadeIn * (1 - life) ** 1.4 * 0.55 * intensity
-          if (alpha < 0.004) continue
-          ctx.beginPath()
-          ctx.moveTo(a.x, a.y)
-          for (let k = i - 1; k >= Math.max(i - 3, 0) + 1; k--) {
-            const m = pts[k], nx = pts[k - 1]
-            ctx.quadraticCurveTo(m.x, m.y, (m.x + nx.x) / 2, (m.y + nx.y) / 2)
-          }
-          ctx.lineTo(b.x, b.y)
-          // A soft halo, then the fine thread.
-          ctx.strokeStyle = `rgb(${rgb} / ${alpha * 0.16})`
-          ctx.lineWidth = 2 + life * 22
-          ctx.stroke()
-          ctx.strokeStyle = `rgb(${rgb} / ${alpha * 0.32})`
-          ctx.lineWidth = 1 + life * 8
-          ctx.stroke()
-          ctx.strokeStyle = `rgb(${rgb} / ${alpha})`
-          ctx.lineWidth = 0.7 + life * 1.4
-          ctx.stroke()
-        }
+        if (pts.length < 4) continue
+        const top = pts[0].y
+        // Opacity follows height: clear at the tip, strongest low down, gone at the top.
+        const g = ctx.createLinearGradient(0, h, 0, Math.min(top, h - 1))
+        const a = 0.75 * intensity
+        g.addColorStop(0, `rgb(${rgb} / 0)`)
+        g.addColorStop(0.06, `rgb(${rgb} / ${a})`)
+        g.addColorStop(0.45, `rgb(${rgb} / ${a * 0.55})`)
+        g.addColorStop(1, `rgb(${rgb} / 0)`)
+        trace(pts)
+        ctx.strokeStyle = g
+        ctx.globalAlpha = 0.06; ctx.lineWidth = 26; ctx.stroke()
+        ctx.globalAlpha = 0.12; ctx.lineWidth = 9; ctx.stroke()
+        ctx.globalAlpha = 0.35; ctx.lineWidth = 3; ctx.stroke()
+        ctx.globalAlpha = 1; ctx.lineWidth = 1.1; ctx.stroke()
       }
+      ctx.globalAlpha = 1
     }
 
     const loop = (now) => {
@@ -168,7 +174,7 @@ export default function IncenseSmoke({ sources = '0.18,0.5,0.82', intensity = 1,
     const boot = () => {
       resize()
       // Fill the frame so the smoke is already standing when it appears.
-      for (let i = 0; i < 260; i++) step(1 / 30)
+      for (let i = 0; i < 360; i++) step(1 / 30)
       draw()
       canvas.classList.add('is-ready')
       io.observe(canvas)
