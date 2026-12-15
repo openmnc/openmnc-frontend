@@ -96,7 +96,7 @@ html[data-theme='light'] .premium-site { --omc-accent: 138 93 42; --omc-accent-s
 .premium-site :is(.border-amber-200, .border-amber-300) { border-color: rgb(240 190 110 / 28%); }
 
 /* Every inner-page headline uses the serif voice (the journal already does) */
-.premium-inner-page h1 {
+.premium-site.premium-inner-page h1 {
   font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
   font-weight: 500;
   letter-spacing: -0.018em;
