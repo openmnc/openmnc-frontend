@@ -155,4 +155,4 @@ html[data-theme='light'] .premium-site.premium-home #client-feedback button.bg-a
 }
 
 /* A white pill keeps dark text in the dark theme (was white on white) */
-html:not([data-theme='light']) .bg-white.text-ink-primary { color: #17130d; }
+html:not([data-theme='light']) .premium-site:not(.premium-inner-page) .bg-white.text-ink-primary { color: #17130d; }
