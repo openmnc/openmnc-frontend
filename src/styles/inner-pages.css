@@ -94,3 +94,15 @@ html[data-theme='light'] .premium-site { --omc-accent: 138 93 42; --omc-accent-s
 .premium-site :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900) { color: #f0c987; }
 .premium-site :is(.bg-amber-50, .bg-amber-50\/90, .bg-amber-100, .bg-amber-100\/60) { background-color: rgb(240 190 110 / 9%); }
 .premium-site :is(.border-amber-200, .border-amber-300) { border-color: rgb(240 190 110 / 28%); }
+
+/* Every inner-page headline uses the serif voice (the journal already does) */
+.premium-inner-page h1 {
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+/* A field with an error message right after it gets a red edge */
+.premium-site :is(input, textarea, select):has(+ :is(p, span)[class*='text-red']) { border-color: #ff8a9a; }
+html[data-theme='light'] .premium-site :is(input, textarea, select):has(+ :is(p, span)[class*='text-red']) { border-color: #b3263a; }

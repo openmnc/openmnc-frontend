@@ -72,7 +72,8 @@ export default function PageAmbience() {
       if (!hasArt && h1 && !options.anchor) {
         const hr = hero.getBoundingClientRect()
         const tr = h1.getBoundingClientRect()
-        const centered = Math.abs((tr.left + tr.width / 2) - (hr.left + hr.width / 2)) < hr.width * 0.08 && tr.width < hr.width * 0.85
+        const centered = getComputedStyle(h1).textAlign === 'center'
+          || (Math.abs((tr.left + tr.width / 2) - (hr.left + hr.width / 2)) < hr.width * 0.08 && tr.width < hr.width * 0.85)
         if (centered) options = { ...options, anchor: 'edge' }
       }
       const mod = await import('./particleField.js')
