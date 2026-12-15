@@ -16,6 +16,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 import './styles/premium-home.css'
 import './styles/home-editorial.css'
+import './styles/home-portal.css'
 import './styles/journal.css'
 
 import './styles/admin-workspace.css'

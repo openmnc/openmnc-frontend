@@ -4,13 +4,15 @@ import { organizationSchema, localBusinessSchema, websiteSchema, blogPostSchema,
 import { jobPath } from '../src/utils/jobs.js'
 import { dynamicFaqSchema } from '../src/utils/jsonld.js'
 import { articlePageHtml } from '../src/utils/articleHtml.js'
+import { HOME_FAQ, homeFaqSchema } from '../src/utils/homeFaq.js'
+import { SERVICE_GROUPS, INDUSTRIES } from '../src/components/navigation/siteMap.js'
 import { clip, plainText } from '../src/utils/articleMarkdown.js'
 
 const base = 'https://openmnc.com'
 const configuredApi = (process.env.VITE_API_URL || process.env.PRERENDER_API_URL || 'https://openmnc-backend.onrender.com/api').replace(/\/+$/, '')
 const api = configuredApi.endsWith('/api') ? configuredApi : `${configuredApi}/api`
 const pages = [
-  ['/', 'Open MNC LLP | Custom Software & App Engineering', 'Open MNC LLP is a Kolkata, West Bengal software engineering company. We build custom web and mobile apps, audit prototypes, and support app publishing.', 'Custom software and app engineering', 'Explore our focused software engineering, app publishing, and student guidance pages.'],
+  ['/', 'Custom Software & App Development Company in Kolkata | OpenMNC', 'OpenMNC builds custom web and mobile apps in Kolkata, fixes AI-built apps, publishes on Play Store and App Store, and sets up commission-free restaurant ordering.', 'Custom software & app development, built to last', 'We build web and mobile apps, fix AI-built prototypes, get apps approved on Google Play and the App Store, and set up commission-free ordering for restaurants. Local brands grow with us on social media, and students get free career guidance.'],
   ['/services', 'Business Software Services | Open MNC LLP', 'Explore custom web and app engineering, restaurant automation, and social media growth services from Open MNC LLP.', 'Business software services', 'Choose the service that matches your project.'],
   ['/services/custom-web-app-engineering', 'Custom Web & App Engineering | Open MNC LLP', 'Custom web platforms and mobile app engineering with defined scope and ownership.', 'Custom web and app engineering', 'Scalable websites, applications, and product engineering.'],
   ['/services/custom-development/analytics-tracking', 'Custom Analytics & Attribution Engineering | Open MNC LLP', 'Plan a private analytics and attribution system with event tracking APIs, mobile SDK integration, and ownership of your business data.', 'Custom analytics and attribution engineering', 'Define meaningful product events, collect them through tracking APIs or lightweight mobile and web integrations, and inspect conversion paths in reports. Keep agreed event data in infrastructure and accounts you control, with retention and access rules defined during discovery.'],
@@ -122,16 +124,18 @@ for (const [path, title, description, heading, copy, modified, schema, image] of
   const url = `${base}${path === '/' ? '/' : path}`
   const post = path.startsWith('/blog/') ? blogs.find(b => `/blog/${b.slug}` === path) : null
   const breadcrumb = post ? { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Blog', '/blog'], [post.title, path]].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${base}${p}` })) } : null
-  const schemas = path === '/' ? [websiteSchema, organizationSchema, localBusinessSchema] : post ? [schema, breadcrumb, dynamicFaqSchema(post.faqs)].filter(Boolean) : [schema || organizationSchema]
+  const schemas = path === '/' ? [websiteSchema, organizationSchema, localBusinessSchema, homeFaqSchema] : post ? [schema, breadcrumb, dynamicFaqSchema(post.faqs)].filter(Boolean) : [schema || organizationSchema]
   const robots = path === '/careers/track' ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'
   const head = `<title>${escape(title)}</title><meta name="description" content="${escape(description)}"><meta name="robots" content="${robots}"><link rel="canonical" href="${escape(url)}"><meta property="og:type" content="${path.startsWith('/blog/') ? 'article' : 'website'}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${escape(url)}"><meta property="og:image" content="${escape(image || `${base}/logo.webp`)}"><meta name="twitter:card" content="summary_large_image">${schemas.map(s => `<script type="application/ld+json">${safeJson(s)}</script>`).join('')}`
   const links = related(path).filter(p => p !== path).map(p => { const page = pages.find(x => x[0] === p); return page ? `<a href="${escape(p)}">${escape(page[3])}</a>` : '' }).join(' ')
   const service = serviceData.find(s => path === `/services/${s.slug}`)
   const extra = service?.faqs?.slice(0, 5).map(f => `<section><h2>${escape(f.question)}</h2><p>${escape(f.answer)}</p></section>`).join('') || ''
+  // Homepage: the service directory, industries and FAQ, so crawlers see the same structure as visitors.
+  const homeHtml = path === '/' ? `<section><h2>Software development services, sorted by what you need</h2>${SERVICE_GROUPS.map(g => `<section><h3>${escape(g.title)}</h3><p>${escape(g.line)}</p><ul>${g.links.map(l => `<li><a href="${escape(l.to)}">${escape(l.label)}</a>: ${escape(l.desc)}</li>`).join('')}</ul></section>`).join('')}</section><section><h2>Who we build for, and the problem we solve</h2>${INDUSTRIES.map(i => `<section><h3>${escape(i.title)}</h3><p>${escape(i.problem)} ${escape(i.answer)} <a href="${escape(i.to)}">${escape(i.cta)}</a></p></section>`).join('')}</section><section><h2>Frequently asked questions</h2>${HOME_FAQ.map(f => `<section><h3>${escape(f.q)}</h3><p>${escape(f.a)}</p></section>`).join('')}</section>` : ''
   const legal = policies[path]?.sections.map(([q, a]) => `<section><h2>${escape(q)}</h2><p>${escape(a)}</p></section>`).join('') || ''
   let article = `<article><h1>${escape(heading)}</h1><p>${escape(copy)}</p>`
   if (post) { try { article = articlePageHtml(post) } catch (error) { console.warn(`[prerender] full article HTML failed for ${path}: ${error.message}`) } }
-  const content = `<main id="main-content">${article.replace(/<\/article>$/, '')}${extra}${legal}${path === '/blog' ? blogs.map(p => `<p><a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> — ${escape(p.excerpt)}</p>`).join('') : ''}${path === '/careers' ? jobs.map(j => `<p><a href="${escape(jobPath(j))}">${escape(j.title)}</a></p>`).join('') : ''}</article><nav aria-label="Related pages">${links}</nav></main>`
+  const content = `<main id="main-content">${article.replace(/<\/article>$/, '')}${extra}${homeHtml}${legal}${path === '/blog' ? blogs.map(p => `<p><a href="/blog/${escape(p.slug)}">${escape(p.title)}</a> — ${escape(p.excerpt)}</p>`).join('') : ''}${path === '/careers' ? jobs.map(j => `<p><a href="${escape(jobPath(j))}">${escape(j.title)}</a></p>`).join('') : ''}</article><nav aria-label="Related pages">${links}</nav></main>`
   const html = remove.replace('</head>', `${head}</head>`).replace(/<div id="root">[\s\S]*?<\/div>(?=\s*<script|\s*<\/body>)/, `<div id="root">${content}</div>`)
   const output = `dist${path === '/' ? '' : path}/index.html`
   if (path !== '/') await mkdir(`dist${path}`, { recursive: true })

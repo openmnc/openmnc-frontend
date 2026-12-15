@@ -1,43 +1,52 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, Phone, MapPin, Star } from 'lucide-react'
+import { Mail, Phone, MapPin, Star, ArrowUpRight, MessageSquare } from 'lucide-react'
 import GoogleReviewModal from './GoogleReviewModal.jsx'
 import { settingsApi } from '../api/settings.js'
+import { SERVICE_GROUPS, INDUSTRIES, LEGAL_LINKS } from './navigation/siteMap.js'
+import '../styles/footer.css'
+
+// Footer columns are grouped by what people search for. Names and routes come
+// from one shared map (navigation/siteMap.js), so the menu and footer agree.
+const linkOnly = (l) => ({ label: l.label, to: l.to })
+const group = (id) => SERVICE_GROUPS.find((g) => g.id === id).links.map(linkOnly)
 
 const FOOTER_SECTIONS = [
   {
-    title: 'Software Solutions (5 Pillars)',
+    title: 'App development',
     links: [
-      { label: 'Custom Web & App Engineering', to: '/services/custom-web-app-engineering' },
-      { label: 'Vibe-Coded App Audit & Fixing', to: '/services/vibe-coded-app-audit-and-fixing' },
-      { label: 'Play Store & App Store Publishing', to: '/services/app-store-play-store-publishing-and-approval' },
-      { label: 'App Transfer & Database Migration', to: '/services/app-transfer-and-database-migration' },
-      { label: 'Scalable Custom Software Dev', to: '/services/custom-software-and-scalable-app-development' },
-      { label: 'App Maintenance & Support (AMC)', to: '/services/app-maintenance-and-support' },
-      { label: 'Social Media & Reels Growth', to: '/services/social-media-growth-systems' },
-      { label: 'All Services Overview Hub', to: '/services' },
+      ...group('build').filter((l) => l.to !== '/solutions/custom-web-app-development'),
+      ...group('fix'),
+      ...group('launch'),
+      ...group('maintain'),
     ],
   },
   {
-    title: 'Career Guidance & Academy',
+    title: 'Business growth',
     links: [
-      { label: '100% Free Career Guidance (12th Pass)', to: '/career-guidance' },
-      { label: 'College Fee Subsidies (₹3k–₹10k)', to: '/career-guidance#subsidies' },
-      { label: '3-Month Advanced Industrial Training', to: '/services/industrial-training' },
-      { label: 'Live Engineering Internships', to: '/careers' },
-      { label: 'Track Candidate Application', to: '/careers/track' },
+      ...group('grow'),
+      { label: 'Ordering websites & D2C apps', to: '/solutions/custom-web-app-development' },
+      { label: 'In-house products', to: '/inhouse-products' },
+      { label: 'All services', to: '/services' },
     ],
+  },
+  {
+    title: 'Industries',
+    links: INDUSTRIES.map((i) => ({ label: i.title, to: i.to })),
+  },
+  {
+    title: 'Students & careers',
+    links: [...group('learn'), { label: 'Track an application', to: '/careers/track' }],
   },
   {
     title: 'Company',
     links: [
       { label: 'About OpenMNC', to: '/about' },
-      { label: 'Blog & Insights', to: '/blog' },
-      { label: 'Contact & Booking', to: '/contact' },
-      { label: 'Privacy Policy', to: '/privacy-policy' },
-      { label: 'Terms of Service', to: '/terms' },
-      { label: 'Refund Policy', to: '/refund-policy' },
+      { label: 'Blog & guides', to: '/blog' },
+      { label: 'Careers', to: '/careers' },
+      { label: 'Contact & booking', to: '/contact' },
     ],
+    review: true,
   },
 ]
 
@@ -56,106 +65,44 @@ export default function Footer() {
 
   return (
     <>
-      <footer
-        className="bg-subtle text-ink-primary border-t border-hairline"
-        role="contentinfo"
-        aria-label="Site footer"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
-            {/* Brand column (2 cols on desktop) */}
-            <div className="lg:col-span-2">
-              <Link to="/" className="inline-flex items-center gap-2.5 mb-4 group" aria-label="OpenMNC">
-                <img
-                  src="/logo.webp"
-                  alt="OpenMNC Emblem"
-                  width="32"
-                  height="32"
-                  className="w-8 h-8 object-contain transition-transform duration-200 group-hover:scale-105"
-                />
-                <div className="flex items-center">
-                  <span className="font-heading text-2xl font-bold text-ink-primary">Open</span>
-                  <span className="font-heading text-2xl font-bold text-brand-primary">MNC</span>
-                  <span className="ml-0.5 w-2 h-2 rounded-full bg-brand-primary" aria-hidden="true" />
-                </div>
+      <footer className="site-footer" role="contentinfo" aria-label="Site footer">
+        <div className="ft-wrap">
+          <div className="ft-top">
+            <div className="ft-brand">
+              <Link to="/" className="ft-logo" aria-label="OpenMNC home">
+                <img src="/logo.webp" alt="" width="32" height="32" />
+                <span>Open<em>MNC</em></span>
               </Link>
-              <p className="text-ink-secondary text-sm leading-relaxed mb-6 max-w-sm">
+              <p className="ft-about">
                 Engineering-first software development, AI app audits, App Store publishing, and the OpenMNC Academy
                 providing 100% free career guidance and college fee subsidies across India and worldwide.
               </p>
-
-              {/* Google Business Profile Rating Badge */}
-              <div className="mb-6 inline-flex items-center gap-3 p-3 rounded-2xl bg-surface border border-hairline shadow-sm">
-                <div className="w-10 h-10 rounded-xl bg-white border border-hairline flex items-center justify-center p-1.5 shrink-0 shadow-xs">
-                  <img
-                    src="/google-qr-framed.png"
-                    alt="Google QR"
-                    className="w-full h-full object-contain"
-                    onError={(e) => { e.target.src = '/google-qr-code.png' }}
-                  />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1 text-amber-500 text-xs">
-                    <Star className="w-3.5 h-3.5" />
-                    <span className="text-ink-primary font-bold ml-1">Google Business Profile</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setReviewModalOpen(true)}
-                    className="text-[11px] text-brand-primary font-semibold hover:underline block text-left cursor-pointer"
-                  >
-                    Rate OPEN MNC on Google →
-                  </button>
-                </div>
-              </div>
-
-              {/* Contact info with crisp monochrome Lucide icons */}
-              <address className="not-italic space-y-2 text-sm text-ink-secondary">
-                <p className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-brand-primary shrink-0" aria-hidden="true" />
-                  <a href="mailto:hello@openmnc.com" className="hover:text-ink-primary transition-colors">
-                    hello@openmnc.com
-                  </a>
-                </p>
-                <p className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-brand-primary shrink-0" aria-hidden="true" />
-                  <a href="tel:+918509684056" className="hover:text-ink-primary transition-colors">
-                    +91 8509684056
-                  </a>
-                </p>
-                <p className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-brand-primary shrink-0" aria-hidden="true" />
-                  <span>Ecospace Business Park, 4B Block, 8th Floor, New Town, Kolkata, West Bengal, India</span>
-                </p>
-              </address>
             </div>
+            <div className="ft-reach">
+              <p className="ft-reach-title">Have a project or a question?</p>
+              <div className="ft-reach-actions">
+                <Link to="/contact" className="ft-cta">Book a free discovery call <ArrowUpRight size={16} aria-hidden="true" /></Link>
+                <a href="https://wa.me/918509684056" target="_blank" rel="noopener noreferrer" className="ft-ghost" aria-label="WhatsApp OpenMNC">
+                  <MessageSquare size={16} aria-hidden="true" /> WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
 
-            {/* Three Link Columns for Clean Silos */}
+          <div className="ft-grid">
             {FOOTER_SECTIONS.map((section) => (
-              <nav key={section.title} aria-label={`${section.title} links`}>
-                <h3 className="font-semibold text-ink-primary mb-4 text-xs font-mono tracking-wider uppercase">
-                  {section.title}
-                </h3>
-                <ul className="space-y-2.5">
+              <nav key={section.title} aria-label={`${section.title} links`} className="ft-col">
+                <h3>{section.title}</h3>
+                <ul>
                   {section.links.map((link) => (
-                    <li key={link.to}>
-                      <Link
-                        to={link.to}
-                        className="text-xs sm:text-sm text-ink-secondary hover:text-ink-primary transition-colors duration-200"
-                      >
-                        {link.label}
-                      </Link>
+                    <li key={link.label}>
+                      <Link to={link.to}>{link.label}</Link>
                     </li>
                   ))}
-                  {section.title === 'Company' && (
+                  {section.review && (
                     <li>
-                      <button
-                        type="button"
-                        onClick={() => setReviewModalOpen(true)}
-                        className="text-xs sm:text-sm text-amber-600 hover:underline flex items-center gap-1.5 cursor-pointer font-medium"
-                      >
-                        <Star className="w-3.5 h-3.5 fill-amber-500" />
-                        <span>Review Us on Google</span>
+                      <button type="button" onClick={() => setReviewModalOpen(true)} className="ft-review-link">
+                        <Star size={14} aria-hidden="true" /> Review us on Google
                       </button>
                     </li>
                   )}
@@ -164,30 +111,41 @@ export default function Footer() {
             ))}
           </div>
 
-          {/* Bottom bar with Legal Registration Entity Notice */}
-          <div className="border-t border-hairline pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-ink-muted text-xs">
-              &copy; {year} <strong className="text-ink-primary font-normal">M/S. OPEN MNC LLP</strong>. All rights reserved. Founded by{' '}
-              <span className="text-ink-primary">Amit Barai</span>.
-            </p>
-            <div className="flex items-center gap-4">
-              <a
-                href="https://wa.me/918509684056"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-ink-secondary hover:text-ink-primary transition-colors duration-200"
-                aria-label="WhatsApp OpenMNC"
-              >
-                WhatsApp
-              </a>
-              <span className="text-ink-muted/40" aria-hidden="true">|</span>
-              <a
-                href="mailto:hello@openmnc.com"
-                className="text-xs text-ink-secondary hover:text-ink-primary transition-colors duration-200"
-              >
-                Email Us
-              </a>
+          <div className="ft-contact">
+            {/* Google Business Profile rating badge */}
+            <div className="ft-gbp">
+              <span className="ft-gbp-qr">
+                <img
+                  src="/google-qr-framed.png"
+                  alt="Google QR"
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  onError={(e) => { e.target.src = '/google-qr-code.png' }}
+                />
+              </span>
+              <span>
+                <strong><Star size={13} aria-hidden="true" /> Google Business Profile</strong>
+                <button type="button" onClick={() => setReviewModalOpen(true)}>Rate OPEN MNC on Google →</button>
+              </span>
             </div>
+            <address>
+              <a href="mailto:hello@openmnc.com"><Mail size={15} aria-hidden="true" /> hello@openmnc.com</a>
+              <a href="tel:+918509684056"><Phone size={15} aria-hidden="true" /> +91 8509684056</a>
+              <span><MapPin size={15} aria-hidden="true" /> Ecospace Business Park, 4B Block, 8th Floor, New Town, Kolkata, West Bengal, India</span>
+            </address>
+          </div>
+
+          {/* Bottom bar with legal registration notice */}
+          <div className="ft-bottom">
+            <p>
+              &copy; {year} <strong>M/S. OPEN MNC LLP</strong>. All rights reserved. Founded by <span>Amit Barai</span>.
+            </p>
+            <ul className="ft-legal" aria-label="Legal">
+              {LEGAL_LINKS.map((l) => <li key={l.to}><Link to={l.to}>{l.label}</Link></li>)}
+              <li><a href="https://wa.me/918509684056" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+              <li><a href="mailto:hello@openmnc.com">Email us</a></li>
+            </ul>
           </div>
         </div>
       </footer>

@@ -153,7 +153,7 @@ export default function CustomWebAppDevelopment() {
             <p className="premium-eyebrow">CUSTOM WEB / MOBILE / DIRECT COMMERCE</p>
             <h1 id="direct-platform-title">Your business.<br />Your platform.<br /><span>Your next chapter.</span></h1>
             <p>Custom ordering websites, mobile apps and business software for restaurants, D2C brands and growing enterprises. Bring your orders, operations and customer relationships into a platform you control.</p>
-            <div className="premium-actions"><Link className="premium-button" to="/contact?service=custom-web-app-development">Plan my platform <ArrowRight size={17}/></Link><a className="premium-text-link" href="#platform-capabilities">Explore the system ?</a></div>
+            <div className="premium-actions"><Link className="premium-button" to="/contact?service=custom-web-app-development">Plan my platform <ArrowRight size={17}/></Link><a className="premium-text-link" href="#platform-capabilities">Explore the system →</a></div>
             <div className="hero-assurances"><span>Source-code ownership</span><span>Web + mobile</span><span>Integration-ready architecture</span></div>
           </div>
           <div className="direct-platform-art"><HeroArchitectureVisual /><p className="direct-art-hint">Move across the sculpture to disperse it. Move away to reform.</p></div>

@@ -1,4 +1,7 @@
-import PremiumHero from '../components/home/PremiumHero.jsx'
+import { lazy, Suspense } from 'react'
+import { PortalHero, ServiceDirectory, IndustryGrid, HomeFaq } from '../components/home/HomePortal.jsx'
+import { homeFaqSchema } from '../utils/homeFaq.js'
+import IncenseSmoke from '../components/home/IncenseSmoke.jsx'
 import PremiumSolutions from '../components/home/PremiumSolutions.jsx'
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
@@ -29,6 +32,11 @@ import { servicesApi } from '../api/services.js'
 import { settingsApi } from '../api/settings.js'
 import { whatsappUrl } from '../utils/helpers.js'
 import { organizationSchema, localBusinessSchema, websiteSchema } from '../utils/jsonld.js'
+
+// The earlier 3D hero is kept, unmounted, at the owner's request (December 2026).
+// Set this to true to bring it back; its code only loads when it is switched on.
+const SHOW_3D_HERO = false
+const PremiumHero = lazy(() => import('../components/home/PremiumHero.jsx'))
 
 // ─── MOTION GRAPHICS & VISUAL DIAGRAMS FOR SILOS ─────────────────────────────
 
@@ -353,15 +361,15 @@ export default function Home() {
   return (
     <>
       <SEO
-        title="Open MNC LLP | Custom Software & App Engineering"
-        description="Open MNC LLP is a Kolkata, West Bengal software engineering company. We build custom web and mobile apps, audit prototypes, and support app publishing."
+        title="Custom Software & App Development Company in Kolkata | OpenMNC"
+        description="OpenMNC builds custom web and mobile apps in Kolkata, fixes AI-built apps, publishes on Play Store and App Store, and sets up commission-free restaurant ordering."
         canonical="/"
-        keywords="vibe coded app audit, publish app on play store, fix app store rejection, app transfer service, custom software development india, free career guidance 12th pass, openmnc"
-        schema={[websiteSchema, organizationSchema, localBusinessSchema]}
+        keywords="app development company in kolkata, custom software development company, vibe coded app audit, publish app on play store, fix app store rejection, app transfer service, custom software development india, free career guidance 12th pass, openmnc"
+        schema={[websiteSchema, organizationSchema, localBusinessSchema, homeFaqSchema]}
       />
 
-      {/* ══════ SECTION 1: HERO (LIGHT-FIRST CANVAS WITH AMBIENT MESH) ══════ */}
-      <PremiumHero />
+      {/* ══════ SECTION 1: HERO (PLAIN, KEYWORD-LED, OVER INCENSE SMOKE) ══════ */}
+      {SHOW_3D_HERO ? <Suspense fallback={null}><PremiumHero /></Suspense> : <PortalHero />}
 
       {/* ══════ SECTION 2: STATS STRIP (SUBTLE BG) ══════ */}
       <section
@@ -379,6 +387,12 @@ export default function Home() {
 
       {/* ══════ SECTION 3: BUSINESS VERTICAL SILOS (CANVAS WITH SURFACE CARDS) ══════ */}
       <PremiumSolutions />
+
+      {/* ══════ SECTION 3B: SERVICE DIRECTORY, STEP BY STEP ══════ */}
+      <ServiceDirectory />
+
+      {/* ══════ SECTION 3C: INDUSTRIES ══════ */}
+      <IndustryGrid />
 
       {/* ══════ SECTION 4: 5-PILLAR PROBLEM SELECTOR (SUBTLE BG) ══════ */}
       <section
@@ -557,11 +571,15 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ══════ SECTION 6B: FREQUENTLY ASKED QUESTIONS ══════ */}
+      <HomeFaq />
+
       {/* ══════ SECTION 7: BOTTOM CTA (WARM SUBTLE BG) ══════ */}
       <section
-        className="relative py-24 px-4 overflow-hidden bg-subtle border-t border-hairline"
+        className="omc-cta-smoke relative py-24 px-4 overflow-hidden bg-subtle border-t border-hairline"
         id="start-a-project" aria-label="Call to action"
       >
+        <IncenseSmoke sources="0.08,0.92" intensity={0.7} />
         <div className="relative max-w-4xl mx-auto text-center">
           <ScrollReveal>
             <h2 className="font-heading text-3xl sm:text-5xl font-extrabold text-ink-primary mb-4 tracking-tight leading-tight">

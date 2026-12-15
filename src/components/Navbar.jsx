@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react'
 import { useTheme } from '../theme/useTheme.js'
-import { PRIMARY_SERVICES, ENGINEERING_PILLARS } from './navigation/navigationData.js'
+import { MENU_COLUMNS } from './navigation/siteMap.js'
 import '../styles/navigation.css'
 
 const NAV_LINKS = [
@@ -10,7 +10,7 @@ const NAV_LINKS = [
   { to: '/blog', label: 'Blog' },
   { to: '/careers', label: 'Careers' },
 ]
-const SERVICES_MENU = [...PRIMARY_SERVICES, ...ENGINEERING_PILLARS]
+// The Services menu reads MENU_COLUMNS (siteMap.js), grouped by kind of visitor.
 
 export default function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false)
@@ -182,37 +182,44 @@ export default function Navbar() {
             </button>
 
               {servicesOpen && (
-                <div
-                  id="services-menu"
-                  className="nav-panel"
-                >
-                  <ul className="nav-menu-list">
-                    {SERVICES_MENU.map((item) => {
-                      const active = location.pathname === item.to
-                      return (
-                        <li key={item.to}>
-                          <Link
-                            to={item.to}
-                            className={`nav-service-item ${active ? 'is-current' : ''}`}
-                            onClick={() => setServicesOpen(false)}
-                          >
-                            <span className="nav-service-title">{item.label}</span>
-                            {item.badge && <span className="nav-service-badge">{item.badge}</span>}
-                            <span className="nav-service-desc">{item.desc}</span>
-                          </Link>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                  <div className="nav-menu-footer">
-                    <Link
-                      to="/services"
-                      className="nav-all-link"
-                      onClick={() => setServicesOpen(false)}
-                    >
-                      Explore all services &amp; pillars
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </Link>
+                <div id="services-menu" className="nav-panel nav-mega">
+                  <div className="nav-mega-cols">
+                    {MENU_COLUMNS.map((col) => (
+                      <div key={col.id} className="nav-mega-col">
+                        <p className="nav-mega-title" id={`nav-col-${col.id}`}>{col.title}</p>
+                        <ul className="nav-menu-list" aria-labelledby={`nav-col-${col.id}`}>
+                          {col.links.map((item) => {
+                            const active = location.pathname === item.to
+                            return (
+                              <li key={item.to}>
+                                <Link
+                                  to={item.to}
+                                  className={`nav-service-item ${active ? 'is-current' : ''}`}
+                                  aria-current={active ? 'page' : undefined}
+                                  onClick={() => setServicesOpen(false)}
+                                >
+                                  <span className="nav-service-title">{item.label}</span>
+                                  <span className="nav-service-desc">{item.desc}</span>
+                                </Link>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </div>
+                    ))}
+                    <aside className="nav-mega-aside">
+                      <p className="nav-mega-title">Not sure where to start?</p>
+                      <p className="nav-mega-copy">Tell us the problem. We reply with the right service and a clear next step.</p>
+                      <Link to="/contact" className="nav-mega-cta" onClick={() => setServicesOpen(false)}>
+                        Book a free discovery call <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                      <Link to="/services" className="nav-all-link" onClick={() => setServicesOpen(false)}>
+                        All services <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                      <Link to="/#industries" className="nav-all-link" onClick={() => setServicesOpen(false)}>
+                        Industries we serve <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                    </aside>
                   </div>
                 </div>
               )}
@@ -298,31 +305,31 @@ export default function Navbar() {
                 />
               </button>
               {mobileServicesOpen && (
-                <ul id="mobile-services-menu" className="nav-mobile-list">
-                  {SERVICES_MENU.map((item) => (
-                    <li key={item.to}>
-                      <Link
-                        to={item.to}
-                        className={`nav-service-item ${location.pathname === item.to ? 'is-current' : ''}`}
-                        onClick={() => { setMobileOpen(false); setMobileServicesOpen(false) }}
-                      >
-                        <span className="nav-service-title">{item.label}</span>
-                        {item.badge && <span className="nav-service-badge">{item.badge}</span>}
-                        <span className="nav-service-desc">{item.desc}</span>
-                      </Link>
-                    </li>
+                <div id="mobile-services-menu" className="nav-mobile-sections">
+                  {MENU_COLUMNS.map((col) => (
+                    <div key={col.id} className="nav-mobile-section">
+                      <p className="nav-mega-title" id={`nav-m-${col.id}`}>{col.title}</p>
+                      <ul className="nav-mobile-list" aria-labelledby={`nav-m-${col.id}`}>
+                        {col.links.map((item) => (
+                          <li key={item.to}>
+                            <Link
+                              to={item.to}
+                              className={`nav-service-item ${location.pathname === item.to ? 'is-current' : ''}`}
+                              aria-current={location.pathname === item.to ? 'page' : undefined}
+                              onClick={() => { setMobileOpen(false); setMobileServicesOpen(false) }}
+                            >
+                              <span className="nav-service-title">{item.label}</span>
+                              <span className="nav-service-desc">{item.desc}</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ))}
-                  <li>
-                    <Link
-                      to="/services"
-                      className="nav-all-link"
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      Explore all services &amp; pillars
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </Link>
-                  </li>
-                </ul>
+                  <Link to="/services" className="nav-all-link" onClick={() => setMobileOpen(false)}>
+                    All services <ArrowUpRight size={14} aria-hidden="true" />
+                  </Link>
+                </div>
               )}
             </div>
 
