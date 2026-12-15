@@ -115,20 +115,21 @@ export default function TeamAdmin() {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl space-y-6">
+    <div className="workspace-page space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="workspace-heading">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#f5f5f7] tracking-tight">
+          <span className="workspace-eyebrow">Access & security</span>
+          <h1>
             Team &amp; Role Management
           </h1>
-          <p className="text-[#86868b] text-xs mt-0.5">
+          <p>
             Role-based permissions for administrators, editors, and content authors.
           </p>
         </div>
         <button
           onClick={loadTeam}
-          className="px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 text-xs text-[#d2d2d7] border border-white/10 transition-colors self-start sm:self-auto"
+          className="workspace-secondary"
         >
           Refresh Team ↻
         </button>

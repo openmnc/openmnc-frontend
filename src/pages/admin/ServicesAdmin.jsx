@@ -286,19 +286,20 @@ export default function ServicesAdmin() {
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div className="workspace-page">
+      <div className="workspace-heading">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-[#f5f5f7] tracking-tight">
+          <span className="workspace-eyebrow">Service pages</span>
+          <h1>
             Services &amp; SEO Landing Pages
           </h1>
-          <p className="text-[#86868b] text-xs mt-0.5">
+          <p>
             Manage the 5 core engineering pillars, problem routers, and deliverables.
           </p>
         </div>
         <button
           onClick={() => { setEditingService(null); setModalOpen(true) }}
-          className="px-5 py-2.5 rounded-full text-xs font-semibold bg-white text-black hover:bg-[#f5f5f7] transition-all self-start sm:self-auto"
+          className="workspace-primary"
         >
           + Add Service Pillar
         </button>
@@ -306,7 +307,7 @@ export default function ServicesAdmin() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <div className="w-8 h-8 border-2 border-[#2997ff]/30 border-t-[#2997ff] rounded-full animate-spin" />
+          <div className="workspace-spinner" role="status" aria-label="Loading" />
         </div>
       ) : (
         <div className="rounded-2xl bg-[#161618] border border-white/8 overflow-hidden">

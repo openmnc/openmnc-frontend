@@ -86,20 +86,23 @@ export default function SettingsAdmin() {
   if (loading) {
     return (
       <div className="p-8">
-        <div className="w-8 h-8 border-2 border-[#2997ff]/30 border-t-[#2997ff] rounded-full animate-spin" />
+        <div className="workspace-spinner" role="status" aria-label="Loading" />
       </div>
     )
   }
 
   return (
-    <div className="p-6 lg:p-8 max-w-4xl">
-      <div className="mb-8">
-        <h1 className="font-display text-2xl font-semibold text-[#f5f5f7] tracking-tight mb-1">
+    <div className="workspace-page">
+      <div className="workspace-heading">
+        <div>
+        <span className="workspace-eyebrow">Website content</span>
+        <h1>
           System Preferences &amp; Copy
         </h1>
-        <p className="text-[#86868b] text-xs sm:text-sm">
+        <p>
           Update public copy, contact information, legal designations, and Google Business links dynamically.
         </p>
+        </div>
       </div>
 
       {loadError&&<p role="alert" className="workspace-error">{loadError}</p>}

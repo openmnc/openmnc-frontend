@@ -61,3 +61,47 @@
   .omc-admin-backdrop { transition: none; }
   .premium-admin :is(.workspace-metric, .workspace-surface) { transition: none; }
 }
+
+/* Sidebar: every link fits on a laptop screen; any scrollbar is thin and matches the theme */
+.premium-admin .workspace-brand { padding: 22px 22px; }
+.premium-admin .workspace-account { padding-top: 14px; padding-bottom: 14px; }
+.premium-admin .workspace-sidebar nav { padding: 12px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ui-link) 35%, transparent) transparent; }
+.premium-admin .workspace-sidebar nav a { padding: 10px 14px; margin-bottom: 3px; }
+.premium-admin .workspace-sidebar footer { padding: 12px 16px; gap: 2px; }
+.premium-admin .workspace-sidebar nav::-webkit-scrollbar { width: 6px; }
+.premium-admin .workspace-sidebar nav::-webkit-scrollbar-track { background: transparent; }
+.premium-admin .workspace-sidebar nav::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ui-link) 35%, transparent); border-radius: 6px; }
+@media (max-height: 760px) and (min-width: 1024px) {
+  .premium-admin .workspace-sidebar nav a { padding: 8px 14px; }
+  .premium-admin .workspace-account { padding-top: 10px; padding-bottom: 10px; }
+}
+
+/* Secondary actions (Refresh, Save route): quiet outlined pill in both themes */
+.premium-admin .workspace-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 9px 16px;
+  border-radius: 12px; border: 1px solid var(--ui-border); background: var(--ui-surface); color: var(--text);
+  font-size: 13px; font-weight: 600; line-height: 1.2; transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+.premium-admin .workspace-secondary:hover:not(:disabled) { border-color: var(--ui-link); color: var(--ui-link); background: color-mix(in srgb, var(--ui-link) 8%, var(--ui-surface)); }
+.premium-admin .workspace-secondary:disabled { opacity: .55; cursor: not-allowed; }
+
+/* One loading look across every screen */
+.premium-admin .workspace-loading { display: flex; align-items: center; gap: 12px; padding: 28px 4px; color: var(--ui-muted); font-size: 13px; }
+.premium-admin .workspace-loading::before { content: ""; width: 18px; height: 18px; flex: none; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--ui-link) 25%, transparent); border-top-color: var(--ui-link); animation: omc-admin-spin .8s linear infinite; }
+.premium-admin .workspace-spinner { width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--ui-link) 25%, transparent); border-top-color: var(--ui-link); animation: omc-admin-spin .8s linear infinite; }
+@keyframes omc-admin-spin { to { transform: rotate(360deg); } }
+
+/* Technical references stay available but read as secondary detail */
+.premium-admin .workspace-reference { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; opacity: .7; word-break: break-all; }
+
+/* Headings: same rhythm on every screen, h1 never inherits old fixed colours */
+.premium-admin .workspace-heading h1 { color: var(--text); }
+.premium-admin .workspace-heading > div > p { color: var(--ui-muted); }
+.premium-admin .workspace-page.space-y-6 > .workspace-heading { margin-bottom: 8px; }
+.premium-admin .workspace-empty:is(p) { text-align: center; color: var(--ui-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .premium-admin .workspace-spinner, .premium-admin .workspace-loading::before { animation-duration: 2.4s; }
+}
