@@ -1,11 +1,18 @@
 # CLAUDE.md: permanent operating rules for openmnc.com
 
-These rules apply to every task in this repository and its sister repositories
-(`openmnc/openmnc-backend`, `openmnc/openmnc-admin`). Where an older rule file
+These rules apply to every task in this repository. Where an older rule file
 (`.cursorrules`, `DESIGN_SKILL.md`, `UI_IMPROVEMENT_TASKS.md`) conflicts with this
 file, this file wins. Those files stay in place as design history.
 
 ## 1. Architecture and access scope
+
+### Repository scope
+- **`openmnc/openmnc-frontend` (this repo):** the only frontend to work in. It holds the
+  public site and the live `/admin/*` CMS.
+- **`openmnc/openmnc-backend`:** use only for additive, backward-compatible changes,
+  such as new optional fields with safe defaults. Existing fields, endpoints and data
+  keep working for both the site and the admin.
+- **`openmnc/openmnc-admin`:** ignore it. Do not read from it, change it or build on it.
 
 - **Frontend (`openmnc-frontend`):** React 18 (Vite), Tailwind CSS, Framer Motion / GSAP /
   Three.js (React Three Fiber) 3D and particle animations, `react-helmet-async`,
@@ -15,8 +22,8 @@ file, this file wins. Those files stay in place as design history.
   Cloudinary (media), Brevo (email routing), Cloudflare DNS/CDN. The backend fires a
   Vercel deploy hook when a blog post is published, edited or deleted, so new posts
   reach crawlers about 1 to 3 minutes later.
-- **Admin CMS:** `/admin/*` routes inside this frontend (lazy-loaded), plus the older
-  standalone `openmnc-admin` project. Audit duplication before changing either editor.
+- **Admin CMS:** the `/admin/*` routes inside this frontend (lazy-loaded) are the one
+  live admin.
 - **Workflow:** inspect frontend, backend, database schemas and deployment configs
   before writing, refactoring or preparing production updates.
 
@@ -78,4 +85,6 @@ data and lead forms.
   removing it.
 - Before any destructive database operation, route removal or **live production push**
   (including any push to `main`), show the exact summary/diff and wait for confirmation.
+- Never break anything: every change must stay compatible with the live site, the
+  `/admin/*` CMS and the backend.
 - Never commit secrets. These repositories are public on GitHub.
