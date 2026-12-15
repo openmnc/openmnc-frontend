@@ -153,3 +153,6 @@ html[data-theme='light'] .premium-site.premium-home #client-feedback button.bg-a
   color: #fffaf0;
   box-shadow: 0 12px 30px -14px rgb(111 74 31 / 45%);
 }
+
+/* A white pill keeps dark text in the dark theme (was white on white) */
+html:not([data-theme='light']) .bg-white.text-ink-primary { color: #17130d; }
