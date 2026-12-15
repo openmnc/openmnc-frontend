@@ -49,3 +49,37 @@ html[data-theme='light'] .premium-site :is(h1, h2) .bg-clip-text {
 
 /* Readable measure for long paragraphs on wide screens */
 .premium-inner-page :is(.type-lead, .type-body) { text-wrap: pretty; }
+
+/* Service pages (engineering, growth, platform, hub, analytics, restaurants) join the same serif voice */
+.premium-site :is(.eng-hero-copy h1, .eng-section-header h2, .sg-page h1, .sg-page h2, .direct-platform-hero h1) {
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.premium-site :is(.sg-page h1 > span, .direct-platform-hero h1 span, .eng-hero-copy h1 em, .eng-hero-copy h1 span) {
+  font-style: italic;
+  font-weight: 400;
+  color: #e6cf9f;
+}
+html[data-theme='light'] .premium-site :is(.sg-page h1 > span, .direct-platform-hero h1 span, .eng-hero-copy h1 em, .eng-hero-copy h1 span) { color: #8a5d2a; }
+
+/* Legacy blue brand utilities remapped to the sand accent, so every page shares one palette */
+.premium-site { --omc-accent: 230 207 159; --omc-accent-strong: 201 169 106; --omc-on-accent: 20 17 12; }
+html[data-theme='light'] .premium-site { --omc-accent: 138 93 42; --omc-accent-strong: 111 74 31; --omc-on-accent: 255 250 240; }
+.premium-site :is(.border-brand-primary, .border-blue-600, .border-indigo-400, .border-blue-300) { border-color: rgb(var(--omc-accent) / 70%); }
+.premium-site .border-brand-primary\/50 { border-color: rgb(var(--omc-accent) / 50%); }
+.premium-site :is(.border-brand-primary\/40, .border-sky-500\/40) { border-color: rgb(var(--omc-accent) / 40%); }
+.premium-site .border-brand-primary\/30 { border-color: rgb(var(--omc-accent) / 30%); }
+.premium-site .border-brand-primary\/20 { border-color: rgb(var(--omc-accent) / 22%); }
+.premium-site :is(.bg-brand-primary\/5) { background-color: rgb(var(--omc-accent) / 5%); }
+.premium-site :is(.bg-brand-primary\/10, .bg-blue-600\/10) { background-color: rgb(var(--omc-accent) / 10%); }
+.premium-site :is(.bg-brand-primary\/15) { background-color: rgb(var(--omc-accent) / 15%); }
+.premium-site :is(.bg-brand-primary\/20, .bg-sky-500\/20) { background-color: rgb(var(--omc-accent) / 18%); }
+.premium-site :is(.text-brand-primary\/30) { color: rgb(var(--omc-accent) / 35%); }
+.premium-site :is(.text-sky-400, .text-blue-800, .text-blue-700, .text-blue-600, .text-indigo-600, .text-indigo-500) { color: rgb(var(--omc-accent)); }
+.premium-site :is(.bg-blue-600, .bg-blue-700, .bg-brand-primary) { background-color: rgb(var(--omc-accent-strong)); color: rgb(var(--omc-on-accent)); }
+.premium-site :is(.bg-blue-600, .bg-blue-700, .bg-brand-primary) :is(svg, span) { color: inherit; }
+.premium-site :is(.hover\:bg-brand-primary-hover:hover, .hover\:bg-blue-700:hover) { background-color: rgb(var(--omc-accent)); }
+.premium-site :is(.ring-blue-600\/30, .ring-blue-500) { --tw-ring-color: rgb(var(--omc-accent) / 45%); }
+.premium-site :is(.from-brand-primary, .from-blue-600) { --tw-gradient-from: rgb(var(--omc-accent)) var(--tw-gradient-from-position); --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to); }

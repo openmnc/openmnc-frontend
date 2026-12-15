@@ -216,6 +216,8 @@ export function mountParticleField(host, options = {}) {
     canvas.style.height = `${height}px`
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     const narrow = width < 900
+    // Leave room for the fixed header so shapes never sit under the navigation bar.
+    const top = Math.min(84, height * 0.18)
     if (anchor === 'center' || narrow) {
       cx = width / 2
       cy = narrow && anchor === 'right' ? Math.min(height * 0.32, 300) : height / 2
@@ -223,16 +225,16 @@ export function mountParticleField(host, options = {}) {
     } else if (anchor === 'edge') {
       // Centered headlines: the shape sits at the right edge so it frames the text instead of covering it.
       cx = width * 0.9
-      cy = Math.min(height * 0.52, 440)
-      scale = Math.min(width * 0.2, height * 0.42, 320)
+      cy = top + Math.min((height - top) * 0.5, 400)
+      scale = Math.min(width * 0.2, (height - top) * 0.42, 320)
     } else if (anchor === 'full') {
       cx = width / 2
       cy = height / 2
       scale = Math.max(width, height) * 0.6
     } else {
       cx = width * 0.74
-      cy = Math.min(height * 0.5, 420)
-      scale = Math.min(width * 0.2, height * 0.38, 300)
+      cy = top + Math.min((height - top) * 0.5, 400)
+      scale = Math.min(width * 0.2, (height - top) * 0.4, 300)
     }
     build()
   }
