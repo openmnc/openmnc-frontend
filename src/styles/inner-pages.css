@@ -132,3 +132,24 @@ html[data-theme='light'] .premium-site :is(.sg-pill > span, .sg-live-dot) { box-
 html[data-theme='light'] .premium-site .sg-steps::before { background: linear-gradient(#8a5d2a, rgb(138 93 42 / 15%)); box-shadow: none; }
 html[data-theme='light'] .premium-site .sg-steps li::before { box-shadow: 0 0 10px rgb(138 93 42 / 35%); }
 html[data-theme='light'] .premium-site .sg-visual-glow { background: radial-gradient(ellipse, rgb(138 93 42 / 10%), transparent 70%); }
+
+/* Homepage lower sections: same serif voice and sand accent as the rest of the page */
+.premium-site.premium-home :is(#how-we-deliver, #start-a-project) h2 {
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+.premium-site .text-brand-accent-bright { color: #e6cf9f; }
+html[data-theme='light'] .premium-site .text-brand-accent-bright { color: #8a5d2a; }
+.premium-site.premium-home #start-a-project a[href="/contact"],
+.premium-site.premium-home #client-feedback button.bg-amber-500 {
+  background: linear-gradient(135deg, #f0dcb0, #c9a96a);
+  color: #17130d;
+  box-shadow: 0 12px 30px -14px rgb(201 169 106 / 60%);
+}
+html[data-theme='light'] .premium-site.premium-home #start-a-project a[href="/contact"],
+html[data-theme='light'] .premium-site.premium-home #client-feedback button.bg-amber-500 {
+  background: linear-gradient(135deg, #8a5d2a, #6f4a1f);
+  color: #fffaf0;
+  box-shadow: 0 12px 30px -14px rgb(111 74 31 / 45%);
+}
