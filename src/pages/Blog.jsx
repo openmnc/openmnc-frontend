@@ -108,7 +108,7 @@ export default function Blog() {
         </p>
 
         {loadError && (
-          <p role="alert" className="j-note" style={{ color: '#8a2a12' }}>{loadError}</p>
+          <p role="alert" className="j-note" style={{ color: '#ffb4a0' }}>{loadError}</p>
         )}
 
         {loading ? (

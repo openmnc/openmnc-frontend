@@ -102,9 +102,9 @@ function DiscoveryGraphFallback() {
   return (
     <svg viewBox="0 0 420 320" className="eng-svg-fallback" aria-hidden="true">
       <line x1="210" y1="160" x2="90" y2="95" stroke="#7d8cff" strokeWidth="2" strokeDasharray="4 4" />
-      <line x1="210" y1="160" x2="330" y2="105" stroke="#78e0ff" strokeWidth="2" />
+      <line x1="210" y1="160" x2="330" y2="105" stroke="#e6cf9f" strokeWidth="2" />
       <line x1="210" y1="160" x2="310" y2="235" stroke="#967aff" strokeWidth="2" strokeDasharray="4 4" />
-      <line x1="210" y1="160" x2="105" y2="230" stroke="#78e0ff" strokeWidth="2" />
+      <line x1="210" y1="160" x2="105" y2="230" stroke="#e6cf9f" strokeWidth="2" />
       <rect x="176" y="132" width="68" height="56" rx="12" fill="#5e52f0" fillOpacity="0.45" stroke="#98a8ff" />
       <ellipse cx="90" cy="86" rx="28" ry="14" fill="#685eff" fillOpacity="0.5" stroke="#a6b2ff" />
       <ellipse cx="330" cy="96" rx="28" ry="14" fill="#5ad3ff" fillOpacity="0.45" stroke="#9deaff" />
@@ -147,7 +147,7 @@ function VaultFallback() {
   )
 }
 
-function CrystalOrbFallback({ glowHex = '#8873ff' }) {
+function CrystalOrbFallback({ glowHex = '#e6cf9f' }) {
   return (
     <svg viewBox="0 0 360 320" className="eng-svg-fallback" aria-hidden="true">
       <defs>

@@ -349,3 +349,46 @@
 .nav-service-item { min-width:0; }
 .nav-service-title,.nav-service-desc { overflow-wrap:anywhere; }
 @media(max-width:480px){.site-header{padding-inline:12px}.nav-shell{gap:8px;padding-left:14px}.nav-brand{gap:7px;font-size:14px}.nav-cta{font-size:11px;padding-inline:10px}.nav-mobile{inset-inline:12px}}
+
+/* ───────── One palette with the rest of the site: warm dark, sand accent ───────── */
+.site-header { font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.site-header :is(a, button):focus-visible { outline-color: #e6cf9f; }
+.nav-shell {
+  background: rgb(11 11 16 / 88%);
+  border: 1px solid rgb(241 236 226 / 14%);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 40%);
+}
+.nav-brand { font-family: 'Newsreader', Georgia, serif; font-size: 19px; font-weight: 600; letter-spacing: 0; color: #f1ece2; }
+.nav-brand > span > span { color: #e6cf9f; font-weight: 500; font-style: italic; }
+.nav-link { color: #b9b2a5; font-size: 14px; }
+.nav-link:hover { color: #f1ece2; background: rgb(241 236 226 / 7%); }
+.nav-link.is-active, .nav-link[aria-expanded='true'] { color: #e6cf9f; background: rgb(230 207 159 / 10%); border-color: rgb(230 207 159 / 28%); box-shadow: none; }
+.nav-cta, .nav-mobile-cta {
+  background: #e6cf9f; color: #14110c; border: 1px solid #e6cf9f; box-shadow: none; font-weight: 600;
+}
+.nav-cta:hover { background: #f1dfb6; transform: translateY(-1px); box-shadow: none; }
+.nav-panel {
+  background: #101016; border: 1px solid rgb(241 236 226 / 16%); border-radius: 14px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 55%); backdrop-filter: none; -webkit-backdrop-filter: none;
+  transform-origin: top center; animation: nav-pop .16s ease-out both;
+}
+@keyframes nav-pop { from { opacity: 0; transform: translateX(-50%) translateY(-6px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.nav-service-item { border-radius: 9px; }
+.nav-service-item:hover { background: rgb(241 236 226 / 6%); border-color: transparent; }
+.nav-service-item.is-current { background: rgb(230 207 159 / 9%); border-color: rgb(230 207 159 / 30%); box-shadow: none; }
+.nav-service-title { color: #f1ece2; }
+.nav-service-desc { color: #968f82; }
+.nav-service-badge { border-color: rgb(230 207 159 / 35%); color: #e6cf9f; }
+.nav-menu-footer { border-top-color: rgb(241 236 226 / 12%); }
+.nav-all-link { color: #e6cf9f; }
+.nav-all-link:hover { background: rgb(230 207 159 / 9%); }
+.nav-toggle { background: transparent; border-color: rgb(241 236 226 / 18%); color: #f1ece2; }
+@media (max-width: 1023px) {
+  .nav-mobile { background: #101016; border: 1px solid rgb(241 236 226 / 16%); backdrop-filter: none; -webkit-backdrop-filter: none; animation: nav-drop .18s ease-out both; }
+  .nav-mobile-backdrop { background: rgb(0 0 0 / 55%); }
+  .nav-mobile-group, .nav-mobile-link { border-bottom-color: rgb(241 236 226 / 12%); }
+  .nav-mobile-heading, .nav-mobile-link { color: #f1ece2; }
+  .nav-panel { animation: none; }
+}
+@keyframes nav-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nav-panel, .nav-mobile { animation: none; } }

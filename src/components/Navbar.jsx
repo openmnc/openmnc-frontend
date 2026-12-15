@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react'
 import { PRIMARY_SERVICES, ENGINEERING_PILLARS } from './navigation/navigationData.js'
 import '../styles/navigation.css'
@@ -24,14 +23,13 @@ export default function Navbar() {
   const scrollStartY = useRef(0)
 
   const location = useLocation()
-  const reduceMotion = useReducedMotion()
 
   // Close menus on route or hash navigation
   useEffect(() => {
     setServicesOpen(false)
     setMobileOpen(false)
     setMobileServicesOpen(false)
-  }, [location.pathname, location.hash])
+  }, [location.pathname, location.hash, location.key])
 
   useEffect(() => {
     if (!mobileOpen) return undefined
@@ -144,10 +142,6 @@ export default function Navbar() {
     location.pathname === '/services/custom-web-app-engineering' &&
     (location.hash === '#discovery' || location.hash === '#pipeline')
 
-  const springTransition = reduceMotion
-    ? { duration: 0 }
-    : { type: 'spring', stiffness: 360, damping: 28, mass: 0.72 }
-
   return (
     <header className="site-header" ref={headerRef} onKeyDown={handleHeaderKeyDown}>
       <nav className="nav-shell" aria-label="Main Navigation">
@@ -185,15 +179,10 @@ export default function Navbar() {
               />
             </button>
 
-            <AnimatePresence>
               {servicesOpen && (
-                <motion.div
+                <div
                   id="services-menu"
-                  className="nav-panel glass-neu-card"
-                  initial={reduceMotion ? false : { height: 0, opacity: 0, y: -6 }}
-                  animate={{ height: 'auto', opacity: 1, y: 0 }}
-                  exit={{ height: 0, opacity: 0, transition: { duration: 0 } }}
-                  transition={springTransition}
+                  className="nav-panel"
                 >
                   <ul className="nav-menu-list">
                     {SERVICES_MENU.map((item) => {
@@ -223,9 +212,8 @@ export default function Navbar() {
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </Link>
                   </div>
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
           </div>
 
           {NAV_LINKS.map((item) =>
@@ -255,7 +243,7 @@ export default function Navbar() {
         </div>
 
         <div className="nav-actions">
-          <Link className="nav-cta glass-neu-btn" to="/contact">
+          <Link className="nav-cta" to="/contact">
             Book Discovery Call
           </Link>
           <button
@@ -278,22 +266,9 @@ export default function Navbar() {
         </div>
       </nav>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div className="nav-mobile-backdrop" aria-hidden="true" onClick={() => setMobileOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, pointerEvents: 'none', transition: { duration: 0 } }} />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.nav
-            id="mobile-menu"
-            aria-label="Mobile Navigation"
-            className="nav-mobile"
-            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0 } }}
-            transition={{ duration: reduceMotion ? 0 : 0.18 }}
-          >
+      {mobileOpen && <div className="nav-mobile-backdrop" aria-hidden="true" onClick={() => setMobileOpen(false)} />}
+      {mobileOpen && (
+          <nav id="mobile-menu" aria-label="Mobile Navigation" className="nav-mobile">
             <div className="nav-mobile-group">
               <button
                 type="button"
@@ -352,14 +327,13 @@ export default function Navbar() {
 
             <Link
               to="/contact"
-              className="nav-mobile-cta glass-neu-btn"
+              className="nav-mobile-cta"
               onClick={() => setMobileOpen(false)}
             >
               Book Discovery Call
             </Link>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+          </nav>
+      )}
     </header>
   )
 }

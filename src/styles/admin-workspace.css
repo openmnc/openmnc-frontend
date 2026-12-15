@@ -4,7 +4,7 @@
  --input-bg:var(--ui-surface); --input-border:var(--ui-border); --input-text:var(--text); --input-placeholder:var(--ui-muted);
  color:var(--text); background:var(--bg); min-height:100dvh; font-family:var(--font-ui);
 }
-.premium-admin.admin-light { --text:#050315;--bg:#f6f5fb;--primary:#2f27ce;--secondary:#dedcff;--accent:#433bff;--accent-glow:#635bff;--ui-surface:#fff;--ui-muted:#555365;--ui-link:#2f27ce;--ui-border:#d8d6e6;--ui-on-primary:#fff;--ui-glass:rgb(255 255 255 / 96%);--ui-shadow:rgb(5 3 21 / 10%);--ui-highlight:rgb(255 255 255 / 85%);color-scheme:light; }
+.premium-admin.admin-light { --text:#050315;--bg:#f6f5fb;--primary:#c9a96a;--secondary:#dedcff;--accent:#c9a96a;--accent-glow:#c9a96a;--ui-surface:#fff;--ui-muted:#555365;--ui-link:#c9a96a;--ui-border:#d8d6e6;--ui-on-primary:#fff;--ui-glass:rgb(255 255 255 / 96%);--ui-shadow:rgb(5 3 21 / 10%);--ui-highlight:rgb(255 255 255 / 85%);color-scheme:light; }
 .premium-admin.dark { --bg:#0b0916;--ui-surface:#171426;--ui-border:#4d4767;--text:#ebe9fc;--ui-muted:#bbb6d2;--ui-link:#b7afff;--primary:#5147dc;--ui-on-primary:#fff;color-scheme:dark; }
 .premium-admin.admin-light {--admin-canvas:#f8fafc;--admin-elevated:#f1f5f9;--ui-glass:#fff;--admin-danger:#a12445;--admin-danger-bg:#fff1f3;}
 .premium-admin.dark {--admin-canvas:#0b0916;--admin-elevated:#242032;--ui-glass:#171426;--ui-shadow:rgb(0 0 0 / 20%);--ui-highlight:rgb(255 255 255 / 8%);--admin-danger:#ff9db7;--admin-danger-bg:#3b1728;}
@@ -77,8 +77,8 @@
 .premium-admin.admin-light .workspace-mobile { background:#f6f5fb!important; color:#17142b!important; border-color:#dedbea!important; }
 .premium-admin.admin-light .workspace-sidebar { background:#fff!important; }
 .premium-admin.admin-light .workspace-sidebar nav a:hover,
-.premium-admin.admin-light .workspace-sidebar footer :is(a,button):hover { background:#f1efff; color:#2f27ce; }
-.premium-admin.admin-light .workspace-sidebar nav a.active { background:#e9e6ff; color:#2f27ce; border-color:#bcb5fa; }
+.premium-admin.admin-light .workspace-sidebar footer :is(a,button):hover { background:#f1efff; color:#c9a96a; }
+.premium-admin.admin-light .workspace-sidebar nav a.active { background:#e9e6ff; color:#c9a96a; border-color:#bcb5fa; }
 .premium-admin.admin-light :is(.liquid-glass,.admin-editor,.workspace-surface) { background:#fff!important; color:#17142b!important; border-color:#dedbea!important; }
 .premium-admin.admin-light :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not([type=file]) { background:#fff!important; color:#17142b!important; border-color:#c8c4dc!important; }
 .premium-admin.admin-light :is(input,textarea)::placeholder { color:#666178!important; }

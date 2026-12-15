@@ -2,13 +2,13 @@
 :root {
   --text: #050315;
   --bg: #fbfbfe;
-  --primary: #2f27ce;
+  --primary: #c9a96a;
   --secondary: #dedcff;
-  --accent: #433bff;
-  --accent-glow: #635bff;
+  --accent: #c9a96a;
+  --accent-glow: #c9a96a;
   --ui-surface: #fbfbfe;
   --ui-muted: #555365;
-  --ui-link: #2f27ce;
+  --ui-link: #c9a96a;
   --ui-border: #d8d6e6;
   --ui-on-primary: #fbfbfe;
   --ui-glass: rgb(251 251 254 / 96%);
@@ -22,7 +22,7 @@
   --primary: #8a5d2a;
   --secondary: #020024;
   --accent: #0600c2;
-  --accent-glow: #635bff;
+  --accent-glow: #c9a96a;
   --ui-surface: #101016;
   --ui-muted: #b9b2a5;
   /* Dark accent is decorative. This tint keeps small links readable. */
