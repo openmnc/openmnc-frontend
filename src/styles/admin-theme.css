@@ -10,9 +10,10 @@
 :where(.premium-admin.admin-login) > :where(:not(.omc-admin-backdrop)) { position: relative; z-index: 1; }
 .omc-admin-backdrop--header { top: 0; left: 0; right: 0; height: 300px;
   -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
-.premium-admin .workspace-content { position: relative; isolation: isolate; }
-/* :where keeps this at zero specificity so a fixed modal keeps its own position */
-:where(.premium-admin .workspace-content) > :where(:not(.omc-admin-backdrop)) { position: relative; z-index: 1; }
+.premium-admin .workspace-content { position: relative; }
+/* Positioned but with no z-index: pages paint above the backdrop (DOM order) without creating a stacking context,
+   and :where keeps zero specificity so fixed modals keep their own position and still cover the sidebar. */
+:where(.premium-admin .workspace-content) > :where(:not(.omc-admin-backdrop)) { position: relative; }
 
 /* Typography: the same editorial voice as the public site */
 .premium-admin :is(.workspace-heading h1, .admin-login h1) {
