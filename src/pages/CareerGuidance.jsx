@@ -15,6 +15,7 @@ import SectionHeader from '../components/SectionHeader.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
 import GoogleReviewModal from '../components/GoogleReviewModal.jsx'
 import apiClient from '../api/client.js'
+import { useFormGuard, HoneypotField } from '../hooks/useFormGuard.jsx'
 import { whatsappUrl } from '../utils/helpers.js'
 import { studentGuidanceFaqSchema, courseSchema } from '../utils/jsonld.js'
 
@@ -137,6 +138,7 @@ export default function CareerGuidance() {
   const [submitState, setSubmitState] = useState('idle')
   const [errorMsg, setErrorMsg] = useState('')
   const [reviewModalOpen, setReviewModalOpen] = useState(false)
+  const { honeypotRef, guardFields, resetGuard } = useFormGuard()
 
   const {
     register,
@@ -161,10 +163,12 @@ export default function CareerGuidance() {
         lead_type: 'student',
         referrer_url: typeof window !== 'undefined' ? window.location.href : '',
         ai_source: 'career_portal_form',
+        ...guardFields(),
       }
       await apiClient.post('/contact', payload)
       setSubmitState('success')
       reset()
+      resetGuard()
     } catch (err) {
       setErrorMsg(err?.response?.data?.detail || 'Something went wrong. Please connect with us directly on WhatsApp.')
       setSubmitState('error')
@@ -359,7 +363,7 @@ export default function CareerGuidance() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => setSubmitState('idle')}
+                    onClick={() => { resetGuard(); setSubmitState('idle') }}
                     className="text-amber-600 text-xs font-bold hover:underline font-sans"
                   >
                     ← Submit Another Application
@@ -489,6 +493,7 @@ export default function CareerGuidance() {
                       ? 'Submitting Application...'
                       : 'Claim 100% Free Guidance & Subsidy →'}
                   </button>
+                  <HoneypotField inputRef={honeypotRef} id="guidance-hp" />
                 </motion.form>
               )}
             </AnimatePresence>

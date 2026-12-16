@@ -8,6 +8,7 @@ import SectionHeader from '../components/SectionHeader.jsx'
 import GlowButton from '../components/GlowButton.jsx'
 import SEO from '../components/SEO.jsx'
 import { careersApi } from '../api/careers.js'
+import { useFormGuard, HoneypotField } from '../hooks/useFormGuard.jsx'
 import { jobPostingSchema } from '../utils/jsonld.js'
 import { jobPath } from '../utils/jobs.js'
 import { JobSummaryCard, JobFullDetails } from '../components/JobCards.jsx'
@@ -44,6 +45,7 @@ function ApplicationModal({ job, onClose, onSuccess }) {
   const [uploadingFile, setUploadingFile] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const { honeypotRef, guardFields } = useFormGuard()
 
   async function handleFileSelect(e) {
     const file = e.target.files?.[0]
@@ -99,6 +101,7 @@ function ApplicationModal({ job, onClose, onSuccess }) {
         linkedin_url: data.linkedin_url,
         institution:data.institution,graduation_year:data.graduation_year,city:data.city,skills:data.skills,availability:data.availability,expected_compensation:data.expected_compensation,
         cover_note: data.cover_note,
+        ...guardFields(),
       }
 
       const receipt = await careersApi.apply(payload)
@@ -282,6 +285,7 @@ function ApplicationModal({ job, onClose, onSuccess }) {
               {submitting ? 'Submitting Application...' : 'Submit Application →'}
             </button>
           </div>
+          <HoneypotField inputRef={honeypotRef} id="application-hp" />
         </form>
       </motion.div>
     </div>

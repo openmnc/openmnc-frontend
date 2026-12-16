@@ -21,6 +21,7 @@ import ScrollReveal from '../components/ScrollReveal.jsx'
 import SEO from '../components/SEO.jsx'
 import GoogleReviewModal from '../components/GoogleReviewModal.jsx'
 import apiClient from '../api/client.js'
+import { useFormGuard, HoneypotField } from '../hooks/useFormGuard.jsx'
 import { settingsApi } from '../api/settings.js'
 import { whatsappUrl } from '../utils/helpers.js'
 import { localBusinessSchema } from '../utils/jsonld.js'
@@ -434,6 +435,7 @@ export default function Contact() {
   const [errorMsg, setErrorMsg] = useState('')
   const [reviewModalOpen, setReviewModalOpen] = useState(false)
   const [reviewUrl, setReviewUrl] = useState('')
+  const { honeypotRef, guardFields, resetGuard } = useFormGuard()
 
   useEffect(() => {
     settingsApi.getAll().then((res) => {
@@ -469,10 +471,12 @@ export default function Contact() {
         lead_type: activeTab,
         referrer_url: typeof window !== 'undefined' ? window.location.href : '',
         ai_source: aiReferral || (document.referrer.includes('chatgpt') ? 'chatgpt' : document.referrer.includes('google') ? 'google' : 'direct'),
+        ...guardFields(),
       }
       await apiClient.post('/contact', payload)
       setSubmitState('success')
       reset()
+      resetGuard()
     } catch (err) {
       setErrorMsg(err?.response?.data?.detail || 'Something went wrong. Please reach out via WhatsApp directly.')
       setSubmitState('error')
@@ -610,7 +614,7 @@ export default function Contact() {
                           ? 'Our counselors will review your details and reach out within 24 hours about your college subsidy and guidance options.'
                           : 'Our solutions team will analyze your project and schedule a discovery call with founder Amit Barai within 1 business day.'}
                       </p>
-                      <button onClick={() => setSubmitState('idle')} className="text-blue-600 text-xs font-body font-semibold hover:underline flex items-center gap-1 mx-auto">
+                      <button onClick={() => { resetGuard(); setSubmitState('idle') }} className="text-blue-600 text-xs font-body font-semibold hover:underline flex items-center gap-1 mx-auto">
                         <ArrowRight className="w-3.5 h-3.5 rotate-180" strokeWidth={1.5} />
                         Submit Another Inquiry
                       </button>
@@ -791,6 +795,7 @@ export default function Contact() {
                           <>Submit B2B Project Inquiry <ArrowRight className="w-4 h-4" strokeWidth={1.5} /></>
                         )}
                       </button>
+                      <HoneypotField inputRef={honeypotRef} id="inquiry-hp" />
                     </motion.form>
                   )}
                 </AnimatePresence>
